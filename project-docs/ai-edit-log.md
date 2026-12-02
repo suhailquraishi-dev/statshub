@@ -2,6 +2,17 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-02 — Suhail Quraishi: Phase 2 plan (branch suhail/fanpulse-mvp)
+Status: committed, not pushed.
+
+What: added `project-docs/phase-2-plan.md`, an approved plan for the next phase. It covers UI polish for
+55+ readers, foundation (Postgres/Redis, ES SSO, real provider), new features (The Verdict, Sunday Six
+pick'em, Daily Huddle puzzle, Hot Seat, Report Card, Legends, game-day companion, Ask the Numbers), embeds
+(article iframes + oEmbed, beehiiv newsletter polls, share images) and measurement.
+Why: grounded in audience research (AARP, Scarborough/S&P, L.E.K., NN/g, WCAG 2.2) and ES GA4 data
+(2026-11-30): newsletters and Reddit lead traffic; controversy stories top the charts.
+Tests: none (docs only).
+
 ## 2026-11-21 — Suhail Quraishi: ES FanPulse MVP prototype (branch suhail/fanpulse-mvp)
 Status: committed, not pushed.
 
