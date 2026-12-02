@@ -152,7 +152,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                   {lead && <Link href={discussionPath(lead.discussion)} className="fp-btn">Join discussion <Chevron /></Link>}
                 </div>
                 <Freshness explain={false} />
-                {photo?.credit && <p className="fp-feature__credit">{photo.credit}</p>}
+                {photo?.credit && <p className="fp-feature__credit">{photo.href ? <a href={photo.href} rel="noreferrer">{photo.credit}</a> : photo.credit}</p>}
               </section>
 
               <section className="fp-card fp-feature__talk" aria-labelledby="talk-title">

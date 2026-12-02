@@ -30,7 +30,7 @@ Severity: **High** hurts understanding or trust, **Medium** makes the product lo
 | 17 | Matchup, right column | On wide screens the right column holds only an ad slot, leaving a tall empty strip | Composition, balance | Medium | Open |
 | 18 | Matchup, head-to-head | Scores sit far from the "won" badge and date | Proximity | Medium | Open |
 | 19 | Matchup | When no question is open, nothing on the page says where discussion will appear | Discoverability | Medium | Open |
-| 20 | Home, featured card | No imagery | Imagery | Medium | Built: stadium photo with dark fade; needs licensed photos |
+| 20 | Home, featured card | No imagery | Imagery | Medium | Fixed: stadium photo with dark fade for 29 of 30 stadiums (Wikimedia Commons, credited) |
 | 21 | Sunday Six | Page is still a list of radio pairs; no team logos in the choices, no progress bar | Visual storytelling | Medium | Open |
 | 22 | Daily Huddle | Choice buttons show team names only, no logos | Imagery | Low | Open |
 | 23 | Home, wide screens | Featured card is taller than the discussion card beside it when no question is open | Balance | Low | Open |

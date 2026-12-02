@@ -6,6 +6,19 @@ Newest first. See CLAUDE.md for the format.
 
 
 
+
+## 2026-12-03 — Suhail: stadium photos from Wikimedia Commons (branch suhail/fanpulse-stadium-photos)
+Status: committed, not pushed.
+- Why: Suhail chose Wikimedia as the photo source for the featured matchup card.
+- 29 stadium photos in `public/stadiums/` (1400px wide, 5.5 MB in total, largest 347 KB), each the lead
+  image of the stadium's English Wikipedia article, all under CC BY, CC BY-SA, CC0 or public domain.
+  Authors, licences and source links: `project-docs/stadium-photo-credits.md`. The card shows the credit
+  as a link to the source page. Every photo was looked at to confirm it shows the right stadium.
+- `src/lib/stadiums.ts`: venue names (with aliases, matched ignoring case and punctuation) to photos.
+- Tests: typecheck clean; home page layout checks clean on real data at six widths.
+- Unverified / open: no photo for Nissan Stadium; the Lumen Field photo shows a soccer match; venue names
+  for six stadiums not seen in the feed this fortnight are matched by their usual names.
+
 ## 2026-12-03 — Suhail: copy cleanup and design refinement (branch suhail/fanpulse-copy-design)
 Status: pushed in 85f0643.
 - Why: two briefs, a UX copy audit (sound like a sports product, not AI copy) and a full design audit.

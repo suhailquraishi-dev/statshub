@@ -1520,3 +1520,4 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-daily__choice:active:not(:disabled), .fp-pick__opt:active { transform: scale(.985); }
 .fp-daily__choice.is-higher .fp-daily__value { color: var(--es-good); }
 @media (prefers-reduced-motion: reduce) { .fp-daily__choice:active, .fp-pick__opt:active { transform: none; } }
+.fp-feature__credit a { color: inherit; }
