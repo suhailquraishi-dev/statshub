@@ -4,6 +4,7 @@ import "@/styles/tokens.css";
 import "@/styles/app.css";
 import { AuthProvider } from "@/components/client/AuthProvider";
 import { THEME_BOOT } from "@/components/client/ThemeToggle";
+import { PrefsKeeper } from "@/components/client/PrefsKeeper";
 import { currentUser } from "@/lib/server/session";
 import { authClientConfig } from "@/lib/server/identity";
 import { getProvider } from "@/lib/data/provider";
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body>
+        <PrefsKeeper />
         <a href="#main" className="skip-link">Skip to main content</a>
         <AuthProvider config={authClientConfig()} initialUser={u ? { id: u.id, displayName: u.displayName, role: u.role } : null}>{children}</AuthProvider>
       </body>

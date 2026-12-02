@@ -46,7 +46,7 @@ export async function discussionCards(opts: { gameId?: string; viewerId?: string
   const p = getProvider();
   const list = await listDiscussions({ gameId: opts.gameId });
   return Promise.all(list.map(async (d) => {
-    const game = p.game(d.gameId)!;
+    const game = p.game(d.gameId!)!; // listDiscussions defaults to matchup questions, which always have a game
     const [comments, poll] = await Promise.all([commentCount(d.id), pollResults(d.id, opts.viewerId)]);
     return { discussion: d, comments, poll, game, home: p.team(game.homeTeamId)!, away: p.team(game.awayTeamId)! };
   }));
@@ -63,6 +63,13 @@ export async function rankedDiscussions(viewerId?: string | null): Promise<Discu
 
 export function discussionPath(d: Pick<Discussion, "id" | "slug">) {
   return `/fanpulse/nfl/discussions/${d.id}-${d.slug}`;
+}
+export function verdictPath(d: Pick<Discussion, "id" | "slug">) {
+  return `/fanpulse/verdicts/${d.id}-${d.slug}`;
+}
+/** Canonical path for any discussion. */
+export function pathFor(d: Pick<Discussion, "id" | "slug" | "kind">) {
+  return d.kind === "verdict" ? verdictPath(d) : discussionPath(d);
 }
 export function matchupPath(gameId: string) {
   return `/fanpulse/nfl/matchups/${gameId}`;
@@ -90,4 +97,38 @@ export function playerBundles(teamId: string, season: number) {
     player,
     stats: { season: p.playerStats(player.id, season, "season"), last5: p.playerStats(player.id, season, "last5") },
   }));
+}
+
+export interface VerdictCard {
+  discussion: Discussion;
+  comments: number;
+  poll: PollResults;
+  teams: Team[];
+}
+
+/** Published/locked verdicts, featured first, newest next. */
+export async function verdictCards(viewerId?: string | null, limit?: number): Promise<VerdictCard[]> {
+  const p = getProvider();
+  const list = (await listDiscussions({ kind: "verdict" })).slice(0, limit ?? 100);
+  return Promise.all(list.map(async (d) => {
+    const [comments, poll] = await Promise.all([commentCount(d.id), pollResults(d.id, viewerId)]);
+    return { discussion: d, comments, poll, teams: (d.teamIds ?? []).map((t) => p.team(t)).filter((t): t is Team => !!t) };
+  }));
+}
+
+/** Evidence builder options for a verdict: its teams first, otherwise the first two teams. */
+export function evidenceOptionsForTeams(teamIds: string[]) {
+  const p = getProvider();
+  const all = p.teams();
+  const picks = [...teamIds.filter((t) => p.team(t)), ...all.map((t) => t.id).filter((t) => !teamIds.includes(t))];
+  return {
+    gameId: "",
+    teams: all.map((t) => ({ id: t.id, label: `${t.city} ${t.name}` })),
+    players: all.flatMap((t) => p.players(t.id).map((pl) => ({ id: pl.id, label: pl.name, position: pl.position, teamId: t.id }))),
+    defaultTeams: [picks[0], picks[1]] as [string, string],
+  };
+}
+
+export function hostOf(url: string | undefined): string {
+  try { return url ? new URL(url).hostname.replace(/^www\./, "") : ""; } catch { return ""; }
 }

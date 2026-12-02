@@ -105,3 +105,42 @@ CREATE TABLE IF NOT EXISTS newsletter_signups (
   email      text PRIMARY KEY,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- ── Phase 2b ───────────────────────────────────────────────
+-- Verdicts: discussions not tied to one game, with cited facts.
+ALTER TABLE discussions ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'matchup';
+ALTER TABLE discussions ALTER COLUMN game_id DROP NOT NULL;
+ALTER TABLE discussions ADD COLUMN IF NOT EXISTS source_url text;
+ALTER TABLE discussions ADD COLUMN IF NOT EXISTS facts jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE discussions ADD COLUMN IF NOT EXISTS team_ids text[] NOT NULL DEFAULT '{}';
+ALTER TABLE discussions ADD COLUMN IF NOT EXISTS auto_locked boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS discussions_kind_idx ON discussions (kind, status);
+CREATE UNIQUE INDEX IF NOT EXISTS discussions_verdict_question_uq ON discussions (lower(question)) WHERE game_id IS NULL;
+
+-- "ES clarified": one pinned factual reply per discussion.
+ALTER TABLE comments ADD COLUMN IF NOT EXISTS clarified boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS comments_one_clarified_uq ON comments (discussion_id) WHERE clarified;
+
+-- Where a vote was cast (site or an embed on an ES article).
+ALTER TABLE votes ADD COLUMN IF NOT EXISTS channel text NOT NULL DEFAULT 'site';
+
+-- Newsletter poll aggregates. Counts only: no subscriber identities are stored.
+CREATE TABLE IF NOT EXISTS external_poll_counts (
+  poll_id          text NOT NULL REFERENCES discussions(poll_id) ON DELETE CASCADE,
+  channel          text NOT NULL,
+  channel_label    text NOT NULL,
+  external_poll_id text NOT NULL,
+  option_id        text NOT NULL,
+  label            text NOT NULL,
+  votes            int  NOT NULL CHECK (votes >= 0),
+  synced_at        timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (poll_id, channel, option_id, label)
+);
+
+CREATE TABLE IF NOT EXISTS newsletter_poll_links (
+  discussion_id    text NOT NULL REFERENCES discussions(id) ON DELETE CASCADE,
+  external_poll_id text NOT NULL,
+  channel_label    text NOT NULL,
+  choice_map       jsonb NOT NULL DEFAULT '{}'::jsonb,
+  PRIMARY KEY (discussion_id, external_poll_id)
+);

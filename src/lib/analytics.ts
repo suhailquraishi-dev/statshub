@@ -7,7 +7,8 @@
 export type FanPulseEvent =
   | "page_viewed" | "stat_comparison_changed" | "discussion_viewed" | "poll_vote_submitted"
   | "comment_published" | "reply_published" | "stat_attached" | "discussion_followed"
-  | "report_submitted" | "newsletter_signup_completed" | "text_size_changed" | "couch_mode_on";
+  | "report_submitted" | "newsletter_signup_completed" | "text_size_changed" | "couch_mode_on"
+  | "verdict_voted" | "embed_viewed" | "embed_voted" | "embed_clickthrough" | "newsletter_poll_synced" | "share_clicked";
 
 type Props = Record<string, string | number | boolean | undefined>;
 

@@ -26,6 +26,10 @@ const ALL_PAGES = [
   ["matchup-final", "/fanpulse/nfl/matchups/2026-w11-rvh-mfb"],
   ["discussion", "/fanpulse/nfl/discussions/d103-can-the-pioneers-defense-slow-down-the-bison"],
   ["glossary", "/fanpulse/glossary"],
+  ["verdicts", "/fanpulse/verdicts"],
+  ["embed-poll", "/embed/poll/d101"],
+  ["embed-compare", "/embed/compare/2026-w12-hcm-rvh"],
+  ["embed-host", "/fanpulse/qa-embed-host?id=d101"],
 ];
 const PAGES = process.env.ONLY ? ALL_PAGES.filter(([n]) => process.env.ONLY.split(",").includes(n)) : ALL_PAGES;
 // Animations are disabled through prefers-reduced-motion (the app honours it), not by injecting styles mid-hydration.
@@ -96,9 +100,12 @@ const EXTRA = [
   { label: "A++", w: 375, text: "xl" }, { label: "A++", w: 1440, text: "xl" },
   { label: "zoom200", w: 720, h: 450, dsf: 2 },
   { label: "couch", w: 820, couch: true },
+  // A reader on the West Coast with a German-language browser: dates and numbers must render the same
+  // on server and client (a mismatch shows up as a React hydration error here).
+  { label: "tz-locale", w: 1024, tz: "America/Los_Angeles", locale: "de-DE" },
 ];
 for (const x of EXTRA) {
-  const ctx = await browser.newContext({ viewport: { width: x.w, height: x.h ?? 900 }, deviceScaleFactor: x.dsf ?? 1, reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: x.w, height: x.h ?? 900 }, deviceScaleFactor: x.dsf ?? 1, reducedMotion: "reduce", ...(x.tz ? { timezoneId: x.tz } : {}), ...(x.locale ? { locale: x.locale } : {}) });
   if (x.text) await ctx.addInitScript((t) => { try { localStorage.setItem("fp-text", t); } catch {} }, x.text);
   const page = await ctx.newPage();
   const errors = [];
@@ -139,7 +146,7 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, de
 const page = await ctx.newPage();
 const step = (s) => console.log(`  → ${s}`);
 const flowErrors = [];
-page.on("pageerror", (e) => flowErrors.push(e.message));
+page.on("pageerror", (e) => flowErrors.push(`${new URL(page.url()).pathname}: ${e.message.slice(0, 80)}`));
 try {
   step("text size persists across pages");
   await page.goto(BASE + "/fanpulse", { waitUntil: "networkidle" });
@@ -149,6 +156,16 @@ try {
   if ((await page.evaluate(() => document.documentElement.dataset.text)) !== "xl") throw new Error("text size did not persist");
   await page.locator(".fp-menu > summary").click();
   await page.getByRole("radio", { name: /Standard/ }).click();
+
+  step("dark theme and large text survive a recovered hydration error");
+  await page.evaluate(() => { localStorage.setItem("fp-theme", "dark"); localStorage.setItem("fp-text", "lg"); });
+  await page.goto(BASE + "/fanpulse/qa-hydration", { waitUntil: "networkidle" });
+  await page.waitForTimeout(300);
+  const prefs = await page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.text, document.querySelector("[data-qa=mismatch]")?.textContent]);
+  if (prefs[2] !== "client render") throw new Error("QA mismatch page did not re-render on the client");
+  if (prefs[0] !== "dark" || prefs[1] !== "lg") throw new Error(`preferences lost after hydration recovery: ${prefs.join(",")}`);
+  await page.evaluate(() => { localStorage.setItem("fp-theme", "light"); localStorage.removeItem("fp-text"); });
+  flowErrors.length = 0; // the forced mismatch is expected here
 
   step("error state renders with Try again");
   await page.goto(BASE + "/fanpulse/qa-error", { waitUntil: "networkidle" });
@@ -185,7 +202,7 @@ try {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByText("Thanks, your vote is counted.").waitFor();
   step("vote counted once");
-  await page.getByText("1 vote · one per account").first().waitFor();
+  await page.getByText("1 FanPulse vote · one per account").first().waitFor();
   step("comment with stat evidence");
   await page.getByLabel(/Your take/).fill("The Mariners have scored more lately, and it shows on third down.");
   await page.getByRole("button", { name: "Add a stat" }).click();
@@ -243,6 +260,88 @@ try {
   await p3.screenshot({ path: `${OUT}/editor-375-light.png`, fullPage: true });
   await p3.getByRole("button", { name: "Approve and publish" }).first().click();
   await p3.waitForLoadState("networkidle");
+
+  step("editor creates a verdict; guardrails refuse a private-life question");
+  const VQ = "Was the league right to fine the Hawks linebacker for that late hit?";
+  await p3.setViewportSize({ width: 1440, height: 900 });
+  await p3.reload({ waitUntil: "networkidle" });
+  const vform = p3.locator("form", { has: p3.getByLabel("ES article link") });
+  await vform.getByLabel("Question", { exact: true }).fill("Did he cross the line talking about his wife?");
+  await vform.getByLabel("ES article link").fill("https://www.essentiallysports.com/nfl-sample/");
+  await vform.getByLabel("Fact 1", { exact: true }).fill("The league reviewed the play after the game.");
+  await vform.getByLabel("Source link for fact 1").fill("https://www.essentiallysports.com/nfl-sample/");
+  await vform.getByLabel("Choice 1", { exact: true }).fill("Fair fine");
+  await vform.getByLabel("Choice 2", { exact: true }).fill("Too harsh");
+  await vform.getByLabel("Choice 3 (optional)").fill("Too soft");
+  await vform.getByRole("checkbox", { name: /actions, rules or decisions/ }).check();
+  await vform.getByRole("button", { name: "Save verdict as draft" }).click();
+  await vform.getByText(/can't be about family members/).waitFor();
+  await vform.getByLabel("Question", { exact: true }).fill(VQ);
+  await vform.getByRole("button", { name: "Save verdict as draft" }).click();
+  await p3.getByRole("listitem").filter({ hasText: VQ }).getByRole("button", { name: "Approve and publish" }).waitFor();
+  await p3.getByRole("listitem").filter({ hasText: VQ }).getByRole("button", { name: "Approve and publish" }).click();
+  await p3.getByRole("link", { name: VQ }).waitFor();
+
+  step("newsletter results import shows as a separate line");
+  const dist = p3.locator("section", { has: p3.getByRole("heading", { name: "Embeds and newsletter results" }) });
+  await dist.getByLabel("Question or verdict").selectOption({ label: VQ });
+  await dist.getByLabel("Or paste it").fill(JSON.stringify({ id: "poll_qa-1", question: VQ, choices: [{ id: "a", label: "Fair fine", votes: 30 }, { id: "b", label: "too harsh", votes: 12 }, { id: "c", label: "Others (Tell us in the comments)", votes: 3 }] }));
+  await dist.getByRole("button", { name: "Import results" }).click();
+  await dist.getByText(/Imported\./).waitFor();
+  await p3.getByRole("link", { name: VQ }).click();
+  await p3.waitForURL("**/fanpulse/verdicts/**");
+  const verdictUrl = p3.url();
+  const verdictId = new URL(verdictUrl).pathname.split("/").pop().split("-")[0];
+  await p3.getByRole("button", { name: "See results" }).click();
+  await p3.getByText("Newsletter readers (The Huddle) · 45 votes").waitFor();
+  const vIssues = [...(await audit(p3)), ...(await axe(p3))];
+  report("verdict page 1440 (editor)", vIssues);
+  await p3.screenshot({ path: `${OUT}/verdict-1440-light.png`, fullPage: true });
+
+  step("staff reply marked ES clarified is pinned first");
+  await p3.getByLabel(/Your take/).fill("Staff note: the fine amount comes from the league's published schedule.");
+  await p3.getByRole("button", { name: "Post comment" }).click();
+  await p3.locator(".fp-comment").first().getByRole("button", { name: "Mark ES clarified" }).click();
+  await p3.getByText(/ES clarified: an editor pinned this reply/).waitFor();
+
+  step("share image is a PNG");
+  const og = await p3.request.get(`${BASE}/api/og/discussion/${verdictId}`);
+  if (og.status() !== 200 || !(og.headers()["content-type"] || "").includes("image/png")) throw new Error("share image failed");
+  const oe = await p3.request.get(`${BASE}/api/oembed?url=${encodeURIComponent(new URL(verdictUrl).pathname)}`);
+  if (!(await oe.json()).html?.includes(`/embed/poll/${verdictId}`)) throw new Error("oEmbed html missing the widget");
+
+  step("signed-in fan votes inside the embedded widget on an article page");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/fanpulse/qa-embed-host?id=${verdictId}`, { waitUntil: "networkidle" });
+  const frame = page.frameLocator("iframe").first();
+  await frame.getByText("Fair fine").click();
+  await frame.getByRole("button", { name: "Vote", exact: true }).click();
+  await frame.getByText(/1 FanPulse vote · one per account/).waitFor();
+  const h = await page.locator("iframe").first().evaluate((f) => f.style.height);
+  if (h === "460px") throw new Error("embed did not resize to its content");
+  const hostIssues = await audit(page);
+  report("embed host 390 after vote", hostIssues);
+  await page.screenshot({ path: `${OUT}/embed-host-390-voted.png`, fullPage: true });
+
+  step("signed-out reader signs in from the embed popup, then the vote counts");
+  const ctx4 = await browser.newContext({ viewport: { width: 1024, height: 900 }, reducedMotion: "reduce" });
+  const p4 = await ctx4.newPage();
+  await p4.goto(`${BASE}/fanpulse/qa-embed-host?id=${verdictId}`, { waitUntil: "networkidle" });
+  const f4 = p4.frameLocator("iframe").first();
+  await f4.getByText("Too harsh").click();
+  const [popup] = await Promise.all([p4.waitForEvent("popup"), f4.getByRole("button", { name: "Vote", exact: true }).click()]);
+  await popup.waitForLoadState("networkidle");
+  await popup.locator("#ps-email").fill("embed.reader@example.com");
+  await popup.locator("#ps-name").fill("Embed Reader");
+  await popup.locator("form", { has: popup.locator("#ps-email") }).getByRole("button", { name: "Continue" }).click();
+  await f4.getByText(/2 FanPulse votes · one per account/).waitFor({ timeout: 15000 });
+
+  step("embed votes show on the verdict page with their channel");
+  await p3.goto(verdictUrl, { waitUntil: "networkidle" });
+  await p3.getByRole("button", { name: "See results" }).click();
+  await p3.getByText(/2 FanPulse votes · one per account/).waitFor();
+  await p3.goto(`${BASE}/fanpulse/editor`, { waitUntil: "networkidle" });
+  await p3.getByText("(2 via embeds)").waitFor();
   console.log("✓ end-to-end flow");
 } catch (e) {
   problems++;

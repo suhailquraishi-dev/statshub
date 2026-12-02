@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getProvider } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
-import { auditLog, commentCount, listDiscussions, moderationQueue, pollResults } from "@/lib/store/store";
+import { auditLog, commentCount, listDiscussions, moderationQueue, pollResults, verdictSourceHosts, voteChannels } from "@/lib/store/store";
 import { findSignals } from "@/lib/stats/signals";
-import { discussionPath } from "@/lib/server/view";
+import { hostOf, pathFor } from "@/lib/server/view";
 import { SiteChrome, SiteFooter } from "@/components/Shell";
-import { CreateDiscussion, DiscussionActions, CommentActions, SignalDraft } from "@/components/client/Editor";
+import { CreateDiscussion, CreateVerdict, DiscussionActions, CommentActions, DistributionTools, SignalDraft } from "@/components/client/Editor";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Editor tools", robots: { index: false, follow: false } };
 
-const TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
 
 export default async function EditorPage() {
   const user = await currentUser();
@@ -33,14 +33,19 @@ export default async function EditorPage() {
   }
   const p = getProvider();
   const [pending, liveRaw, queue] = await Promise.all([
-    listDiscussions({ statuses: ["pending"] }),
-    listDiscussions({ statuses: ["published", "locked"] }),
+    listDiscussions({ statuses: ["pending"], kind: "all" }),
+    listDiscussions({ statuses: ["published", "locked"], kind: "all" }),
     moderationQueue(user.id),
   ]);
-  const live = await Promise.all(liveRaw.map(async (d) => ({ ...d, votes: (await pollResults(d.id)).total, comments: await commentCount(d.id) })));
+  const live = await Promise.all(liveRaw.map(async (d) => {
+    const [poll, comments, channels] = await Promise.all([pollResults(d.id), commentCount(d.id), voteChannels(d.id)]);
+    return { ...d, votes: poll.total, embedVotes: channels.embed ?? 0, newsletterVotes: poll.external.reduce((a, x) => a + x.total, 0), comments };
+  }));
+  const teamsList = p.teams().map((t) => ({ id: t.id, label: `${t.city} ${t.name}` }));
   const signals = findSignals(p).slice(0, 6);
   const log = await auditLog(user.id, 25);
-  const label = (gameId: string) => {
+  const label = (gameId: string | null) => {
+    if (!gameId) return "Verdict";
     const g = p.game(gameId)!;
     return `${p.team(g.awayTeamId)!.name} at ${p.team(g.homeTeamId)!.name}`;
   };
@@ -97,6 +102,12 @@ export default async function EditorPage() {
                     <p style={{ fontWeight: 600 }}>{d.question}</p>
                     <p className="fp-meta">{label(d.gameId)} · {d.source === "signal" ? "From a stat signal" : "Written by an editor"} · Choices: {d.poll.options.map((o) => o.label).join(" / ")}</p>
                     {d.context && <p className="fp-meta">{d.context}</p>}
+                    {d.kind === "verdict" && (
+                      <ul className="fp-meta" style={{ margin: 0, paddingLeft: 20 }}>
+                        {(d.facts ?? []).map((f, i) => <li key={i}>{f.text} (<a href={f.sourceUrl} target="_blank" rel="noreferrer">{hostOf(f.sourceUrl)}</a>)</li>)}
+                        {d.sourceUrl && <li>Article: <a href={d.sourceUrl} target="_blank" rel="noreferrer">{d.sourceUrl}</a></li>}
+                      </ul>
+                    )}
                     <DiscussionActions id={d.id} status={d.status} featured={d.featured} />
                   </li>
                 ))}
@@ -120,6 +131,12 @@ export default async function EditorPage() {
             </section>
           </div>
 
+          <section className="fp-card" aria-labelledby="verdict-h">
+            <h2 id="verdict-h" className="fp-section-title" style={{ marginBottom: 8 }}>New verdict</h2>
+            <p className="fp-meta" style={{ marginBottom: 12 }}>For a controversy fans are arguing about: a call, a fine, a decision. Link the ES article and give every fact a source.</p>
+            <CreateVerdict teams={teamsList} hosts={verdictSourceHosts()} />
+          </section>
+
           <section className="fp-card" aria-labelledby="live-h">
             <h2 id="live-h" className="fp-section-title" style={{ marginBottom: 12 }}>Live discussions</h2>
             <div className="fp-table-wrap">
@@ -128,9 +145,9 @@ export default async function EditorPage() {
                 <tbody>
                   {live.map((d) => (
                     <tr key={d.id}>
-                      <td><Link href={discussionPath(d)}>{d.question}</Link> {d.featured && <span className="fp-badge fp-badge--brand">Featured</span>} {d.status === "locked" && <span className="fp-badge">Closed</span>}</td>
+                      <td><Link href={pathFor(d)}>{d.question}</Link> {d.featured && <span className="fp-badge fp-badge--brand">Featured</span>} {d.status === "locked" && <span className="fp-badge">{d.autoLocked ? "Auto-locked: review" : "Closed"}</span>}</td>
                       <td>{label(d.gameId)}</td>
-                      <td>{d.votes}</td>
+                      <td>{d.votes}{d.embedVotes > 0 && <span className="fp-meta"> ({d.embedVotes} via embeds)</span>}{d.newsletterVotes > 0 && <span className="fp-meta"> · {d.newsletterVotes} newsletter</span>}</td>
                       <td>{d.comments}</td>
                       <td><DiscussionActions id={d.id} status={d.status} featured={d.featured} /></td>
                     </tr>
@@ -138,6 +155,12 @@ export default async function EditorPage() {
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section className="fp-card" aria-labelledby="dist-h">
+            <h2 id="dist-h" className="fp-section-title" style={{ marginBottom: 8 }}>Embeds and newsletter results</h2>
+            <p className="fp-meta" style={{ marginBottom: 12 }}>Put a poll inside an ES article, or bring in the results of the same question from a newsletter poll.</p>
+            <DistributionTools discussions={live.map((d) => ({ id: d.id, question: d.question, path: pathFor(d), options: d.poll.options }))} />
           </section>
 
           <section className="fp-card" aria-labelledby="log-h">

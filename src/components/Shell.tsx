@@ -13,7 +13,7 @@ export function BrandMark() {
   return <img className="fp-brand__mark" src="/brand/es-mark.svg" alt="" width={42} height={36} />;
 }
 
-export function SiteHeader({ user, current }: { user: User | null; current?: "home" | "editor" }) {
+export function SiteHeader({ user, current }: { user: User | null; current?: "home" | "editor" | "verdicts" }) {
   return (
     <header className="fp-header">
       <div className="fp-container fp-header__row">
@@ -23,6 +23,7 @@ export function SiteHeader({ user, current }: { user: User | null; current?: "ho
         </Link>
         <nav className="fp-nav" aria-label="Main">
           <Link href="/fanpulse" aria-current={current === "home" ? "page" : undefined}>NFL matchups</Link>
+          <Link href="/fanpulse/verdicts" aria-current={current === "verdicts" ? "page" : undefined}>Verdicts</Link>
           {user?.role === "editor" && <Link href="/fanpulse/editor" aria-current={current === "editor" ? "page" : undefined}>Editor tools</Link>}
         </nav>
         <div className="fp-header__tools">
@@ -35,7 +36,7 @@ export function SiteHeader({ user, current }: { user: User | null; current?: "ho
   );
 }
 
-export function SiteChrome({ user, current }: { user: User | null; current?: "home" | "editor" }) {
+export function SiteChrome({ user, current }: { user: User | null; current?: "home" | "editor" | "verdicts" }) {
   return (
     <>
       <SiteHeader user={user} current={current} />

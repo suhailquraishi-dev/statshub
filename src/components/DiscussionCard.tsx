@@ -19,8 +19,8 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
       <h3 className="fp-disc-card__q"><Link href={discussionPath(d)}>{d.question}</Link></h3>
       <p className="fp-meta">{d.context}</p>
       <ul className="fp-meta-list">
-        <li>{card.poll.total.toLocaleString()} vote{card.poll.total === 1 ? "" : "s"}</li>
-        <li>{card.comments.toLocaleString()} comment{card.comments === 1 ? "" : "s"}</li>
+        <li>{card.poll.total.toLocaleString("en-US")} vote{card.poll.total === 1 ? "" : "s"}</li>
+        <li>{card.comments.toLocaleString("en-US")} comment{card.comments === 1 ? "" : "s"}</li>
         {lead && <li>Leading: {lead.label}</li>}
       </ul>
       <div><Link href={discussionPath(d)} className="fp-btn fp-btn--sm">Vote and discuss</Link></div>

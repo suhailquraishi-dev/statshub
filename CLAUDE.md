@@ -44,6 +44,14 @@ unverified.
   `prototype` (own cookie) or `jwt` (ES SSO token, verified with `jose`) from `IDENTITY_PROVIDER`.
 - Jobs: `src/lib/jobs/` (refresh-provider, detect-signals, cleanup), run by `npm run jobs`, or by editors via
   `POST /api/v1/editor/jobs/:name`. Jobs must be idempotent.
+- Verdicts (`kind: "verdict"` discussions): `createVerdict` in store.ts enforces an ES source article,
+  sourced facts, an editor attestation and a private-subject word check; threads auto-lock on report bursts.
+  Never seed verdicts: their facts would be invented.
+- Embeds: `/embed/*` pages (no site chrome) + `public/embed.js` loader + `/api/oembed`. The loader may only
+  change DOM it owns; never point it at React-rendered nodes (it caused hydration errors on the QA host).
+  Framing is limited by `frame-ancestors` headers in `next.config.ts`.
+- Newsletter results: `src/lib/newsletter/parse.ts` (beehiiv JSON/CSV). Only aggregate counts are stored and
+  they are always shown apart from one-per-account FanPulse votes.
 - Config: see `.env.example`. Never commit real values.
 - Design system: `src/styles/tokens.css` (ES tokens, adapted for the 55+ audience) and `src/styles/app.css`.
   All font sizes are in rem so the text-size control (A/A+/A++) and couch mode scale everything; spacing
@@ -64,13 +72,16 @@ unverified.
 After every frontend change, before calling it done:
 1. `npm run build && FANPULSE_QA_ROUTES=1 npx next start -p 3100`, then
    `BASE=http://localhost:3100 OUT=qa-shots npm run qa` (add `QA_APPROVE=1` to save baselines).
-   It screenshots home, matchup, final matchup, discussion and glossary at 375 / 768 / 820 / 1024 / 1440
-   in light and dark, plus text size A++ (375, 1440), 200% zoom and couch mode (820). It fails on
+   It screenshots home, matchup, final matchup, discussion, glossary, verdicts, both embeds and the QA
+   embed host page at 375 / 768 / 820 / 1024 / 1440 in light and dark, plus text size A++ (375, 1440),
+   200% zoom, couch mode (820) and a Los Angeles + German-locale pass (server/browser text must match). It fails on
    horizontal overflow, off-screen elements, clipped text, targets under 44px, console/page errors and
    serious or critical axe (WCAG 2.2 AA) violations, and warns on visual changes against the baseline.
    Then it runs the full flow (text size persists, error state, one period control, "What's this?",
    couch mode, period switch, sign-in, vote, comment with evidence, incompatible evidence, report,
-   editor moderation and signal draft approval).
+   editor moderation, signal draft approval, preferences surviving a forced hydration error, verdict
+   creation and guardrails, newsletter import, ES clarified, share image + oEmbed, and voting inside an
+   embedded widget both signed in and through the popup sign-in).
 2. Look at the screenshots yourself; don't rely only on the script.
 3. Fix defects you introduced, re-run, repeat. Don't redesign unrelated sections.
 4. Report: viewports tested, issues found, issues fixed, remaining issues, evidence.

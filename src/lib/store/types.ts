@@ -27,10 +27,27 @@ export interface Poll {
   options: PollOption[];
 }
 
+export type DiscussionKind = "matchup" | "verdict";
+
+/** A cited fact shown under a verdict. Every fact carries its source (no unsourced claims). */
+export interface VerdictFact {
+  text: string;
+  sourceUrl: string;
+}
+
 export interface Discussion {
   id: string;
   slug: string;
-  gameId: string;
+  /** "matchup": a question tied to a game. "verdict": a fan jury on a controversy (PRD Phase 2, C1). */
+  kind: DiscussionKind;
+  /** Set for matchup questions; null for verdicts not tied to one game. */
+  gameId: string | null;
+  /** Verdicts: the ES article the controversy comes from. */
+  sourceUrl?: string;
+  facts?: VerdictFact[];
+  teamIds?: string[];
+  /** Set when the report threshold locked it automatically. */
+  autoLocked?: boolean;
   question: string;
   /** Data-backed framing: what the numbers say, with period and sample. */
   context: string;
@@ -59,6 +76,8 @@ export interface Comment {
   evidence?: EvidenceSnapshot;
   status: CommentStatus;
   createdAt: string;
+  /** Pinned by an editor as the factual clarification for the thread (one per discussion). */
+  clarified?: boolean;
 }
 
 export interface Report {
@@ -72,7 +91,8 @@ export interface Report {
 
 export type ModerationActionType =
   | "approve_discussion" | "feature" | "unfeature" | "lock" | "unlock" | "archive"
-  | "hide_comment" | "remove_comment" | "restore_comment" | "resolve_report" | "suspend_user";
+  | "hide_comment" | "remove_comment" | "restore_comment" | "resolve_report" | "suspend_user"
+  | "clarify_comment" | "unclarify_comment" | "auto_lock" | "newsletter_sync";
 
 export interface AuditEntry {
   id: string;
@@ -93,9 +113,21 @@ export interface CommentView {
   evidence?: EvidenceSnapshot & { state: "current" | "superseded" };
   status: CommentStatus;
   createdAt: string;
+  clarified: boolean;
   reactions: Record<ReactionType, number>;
   myReactions: ReactionType[];
   isMine: boolean;
+}
+
+export type VoteChannel = "site" | "embed";
+
+/** Aggregated votes from outside FanPulse (newsletter polls). Never merged into the one-per-account total. */
+export interface ExternalResults {
+  channel: string; // e.g. "newsletter:The Huddle"
+  label: string; // "Newsletter readers (The Huddle)"
+  total: number;
+  options: { id: string; label: string; votes: number; pct: number }[];
+  syncedAt: string;
 }
 
 export interface PollResults {
@@ -103,4 +135,25 @@ export interface PollResults {
   total: number;
   options: { id: string; label: string; votes: number; pct: number }[];
   myVote: string | null;
+  external: ExternalResults[];
+}
+
+export interface ExternalCount {
+  pollId: string;
+  channel: string;
+  channelLabel: string;
+  externalPollId: string;
+  /** FanPulse option id, or "other" for a newsletter choice with no matching option. */
+  optionId: string;
+  label: string;
+  votes: number;
+  syncedAt: string;
+}
+
+export interface NewsletterLink {
+  discussionId: string;
+  externalPollId: string;
+  channelLabel: string; // newsletter name, e.g. "The Huddle"
+  /** beehiiv choice id -> FanPulse option id (or "other"). */
+  choiceMap: Record<string, string>;
 }

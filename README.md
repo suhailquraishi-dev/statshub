@@ -63,6 +63,19 @@ the licensed provider adapter, live ES SSO credentials, CMS embeds (see the Phas
 - PostgreSQL store, optional Redis rate limits, ES SSO-ready sign-in, background job runner.
 - QA gates: axe (WCAG 2.2 AA), 820px tablet, A++ text, 200% zoom, couch mode, baseline diffs.
 
+## Phase 2b (verdicts, embeds, newsletter loop)
+
+- **Fan verdicts** (`/fanpulse/verdicts`): editors open a verdict on a controversy with the ES article and
+  sourced facts; guardrails refuse private-life questions; threads pause themselves after a burst of reports.
+- **"ES clarified"** staff replies pinned first; a respect-first guideline above the comment box.
+- **Embeds** for ES articles: `<script async src="…/embed.js"></script><div class="fanpulse-embed" data-src="…/embed/poll/ID"></div>`
+  (or `/embed/compare/GAME`). Readers vote in place (one vote per account; sign-in opens in a popup).
+  `/api/oembed?url=…` returns the widget for CMS link pasting.
+- **Share images** at `/api/og/discussion/ID` and `/api/og/evidence/COMMENT` (`?w=600` for newsletters);
+  Copy/Facebook/Reddit/X/Email share buttons.
+- **Newsletter poll results**: editors import a beehiiv poll (JSON or CSV); results show as
+  "Newsletter readers (…)" next to, never merged with, FanPulse votes.
+
 Plan for the rest of Phase 2: `project-docs/phase-2-plan.md`.
 
 ## Checks

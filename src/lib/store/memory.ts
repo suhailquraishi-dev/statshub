@@ -1,5 +1,5 @@
 import type { Repo } from "./repo";
-import type { AuditEntry, Comment, Discussion, ReactionType, Report, User } from "./types";
+import type { AuditEntry, Comment, Discussion, ExternalCount, NewsletterLink, ReactionType, Report, User } from "./types";
 import { seedDiscussions, STAFF_USER } from "./seed";
 
 /**
@@ -10,7 +10,7 @@ import { seedDiscussions, STAFF_USER } from "./seed";
 interface Mem {
   users: Map<string, User>;
   discussions: Map<string, Discussion>;
-  votes: Map<string, { pollId: string; userId: string; optionId: string }>;
+  votes: Map<string, { pollId: string; userId: string; optionId: string; channel: string }>;
   comments: Map<string, Comment>;
   reactions: Set<string>;
   reports: Map<string, Report>;
@@ -18,6 +18,8 @@ interface Mem {
   audit: AuditEntry[];
   idem: Map<string, { value: unknown; at: number }>;
   newsletter: Set<string>;
+  external: ExternalCount[];
+  links: NewsletterLink[];
 }
 
 const g = globalThis as unknown as { __fanpulseMem?: Mem };
@@ -26,6 +28,7 @@ function fresh(): Mem {
   const m: Mem = {
     users: new Map(), discussions: new Map(), votes: new Map(), comments: new Map(), reactions: new Set(),
     reports: new Map(), follows: new Set(), audit: [], idem: new Map(), newsletter: new Set(),
+    external: [], links: [],
   };
   const staff = { ...STAFF_USER, createdAt: new Date().toISOString() };
   m.users.set(staff.id, staff);
@@ -49,12 +52,14 @@ export const memoryRepo: Repo = {
   async insertUser(u) { mem().users.set(u.id, clone(u)); return clone(u); },
   async setSuspended(id, s) { const u = mem().users.get(id); if (u) u.suspended = s; },
 
-  async listDiscussions(statuses, gameId) {
-    return [...mem().discussions.values()].filter((d) => statuses.includes(d.status) && (!gameId || d.gameId === gameId)).map(clone);
+  async listDiscussions(statuses, gameId, kind) {
+    return [...mem().discussions.values()]
+      .filter((d) => statuses.includes(d.status) && (!gameId || d.gameId === gameId) && (!kind || d.kind === kind))
+      .map(clone);
   },
   async discussionById(id) { return clone(mem().discussions.get(id) ?? null); },
-  async discussionByQuestion(gameId, q) {
-    for (const d of mem().discussions.values()) if (d.gameId === gameId && d.question.toLowerCase() === q) return clone(d);
+  async discussionByQuestion(gameId, q, kind) {
+    for (const d of mem().discussions.values()) if (d.kind === kind && d.gameId === gameId && d.question.toLowerCase() === q) return clone(d);
     return null;
   },
   async discussionBySignal(sig) { for (const d of mem().discussions.values()) if (d.signalId === sig) return clone(d); return null; },
@@ -62,11 +67,19 @@ export const memoryRepo: Repo = {
   async updateDiscussion(id, patch) { const d = mem().discussions.get(id); if (d) Object.assign(d, patch); },
   async unfeatureGame(gameId) { for (const d of mem().discussions.values()) if (d.gameId === gameId) d.featured = false; },
 
-  async upsertVote(pollId, userId, optionId) {
+  async upsertVote(pollId, userId, optionId, channel) {
     const key = `${pollId}:${userId}`;
     const created = !mem().votes.has(key);
-    mem().votes.set(key, { pollId, userId, optionId });
+    mem().votes.set(key, { pollId, userId, optionId, channel });
     return { created };
+  },
+  async voteChannelCounts(pollId) {
+    const out: Record<string, number> = {};
+    for (const v of mem().votes.values()) {
+      if (v.pollId !== pollId || mem().users.get(v.userId)?.suspended) continue;
+      out[v.channel] = (out[v.channel] ?? 0) + 1;
+    }
+    return out;
   },
   async voteCounts(pollId) {
     const out: Record<string, number> = {};
@@ -81,6 +94,9 @@ export const memoryRepo: Repo = {
   async insertComment(c) { mem().comments.set(c.id, clone(c)); },
   async commentById(id) { return clone(mem().comments.get(id) ?? null); },
   async updateComment(id, patch) { const c = mem().comments.get(id); if (c) Object.assign(c, clone(patch)); },
+  async setClarified(discussionId, commentId) {
+    for (const c of mem().comments.values()) if (c.discussionId === discussionId) c.clarified = c.id === commentId;
+  },
   async commentsByDiscussion(id) { return [...mem().comments.values()].filter((c) => c.discussionId === id).map(clone); },
   async countVisibleComments(id) {
     let n = 0;
@@ -117,6 +133,15 @@ export const memoryRepo: Repo = {
     return [...mem().reports.values()].filter((r) => r.status === "open" && (!set || set.has(r.commentId))).map(clone);
   },
   async resolveReports(commentId) { for (const r of mem().reports.values()) if (r.commentId === commentId) r.status = "resolved"; },
+  async recentOpenReports(discussionId, sinceIso) {
+    const since = Date.parse(sinceIso);
+    let n = 0;
+    for (const r of mem().reports.values()) {
+      if (r.status !== "open" || Date.parse(r.createdAt) < since) continue;
+      if (mem().comments.get(r.commentId)?.discussionId === discussionId) n++;
+    }
+    return n;
+  },
 
   async toggleFollow(userId, dId) {
     const key = `${userId}:${dId}`;
@@ -145,6 +170,17 @@ export const memoryRepo: Repo = {
   },
 
   async addNewsletter(email) { mem().newsletter.add(email); },
+
+  async replaceExternalCounts(pollId, channel, rows) {
+    const m = mem();
+    m.external = m.external.filter((x) => !(x.pollId === pollId && x.channel === channel)).concat(clone(rows));
+  },
+  async externalCounts(pollId) { return mem().external.filter((x) => x.pollId === pollId).map(clone); },
+  async upsertNewsletterLink(link) {
+    const m = mem();
+    m.links = m.links.filter((l) => !(l.discussionId === link.discussionId && l.externalPollId === link.externalPollId)).concat(clone(link));
+  },
+  async newsletterLinks(discussionId) { return mem().links.filter((l) => !discussionId || l.discussionId === discussionId).map(clone); },
 
   async participation(discussionId, sinceIso) {
     const since = Date.parse(sinceIso);

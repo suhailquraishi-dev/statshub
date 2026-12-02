@@ -2,6 +2,48 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-02 — Suhail Quraishi: Phase 2b verdicts, embeds, newsletter loop (branch suhail/fanpulse-mvp)
+Status: committed, not pushed (this cloud session cannot push or deploy; delivered as statshub.bundle).
+
+What changed and why (project-docs/phase-2-plan.md, Phase 2b):
+- Fan verdicts: `kind: "verdict"` discussions with the ES source article and sourced facts. Guardrails:
+  allowed source hosts, every fact needs an https source, editor attestation, private-subject word check
+  (refuses questions about wives, family, etc.), pending until approved, auto-lock after 5 reports in 30 min.
+  Pages /fanpulse/verdicts and /fanpulse/verdicts/[id-slug]; home section; "Verdicts" nav; editor form.
+  Validated by The Huddle already running verdict-style newsletter polls (read-only check via beehiiv).
+- "ES clarified": one pinned staff reply per discussion; respect-first guideline above the comment box.
+- Embeds: /embed/poll/[id] and /embed/compare/[gameId], public/embed.js loader (3.6 KB, reserves space,
+  lazy, origin-checked resize), popup sign-in for signed-out readers, vote channel (site/embed) recorded,
+  /api/oembed, frame-ancestors headers (embeds: ES only; all other pages: same origin).
+- Share images via next/og: /api/og/discussion/[id] and /api/og/evidence/[commentId] (?w=600 for email);
+  share buttons (copy, Facebook, Reddit, X, email).
+- Newsletter results: import beehiiv poll JSON (shape confirmed: choices[].label/votes) or CSV; choices
+  mapped to options by label, unmatched as "Other answers"; shown as "Newsletter readers (…)", never merged
+  with one-per-account FanPulse votes; aggregates only (no subscriber identities). Optional job
+  `sync-newsletter-polls` with BEEHIIV_API_KEY: endpoint path UNVERIFIED (docs host unreachable here).
+- Fixes found during QA:
+  - ids could contain "-" (base64url), breaking /{id}-{slug} URLs for every editor-created question since
+    2a; ids are now hex. Regression test added.
+  - a recovered React hydration error reset dark mode/large text to defaults; PrefsKeeper re-applies them
+    (proved with a QA page that forces a mismatch).
+  - comment/newsletter times now use a fixed ET zone and numbers use en-US, so server and browser render
+    identical text for readers in any zone/locale (new QA pass: Los Angeles + German browser).
+  - QA host page renders its article as plain HTML so the loader never touches React-managed DOM.
+
+Tests: `npm test` and `npm run test:pg`: 52 passed each (verdict rules, auto-lock, clarified, channels,
+newsletter JSON/CSV/mapping/re-sync, oEmbed, loader checks, id safety). Visual QA final run: 127 page checks
+(9 pages x 5 widths x 2 themes + A++, 200% zoom, couch, tz/locale) with axe WCAG 2.2 AA, and the full
+20-step flow including verdict creation, newsletter import, ES clarified, share image, embed vote signed in
+and via popup sign-in: flow passed. Data verified to survive a restart (votes by channel, newsletter counts,
+clarified pin).
+
+Unverified / known:
+- Rare React #418 hydration errors still appear in long QA runs (about 2-3% of page loads; 4 in the final
+  run). Not reproducible in isolation (0 of 135 targeted loads) and seen on a bare page under Next 16, so it
+  looks like a framework race; React recovers and reader preferences are now preserved.
+- beehiiv live sync endpoint path; WordPress oEmbed provider registration (ES CMS team); A/B test of embeds
+  on real ES articles (needs the ES site).
+
 ## 2026-12-02 — Suhail Quraishi: Phase 2a polish + foundation (branch suhail/fanpulse-mvp)
 Status: committed, not pushed (this cloud session cannot push; delivered as statshub.bundle).
 

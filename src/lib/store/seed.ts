@@ -33,7 +33,7 @@ export function seedDiscussions(staffId: string): Discussion[] {
     const id = `d${n}`;
     const at = new Date(t0 - n * 60_000).toISOString();
     return {
-      id, slug: question.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60),
+      id, kind: "matchup", slug: question.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60),
       gameId, question, context: framing(gameId, code, period), statCodes: [code], period,
       status: "published", featured: false, source: "editor", createdBy: staffId, createdAt: at, updatedAt: at,
       poll: { id: `poll_${id}`, discussionId: id, options: options.map((label, i) => ({ id: `o${i + 1}`, label })) },

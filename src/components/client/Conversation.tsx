@@ -5,7 +5,7 @@ import type { CommentView, ReactionType } from "@/lib/store/types";
 import type { EvidenceRequest, EvidenceSnapshot } from "@/lib/stats/evidence";
 import { api, ApiError, newKey } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
-import { ChartColumn } from "lucide-react";
+import { BadgeCheck, ChartColumn } from "lucide-react";
 import { Icon } from "../Icon";
 import { useAuth } from "./AuthProvider";
 import { EvidenceBuilder, EvidenceCard, type EvidenceOptions } from "./Evidence";
@@ -13,7 +13,8 @@ import { NewsletterCard } from "./Newsletter";
 
 type Sort = "newest" | "oldest" | "top";
 const REASONS = ["Spam", "Abuse or harassment", "False information", "Off topic", "Other"];
-const TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+// Fixed zone so server and browser render the same text (no hydration mismatch); ES readers are US-based.
+const TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
 
 function Composer({
   discussionId, gameId, parentId, evidenceOpts, onPosted, onCancel, autoFocus,
@@ -66,6 +67,7 @@ function Composer({
 
   return (
     <form onSubmit={submit} className="fp-stack-sm" noValidate>
+      {!parentId && <p className="fp-guideline">Disagree as much as you like; keep it about the play, not the person. Stats help others see your point.</p>}
       <div className="fp-field">
         <label htmlFor={id} className={parentId ? "sr-only" : "fp-label"}>{parentId ? "Your reply" : `Your take, ${user.displayName}`}</label>
         <textarea
@@ -102,12 +104,21 @@ function Composer({
 }
 
 function CommentItem({
-  c, replies, discussionId, gameId, locked, evidenceOpts, onChange, onPosted,
+  c, replies, discussionId, gameId, locked, evidenceOpts, onChange, onPosted, onRefresh,
 }: {
   c: CommentView; replies: CommentView[]; discussionId: string; gameId: string; locked: boolean; evidenceOpts: EvidenceOptions;
-  onChange: (c: CommentView) => void; onPosted: (c: CommentView) => void;
+  onChange: (c: CommentView) => void; onPosted: (c: CommentView) => void; onRefresh: () => void;
 }) {
-  const { requireAuth } = useAuth();
+  const { requireAuth, user } = useAuth();
+  const isEditor = user?.role === "editor";
+  async function toggleClarified() {
+    try {
+      await api(`/api/v1/editor/comments/${c.id}`, { body: { action: c.clarified ? "unclarify_comment" : "clarify_comment" } });
+      onRefresh();
+    } catch (err) {
+      setMsg(err instanceof ApiError ? err.message : "That didn't work. Try again.");
+    }
+  }
   const [replying, setReplying] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
@@ -137,7 +148,8 @@ function CommentItem({
   }
 
   return (
-    <li className={`fp-comment${muted ? " fp-comment--muted" : ""}`}>
+    <li className={`fp-comment${muted ? " fp-comment--muted" : ""}${c.clarified ? " fp-comment--clarified" : ""}`}>
+      {c.clarified && <p className="fp-clarified"><Icon icon={BadgeCheck} size="sm" /> ES clarified: an editor pinned this reply because it answers a factual question.</p>}
       <div className="fp-comment__head">
         <span className="fp-comment__author">{c.authorName}</span>
         {c.authorIsStaff && <span className="fp-badge fp-badge--brand">ES staff</span>}
@@ -161,6 +173,9 @@ function CommentItem({
             <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" aria-expanded={reporting} onClick={() => requireAuth("Sign in to report a comment.", () => setReporting((r) => !r))}>Report</button>
           )}
           {reported && <span className="fp-meta" role="status" style={{ alignSelf: "center", paddingLeft: 12 }}>Reported. A moderator will review it.</span>}
+          {isEditor && (
+            <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={toggleClarified}>{c.clarified ? "Unpin ES clarified" : "Mark ES clarified"}</button>
+          )}
         </div>
       )}
       {reporting && (
@@ -180,7 +195,7 @@ function CommentItem({
       {replies.length > 0 && (
         <ul className="fp-comments fp-comments--replies" aria-label={`Replies to ${c.authorName}`}>
           {replies.map((r) => (
-            <CommentItem key={r.id} c={r} replies={[]} discussionId={discussionId} gameId={gameId} locked={locked} evidenceOpts={evidenceOpts} onChange={onChange} onPosted={onPosted} />
+            <CommentItem key={r.id} c={r} replies={[]} discussionId={discussionId} gameId={gameId} locked={locked} evidenceOpts={evidenceOpts} onChange={onChange} onPosted={onPosted} onRefresh={onRefresh} />
           ))}
         </ul>
       )}
@@ -255,7 +270,7 @@ export function Conversation({
       ) : (
         <ul className="fp-comments">
           {top.map((c) => (
-            <CommentItem key={c.id} c={c} replies={repliesOf(c.id)} discussionId={discussionId} gameId={gameId} locked={locked} evidenceOpts={evidenceOpts} onChange={upsert} onPosted={upsert} />
+            <CommentItem key={c.id} c={c} replies={repliesOf(c.id)} discussionId={discussionId} gameId={gameId} locked={locked} evidenceOpts={evidenceOpts} onChange={upsert} onPosted={upsert} onRefresh={() => changeSort(sort)} />
           ))}
         </ul>
       )}

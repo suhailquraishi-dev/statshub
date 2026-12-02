@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getProvider } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
-import { matchupPath, rankedDiscussions } from "@/lib/server/view";
+import { matchupPath, rankedDiscussions, verdictCards } from "@/lib/server/view";
+import { VerdictCardView } from "@/components/VerdictCard";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { Crest, kickoff, record } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
@@ -16,7 +17,7 @@ export default async function Home() {
   const games = p.games();
   const upcoming = games.filter((g) => g.status === "scheduled");
   const recent = games.filter((g) => g.status === "final");
-  const discussions = await rankedDiscussions(user?.id);
+  const [discussions, verdicts] = await Promise.all([rankedDiscussions(user?.id), verdictCards(user?.id, 2)]);
   const teamGame = (teamId: string) => upcoming.find((g) => g.homeTeamId === teamId || g.awayTeamId === teamId) ?? games.find((g) => g.homeTeamId === teamId || g.awayTeamId === teamId);
 
   return (
@@ -55,6 +56,16 @@ export default async function Home() {
               })}
             </div>
           </section>
+
+          {verdicts.length > 0 && (
+            <section aria-labelledby="verdicts-title">
+              <div className="fp-section-head">
+                <h2 id="verdicts-title" className="fp-section-title">This week&apos;s verdicts</h2>
+                <Link href="/fanpulse/verdicts" className="fp-btn fp-btn--sm fp-btn--ghost">See all verdicts</Link>
+              </div>
+              <div className="fp-grid-2">{verdicts.map((c) => <VerdictCardView key={c.discussion.id} card={c} />)}</div>
+            </section>
+          )}
 
           <div className="fp-layout">
             <section aria-labelledby="active-title">

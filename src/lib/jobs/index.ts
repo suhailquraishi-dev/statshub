@@ -1,6 +1,7 @@
 import { getProvider } from "@/lib/data/provider";
 import { findSignals } from "@/lib/stats/signals";
-import { createDiscussion, FanPulseError, repo } from "@/lib/store/store";
+import { createDiscussion, FanPulseError, importNewsletterResults, newsletterLinks, repo } from "@/lib/store/store";
+import { parseBeehiivPollJson } from "@/lib/newsletter/parse";
 import { STAFF_USER } from "@/lib/store/seed";
 import { clearLocalRateLimits } from "@/lib/store/ratelimit";
 
@@ -54,6 +55,32 @@ export const JOBS: Job[] = [
         }
       }
       return `${created} new draft${created === 1 ? "" : "s"}, ${skipped} already handled`;
+    },
+  },
+  {
+    // UNVERIFIED endpoint: beehiiv's developer docs were not reachable when this was built. The response
+    // shape (choices[].label/votes) is confirmed; confirm the path with a real key before relying on it.
+    name: "sync-newsletter-polls",
+    everyMs: 30 * 60_000,
+    async run() {
+      const key = process.env.BEEHIIV_API_KEY;
+      if (!key) return "skipped: BEEHIIV_API_KEY not set (import results from the editor page instead)";
+      const base = (process.env.BEEHIIV_API_BASE || "https://api.beehiiv.com/v2").replace(/\/$/, "");
+      const links = (await newsletterLinks()).filter((l) => l.externalPollId.startsWith("poll_"));
+      let ok = 0, failed = 0;
+      for (const l of links) {
+        try {
+          const res = await fetch(`${base}/polls/${encodeURIComponent(l.externalPollId)}`, { headers: { Authorization: `Bearer ${key}` } });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const parsed = parseBeehiivPollJson(await res.text());
+          await importNewsletterResults(STAFF_USER.id, l.discussionId, { channelLabel: l.channelLabel, externalPollId: l.externalPollId, choices: parsed.choices });
+          ok++;
+        } catch (e) {
+          failed++;
+          console.warn(`[jobs] newsletter sync failed for ${l.externalPollId}: ${(e as Error).message}`);
+        }
+      }
+      return `${ok} poll${ok === 1 ? "" : "s"} synced, ${failed} failed`;
     },
   },
   {

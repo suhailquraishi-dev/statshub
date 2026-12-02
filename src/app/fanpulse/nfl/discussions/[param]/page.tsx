@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getProvider } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
-import { discussionPath, evidenceOptions, matchupPath, matchupView, parseDiscussionParam } from "@/lib/server/view";
+import { discussionPath, evidenceOptions, matchupPath, matchupView, parseDiscussionParam, verdictPath } from "@/lib/server/view";
 import { commentCount, getDiscussion, isFollowing, listComments, pollResults } from "@/lib/store/store";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { AdSlot, RelatedCoverage } from "@/components/Misc";
@@ -12,6 +12,7 @@ import { PeriodProvider, PeriodToggle, QuickStats } from "@/components/client/St
 import { Poll } from "@/components/client/Poll";
 import { Conversation, FollowButton } from "@/components/client/Conversation";
 import { PageView } from "@/components/client/PageView";
+import { ShareButtons } from "@/components/client/Share";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,11 @@ async function load(param: string) {
   return d;
 }
 
+/** A matchup question always has a game; verdicts live at /fanpulse/verdicts. */
+function gameOf(d: { gameId: string | null }): string {
+  return d.gameId!;
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { param } = await params;
   const d = await load(param);
@@ -34,7 +40,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title: d.question,
     description: d.context,
-    alternates: { canonical: discussionPath(d) },
+    alternates: { canonical: discussionPath(d), types: { "application/json+oembed": `/api/oembed?url=${encodeURIComponent(discussionPath(d))}` } },
+    openGraph: { title: d.question, type: "article", images: [{ url: `/api/og/discussion/${d.id}`, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", images: [`/api/og/discussion/${d.id}`] },
     robots: thin || getProvider().isDemo ? { index: false, follow: true } : undefined,
   };
 }
@@ -44,9 +52,11 @@ export default async function DiscussionPage({ params }: Params) {
   const d = await load(param);
   if (!d) notFound();
   // Old or edited slugs resolve to the canonical URL.
+  if (d.kind === "verdict") permanentRedirect(verdictPath(d));
   if (param !== `${d.id}-${d.slug}`) permanentRedirect(discussionPath(d));
+  const gameId = gameOf(d);
   const user = await currentUser();
-  const v = matchupView(d.gameId)!;
+  const v = matchupView(gameId)!;
   const p = getProvider();
   const [comments, nComments, poll, following] = await Promise.all([listComments(d.id, user?.id), commentCount(d.id), pollResults(d.id, user?.id), isFollowing(user?.id, d.id)]);
   const locked = d.status === "locked";
@@ -64,13 +74,13 @@ export default async function DiscussionPage({ params }: Params) {
     <>
       <SiteChrome user={user} />
       <main id="main" className="fp-main">
-        <PageView event="discussion_viewed" props={{ matchup: d.gameId, discussion: d.id }} />
+        <PageView event="discussion_viewed" props={{ matchup: gameId, discussion: d.id }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
           <nav aria-label="Breadcrumb" className="fp-meta">
-            <Link href="/fanpulse">NFL matchups</Link> / <Link href={matchupPath(d.gameId)}>{v.away.name} at {v.home.name}</Link> / Discussion
+            <Link href="/fanpulse">NFL matchups</Link> / <Link href={matchupPath(gameId)}>{v.away.name} at {v.home.name}</Link> / Discussion
           </nav>
-          <PeriodProvider gameId={d.gameId}>
+          <PeriodProvider gameId={gameId}>
             <div className="fp-layout">
               <div className="fp-stack">
                 <section className="fp-card fp-stack-sm" aria-labelledby="q">
@@ -82,8 +92,9 @@ export default async function DiscussionPage({ params }: Params) {
                   <h1 id="q" className="fp-page-title">{d.question}</h1>
                   <p className="fp-lede">{d.context}</p>
                   <p className="fp-hint">Question by ES Editorial, based on the stats below. Results reflect FanPulse voters, not all fans.</p>
-                  <Poll discussionId={d.id} question={d.question} initial={poll} locked={locked} gameId={d.gameId} />
+                  <Poll discussionId={d.id} question={d.question} initial={poll} locked={locked} gameId={gameId} />
                   <div className="fp-btn-row"><FollowButton discussionId={d.id} initial={following} /></div>
+                  <ShareButtons path={discussionPath(d)} title={d.question} id={d.id} />
                 </section>
 
                 <section className="fp-card" aria-labelledby="stats-h">
@@ -94,12 +105,12 @@ export default async function DiscussionPage({ params }: Params) {
                   <div className="fp-stack-sm">
                     <QuickStats data={v.quick} home={v.home} away={v.away} />
                     <Freshness />
-                    <Link href={matchupPath(d.gameId)}>See the full matchup comparison</Link>
+                    <Link href={matchupPath(gameId)}>See the full matchup comparison</Link>
                   </div>
                 </section>
 
                 <section className="fp-card">
-                  <Conversation discussionId={d.id} gameId={d.gameId} initial={comments} locked={locked} evidenceOpts={evidenceOptions(d.gameId)} />
+                  <Conversation discussionId={d.id} gameId={gameId} initial={comments} locked={locked} evidenceOpts={evidenceOptions(gameId)} />
                 </section>
               </div>
               <aside className="fp-aside" aria-label="Related">

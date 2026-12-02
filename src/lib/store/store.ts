@@ -3,8 +3,10 @@ import { getProvider } from "@/lib/data/provider";
 import { evidenceState, type EvidenceSnapshot } from "@/lib/stats/evidence";
 import type { Repo } from "./repo";
 import type {
-  AuditEntry, Comment, CommentView, Discussion, DiscussionStatus, PollResults, ReactionType, Report, Role, User,
+  AuditEntry, Comment, CommentView, Discussion, DiscussionKind, DiscussionStatus, ExternalCount, ExternalResults,
+  NewsletterLink, PollResults, ReactionType, Report, Role, User, VerdictFact, VoteChannel,
 } from "./types";
+import { mapChoices, type NewsletterChoice } from "@/lib/newsletter/parse";
 import { memoryRepo } from "./memory";
 import { postgresRepo } from "./postgres";
 import { rateLimit } from "./ratelimit";
@@ -47,9 +49,12 @@ export const HTTP_STATUS: Record<FanPulseError["code"], number> = {
   unauthorized: 401, forbidden: 403, not_found: 404, invalid: 400, rate_limited: 429, locked: 409,
 };
 
-/** Random, collision-safe ids that work across processes. */
+/**
+ * Random, collision-safe ids that work across processes. Letters and digits only:
+ * page URLs are "{id}-{slug}", so an id must never contain "-" (or "_").
+ */
 export function newId(prefix: string) {
-  return `${prefix}${randomBytes(6).toString("base64url")}`;
+  return `${prefix}${randomBytes(8).toString("hex").slice(0, 12)}`;
 }
 
 async function audit(actorId: string, action: AuditEntry["action"], targetId: string, note?: string) {
@@ -118,8 +123,10 @@ async function requireEditor(userId: string | null | undefined): Promise<User> {
 
 /* ───────────── Discussions ───────────── */
 
-export async function listDiscussions(opts: { gameId?: string; statuses?: DiscussionStatus[] } = {}): Promise<Discussion[]> {
-  const list = await repo().listDiscussions(opts.statuses ?? ["published", "locked"], opts.gameId);
+/** Lists matchup questions by default; pass kind "verdict" or "all" for the others. */
+export async function listDiscussions(opts: { gameId?: string; statuses?: DiscussionStatus[]; kind?: DiscussionKind | "all" } = {}): Promise<Discussion[]> {
+  const kind = opts.kind === "all" ? undefined : (opts.kind ?? "matchup");
+  const list = await repo().listDiscussions(opts.statuses ?? ["published", "locked"], opts.gameId, kind);
   return list.sort((a, b) => Number(b.featured) - Number(a.featured) || b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -138,12 +145,12 @@ export async function createDiscussion(
   if (question.length < 10 || question.length > 160) throw new FanPulseError("invalid", "Question must be 10 to 160 characters.");
   if (opts.length < 2 || opts.length > 4) throw new FanPulseError("invalid", "Give 2 to 4 answer choices so more than one view is possible.");
   const r = repo();
-  if (await r.discussionByQuestion(input.gameId, question.toLowerCase())) throw new FanPulseError("invalid", "That question already exists for this matchup.");
+  if (await r.discussionByQuestion(input.gameId, question.toLowerCase(), "matchup")) throw new FanPulseError("invalid", "That question already exists for this matchup.");
   if (input.signalId && (await r.discussionBySignal(input.signalId))) throw new FanPulseError("invalid", "A draft for this stat signal already exists.");
   const id = newId("d");
   const now = new Date().toISOString();
   const disc: Discussion = {
-    id, slug: slugify(question), gameId: input.gameId, question, context: (input.context ?? "").trim(),
+    id, kind: "matchup", slug: slugify(question), gameId: input.gameId, question, context: (input.context ?? "").trim(),
     statCodes: input.statCodes ?? [], period: input.period ?? "season",
     status: "pending", featured: false, source: input.source ?? "editor", signalId: input.signalId,
     createdBy: actor.id, createdAt: now, updatedAt: now,
@@ -164,17 +171,104 @@ export async function moderateDiscussion(actorId: string, discussionId: string, 
     case "approve_discussion": d.status = "published"; break;
     case "feature":
       if (d.status !== "published") throw new FanPulseError("invalid", "Only published discussions can be featured.");
-      await r.unfeatureGame(d.gameId);
+      if (d.gameId) await r.unfeatureGame(d.gameId);
+      else for (const v of await r.listDiscussions(["published", "locked"], undefined, "verdict")) if (v.featured) await r.updateDiscussion(v.id, { featured: false });
       d.featured = true; break;
     case "unfeature": d.featured = false; break;
     case "lock": d.status = "locked"; break;
-    case "unlock": d.status = "published"; break;
+    case "unlock": d.status = "published"; d.autoLocked = false; break;
     case "archive": d.status = "archived"; d.featured = false; break;
   }
   d.updatedAt = now;
-  await r.updateDiscussion(d.id, { status: d.status, featured: d.featured, updatedAt: now });
+  await r.updateDiscussion(d.id, { status: d.status, featured: d.featured, updatedAt: now, ...(action === "unlock" ? { autoLocked: false } : {}) });
   await audit(actor.id, action, d.id);
   return d;
+}
+
+/* ───────────── Verdicts (fan jury on a controversy) ───────────── */
+
+/** Questions must be about actions or rules, never people's private lives (Phase 2 plan, C1 guardrails). */
+const PRIVATE_SUBJECT_WORDS = ["wife", "husband", "girlfriend", "boyfriend", "fiancee", "fiancé", "fiance", "kids", "children", "son", "daughter", "family", "mother", "father", "mom", "dad", "divorce", "pregnant"];
+
+export function verdictSourceHosts(): string[] {
+  return (process.env.VERDICT_SOURCE_HOSTS || "essentiallysports.com").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+}
+
+function isAllowedHost(url: URL, hosts: string[]) {
+  const h = url.hostname.toLowerCase();
+  return hosts.some((x) => h === x || h.endsWith(`.${x}`));
+}
+
+function httpsUrl(raw: string): URL | null {
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "https:" ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface VerdictInput {
+  question: string;
+  context?: string;
+  sourceUrl: string;
+  facts: VerdictFact[];
+  options: string[];
+  teamIds?: string[];
+  /** Editor confirms: about actions/rules, not character; no family members or private individuals. */
+  attest: boolean;
+}
+
+export async function createVerdict(actorId: string, input: VerdictInput): Promise<Discussion> {
+  const actor = await requireEditor(actorId);
+  const question = (input.question ?? "").trim();
+  const opts = (input.options ?? []).map((o) => o.trim()).filter(Boolean);
+  if (question.length < 10 || question.length > 160) throw new FanPulseError("invalid", "Question must be 10 to 160 characters.");
+  if (opts.length < 2 || opts.length > 4) throw new FanPulseError("invalid", "Give 2 to 4 verdict choices so more than one view is possible.");
+  const lower = ` ${question.toLowerCase().replace(/[^a-z\u00e0-\u00ff ]/g, " ")} `;
+  const hit = PRIVATE_SUBJECT_WORDS.find((w) => lower.includes(` ${w} `) || lower.includes(` ${w}s `) || lower.includes(` ${w}'s `));
+  if (hit) throw new FanPulseError("invalid", `Verdicts can't be about family members or private people ("${hit}"). Ask about an action, a rule or a decision instead.`);
+  if (!input.attest) throw new FanPulseError("invalid", "Confirm the question is about actions or rules, not anyone's character or private life.");
+  const src = httpsUrl(input.sourceUrl ?? "");
+  if (!src || !isAllowedHost(src, verdictSourceHosts())) throw new FanPulseError("invalid", `Link the EssentiallySports article this verdict comes from (${verdictSourceHosts().join(", ")}).`);
+  const facts = (input.facts ?? []).map((f) => ({ text: (f.text ?? "").trim(), sourceUrl: (f.sourceUrl ?? "").trim() })).filter((f) => f.text || f.sourceUrl);
+  if (facts.length < 1 || facts.length > 4) throw new FanPulseError("invalid", "Add 1 to 4 facts, each with its source.");
+  for (const f of facts) {
+    if (f.text.length < 5 || f.text.length > 280) throw new FanPulseError("invalid", "Each fact should be one sentence (5 to 280 characters).");
+    if (!httpsUrl(f.sourceUrl)) throw new FanPulseError("invalid", `Add an https source link for: "${f.text.slice(0, 40)}".`);
+  }
+  const p = getProvider();
+  const teamIds = (input.teamIds ?? []).filter((t) => p.team(t));
+  const r = repo();
+  if (await r.discussionByQuestion(null, question.toLowerCase(), "verdict")) throw new FanPulseError("invalid", "That verdict already exists.");
+  const id = newId("v");
+  const now = new Date().toISOString();
+  const disc: Discussion = {
+    id, kind: "verdict", slug: slugify(question), gameId: null, sourceUrl: src.toString(), facts, teamIds,
+    question, context: (input.context ?? "").trim(), statCodes: [], period: "season",
+    status: "pending", featured: false, source: "editor", createdBy: actor.id, createdAt: now, updatedAt: now,
+    poll: { id: `poll_${id}`, discussionId: id, options: opts.map((label, i) => ({ id: `o${i + 1}`, label })) },
+  };
+  await r.insertDiscussion(disc);
+  await audit(actor.id, "create_discussion", id, "verdict");
+  return disc;
+}
+
+export const AUTOLOCK_WINDOW_MS = 30 * 60_000;
+export function autolockThreshold() {
+  return Number(process.env.VERDICT_AUTOLOCK_REPORTS ?? 5);
+}
+
+/** Verdict threads lock themselves when reports pile up fast; an editor reviews and reopens. */
+async function maybeAutoLock(discussionId: string): Promise<boolean> {
+  const r = repo();
+  const d = await r.discussionById(discussionId);
+  if (!d || d.kind !== "verdict" || d.status !== "published") return false;
+  const n = await r.recentOpenReports(d.id, new Date(Date.now() - AUTOLOCK_WINDOW_MS).toISOString());
+  if (n < autolockThreshold()) return false;
+  await r.updateDiscussion(d.id, { status: "locked", autoLocked: true, updatedAt: new Date().toISOString() });
+  await audit("system", "auto_lock", d.id, `${n} reports in 30 min`);
+  return true;
 }
 
 export function slugify(s: string) {
@@ -183,14 +277,14 @@ export function slugify(s: string) {
 
 /* ───────────── Polls ───────────── */
 
-export async function vote(userId: string | null, discussionId: string, optionId: string): Promise<PollResults> {
+export async function vote(userId: string | null, discussionId: string, optionId: string, channel: VoteChannel = "site"): Promise<PollResults> {
   const user = await requireUser(userId);
   const d = await getDiscussion(discussionId);
   if (!d || d.status === "pending" || d.status === "archived") throw new FanPulseError("not_found", "Poll not found.");
   if (d.status === "locked") throw new FanPulseError("locked", "Voting is closed on this discussion.");
   if (!d.poll.options.some((o) => o.id === optionId)) throw new FanPulseError("invalid", "Pick one of the choices.");
   // One counted vote per account per poll (F04). Re-voting changes the choice, never the count.
-  const { created } = await repo().upsertVote(d.poll.id, user.id, optionId);
+  const { created } = await repo().upsertVote(d.poll.id, user.id, optionId, channel === "embed" ? "embed" : "site");
   if (created) await audit(user.id, "vote", d.poll.id);
   return pollResults(discussionId, user.id);
 }
@@ -211,7 +305,11 @@ export async function pollResults(discussionId: string, viewerId?: string | null
   const d = await getDiscussion(discussionId);
   if (!d) throw new FanPulseError("not_found", "Poll not found.");
   const r = repo();
-  const [counts, myVote] = await Promise.all([r.voteCounts(d.poll.id), viewerId ? r.voteOf(d.poll.id, viewerId) : Promise.resolve(null)]);
+  const [counts, myVote, ext] = await Promise.all([
+    r.voteCounts(d.poll.id),
+    viewerId ? r.voteOf(d.poll.id, viewerId) : Promise.resolve(null),
+    r.externalCounts(d.poll.id),
+  ]);
   const votes = d.poll.options.map((o) => counts[o.id] ?? 0);
   const pct = percentages(votes);
   return {
@@ -219,7 +317,67 @@ export async function pollResults(discussionId: string, viewerId?: string | null
     total: votes.reduce((a, b) => a + b, 0),
     options: d.poll.options.map((o, i) => ({ id: o.id, label: o.label, votes: votes[i], pct: pct[i] })),
     myVote,
+    external: externalResults(d, ext),
   };
+}
+
+function externalResults(d: Discussion, rows: ExternalCount[]): ExternalResults[] {
+  const byChannel = new Map<string, ExternalCount[]>();
+  for (const x of rows) byChannel.set(x.channel, [...(byChannel.get(x.channel) ?? []), x]);
+  return [...byChannel.entries()].map(([channel, list]) => {
+    // Same option order as the poll; unmatched newsletter choices are grouped as "Other".
+    const opts = d.poll.options.map((o) => ({ id: o.id, label: o.label, votes: list.filter((x) => x.optionId === o.id).reduce((a, x) => a + x.votes, 0) }));
+    const other = list.filter((x) => x.optionId === "other").reduce((a, x) => a + x.votes, 0);
+    if (other > 0) opts.push({ id: "other", label: "Other answers", votes: other });
+    const pct = percentages(opts.map((o) => o.votes));
+    return {
+      channel,
+      label: `Newsletter readers (${list[0].channelLabel})`,
+      total: opts.reduce((a, o) => a + o.votes, 0),
+      options: opts.map((o, i) => ({ ...o, pct: pct[i] })),
+      syncedAt: list.reduce((a, x) => (x.syncedAt > a ? x.syncedAt : a), ""),
+    };
+  });
+}
+
+/** Where votes came from: FanPulse pages vs embeds in ES articles. */
+export async function voteChannels(discussionId: string): Promise<Record<string, number>> {
+  const d = await getDiscussion(discussionId);
+  if (!d) throw new FanPulseError("not_found", "Poll not found.");
+  return repo().voteChannelCounts(d.poll.id);
+}
+
+/* ───────────── Newsletter poll results (aggregates only) ───────────── */
+
+export async function importNewsletterResults(
+  actorId: string,
+  discussionId: string,
+  input: { channelLabel: string; externalPollId: string; choices: NewsletterChoice[]; choiceMap?: Record<string, string> },
+): Promise<PollResults> {
+  const actor = await requireEditor(actorId);
+  const d = await getDiscussion(discussionId);
+  if (!d) throw new FanPulseError("not_found", "Discussion not found.");
+  const channelLabel = (input.channelLabel ?? "").trim().slice(0, 60);
+  if (!channelLabel) throw new FanPulseError("invalid", "Name the newsletter (for example, The Huddle).");
+  if (!input.choices?.length) throw new FanPulseError("invalid", "No poll choices found in that file.");
+  const r = repo();
+  const existing = (await r.newsletterLinks(d.id)).find((l) => l.externalPollId === input.externalPollId);
+  const mapping = mapChoices(d.poll.options, input.choices, { ...(existing?.choiceMap ?? {}), ...(input.choiceMap ?? {}) });
+  const channel = `newsletter:${channelLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const now = new Date().toISOString();
+  const rows: ExternalCount[] = input.choices.map((c) => ({
+    pollId: d.poll.id, channel, channelLabel, externalPollId: input.externalPollId || "manual",
+    optionId: mapping[c.id ?? c.label] ?? "other", label: c.label.slice(0, 120), votes: Math.max(0, Math.floor(Number(c.votes) || 0)), syncedAt: now,
+  }));
+  await r.replaceExternalCounts(d.poll.id, channel, rows);
+  const link: NewsletterLink = { discussionId: d.id, externalPollId: input.externalPollId || "manual", channelLabel, choiceMap: mapping };
+  await r.upsertNewsletterLink(link);
+  await audit(actor.id, "newsletter_sync", d.id, `${channelLabel}: ${rows.reduce((a, x) => a + x.votes, 0)} votes`);
+  return pollResults(d.id, actor.id);
+}
+
+export async function newsletterLinks(discussionId?: string) {
+  return repo().newsletterLinks(discussionId);
 }
 
 /* ───────────── Comments ───────────── */
@@ -303,7 +461,7 @@ async function toViews(comments: Comment[], viewerId?: string | null): Promise<C
       id: c.id, parentId: c.parentId, authorName: author?.displayName ?? "Former member", authorIsStaff: author?.role === "editor",
       body: c.status === "visible" || own ? c.body : hiddenBody,
       evidence: c.evidence && (c.status === "visible" || own) ? { ...c.evidence, state: evidenceState(provider, c.evidence) } : undefined,
-      status: c.status, createdAt: c.createdAt, reactions: counts, myReactions: mine, isMine: own,
+      status: c.status, createdAt: c.createdAt, clarified: !!c.clarified && c.status === "visible", reactions: counts, myReactions: mine, isMine: own,
     };
   });
 }
@@ -315,6 +473,8 @@ export async function listComments(discussionId: string, viewerId?: string | nul
   const views = await toViews(shown, viewerId);
   const score = (v: CommentView) => v.reactions.agree + v.reactions.good_point * 2 + (v.evidence ? 1 : 0);
   views.sort((a, b) => {
+    // The "ES clarified" reply is pinned first.
+    if (a.clarified !== b.clarified) return a.clarified ? -1 : 1;
     if (sort === "top") return score(b) - score(a) || b.createdAt.localeCompare(a.createdAt);
     if (sort === "oldest") return a.createdAt.localeCompare(b.createdAt);
     return b.createdAt.localeCompare(a.createdAt);
@@ -342,6 +502,7 @@ export async function report(userId: string | null, commentId: string, reason: s
   const rep: Report = { id: newId("r"), commentId: c.id, reporterId: user.id, reason: clean, createdAt: new Date().toISOString(), status: "open" };
   await r.insertReport(rep);
   await audit(user.id, "report", c.id, clean);
+  await maybeAutoLock(c.discussionId);
   return rep;
 }
 
@@ -371,11 +532,18 @@ export async function moderationQueue(actorId: string): Promise<QueueItem[]> {
   return items.sort((a, b) => rank[a.severity] - rank[b.severity] || a.comment.createdAt.localeCompare(b.comment.createdAt));
 }
 
-export async function moderateComment(actorId: string, commentId: string, action: "hide_comment" | "remove_comment" | "restore_comment" | "suspend_user"): Promise<Comment> {
+export async function moderateComment(actorId: string, commentId: string, action: "hide_comment" | "remove_comment" | "restore_comment" | "suspend_user" | "clarify_comment" | "unclarify_comment"): Promise<Comment> {
   const actor = await requireEditor(actorId);
   const r = repo();
   const c = await r.commentById(commentId);
   if (!c) throw new FanPulseError("not_found", "Comment not found.");
+  if (action === "clarify_comment" || action === "unclarify_comment") {
+    if (action === "clarify_comment" && c.status !== "visible") throw new FanPulseError("invalid", "Only a visible comment can be marked ES clarified.");
+    await r.setClarified(c.discussionId, action === "clarify_comment" ? c.id : null);
+    c.clarified = action === "clarify_comment";
+    await audit(actor.id, action, c.id);
+    return c;
+  }
   if (action === "hide_comment") c.status = "hidden";
   if (action === "remove_comment") c.status = "removed";
   if (action === "restore_comment") c.status = "visible";
