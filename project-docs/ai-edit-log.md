@@ -4,7 +4,7 @@ Newest first. See CLAUDE.md for the format.
 
 
 ## 2026-12-03 — Suhail: Acumin Black caps headings and compact density pass (branch suhail/fanpulse-ui-refresh)
-Status: committed, not pushed.
+Status: pushed in 5bce846 (font file pushed as is, on Suhail's say-so).
 - Why: request for Acumin Black full-caps headings plus a typography and density brief (sizes, spacing,
   fewer boxes). Details and the "why it looked oversized" audit: `project-docs/ui-refresh-audit.md`.
 - `tokens.css`: `--fp-text-*` scale, sizing tokens (44px touch, 40/36px from 1024px), density tokens.
