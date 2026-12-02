@@ -1399,3 +1399,56 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-glossary dd { font-size: var(--fp-text-md); }
 .fp-facts li { padding-block: var(--es-space-2); }
 .fp-conv__count { font-family: var(--es-font-ui); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: var(--fp-text-xs); }
+
+/* ───── Icons (Dec 2026, third brief) ─────
+   One component (<Icon name size>), one registry (components/icons.ts), sizes from tokens.
+   Icons take the colour of their text; muted where they only decorate. No boxes, circles or fills. */
+.fp-icon { display: inline-block; flex: none; vertical-align: -.16em; transition: color 160ms ease, transform 160ms ease; }
+.fp-icon--xs { width: var(--fp-icon-xs); height: var(--fp-icon-xs); }
+.fp-icon--sm { width: var(--fp-icon-sm); height: var(--fp-icon-sm); }
+.fp-icon--md { width: var(--fp-icon-md); height: var(--fp-icon-md); }
+.fp-icon--nav { width: var(--fp-icon-nav); height: var(--fp-icon-nav); }
+.fp-icon--lg { width: var(--fp-icon-lg); height: var(--fp-icon-lg); }
+.fp-icon--feature { width: var(--fp-icon-feature); height: var(--fp-icon-feature); }
+.fp-icon--empty { width: var(--fp-icon-empty); height: var(--fp-icon-empty); }
+.fp-btn .fp-icon--sm { width: var(--fp-icon-sm); height: var(--fp-icon-sm); }
+.fp-btn:disabled .fp-icon, .fp-btn[aria-disabled="true"] .fp-icon { opacity: .55; }
+
+/* Navigation rows: muted icon, label, chevron at the far end. The current row colours its icon. */
+.fp-navm a, .fp-navm__out { justify-content: flex-start; }
+.fp-navm a .fp-chevron { margin-left: auto; }
+.fp-navm .fp-icon, a.fp-menu__item .fp-icon { color: var(--fp-icon-muted); }
+.fp-navm a:hover .fp-icon, .fp-navm__out:hover .fp-icon, a.fp-menu__item:hover .fp-icon { color: var(--es-ink); }
+.fp-navm a[aria-current="page"] .fp-icon, a.fp-menu__item[aria-current="page"] .fp-icon { color: var(--es-brand-text); }
+
+/* Small helpers */
+.fp-meta--icon { display: inline-flex; align-items: center; gap: 6px; }
+.fp-meta--icon .fp-icon { color: var(--fp-icon-muted); }
+.fp-compare__edge .fp-icon { vertical-align: -.14em; }
+.fp-result__check { margin-right: 6px; }
+.fp-act__icon { width: auto; height: auto; color: var(--es-ink-2); }
+.fp-empty .fp-icon { color: var(--fp-icon-muted); margin-bottom: var(--es-space-1); }
+.fp-trust > summary .fp-icon, .fp-myteam-btn .fp-icon { color: var(--fp-icon-muted); }
+.fp-react .fp-icon { color: var(--fp-icon-muted); }
+.fp-react:hover .fp-icon { color: var(--es-ink); }
+.fp-react[aria-pressed="true"] .fp-icon { color: var(--es-brand-text); }
+
+/* Search field with a leading icon */
+.fp-search { position: relative; }
+.fp-search > .fp-icon { position: absolute; left: 12px; top: 50%; margin-top: calc(var(--fp-icon-md) / -2); color: var(--fp-icon-muted); pointer-events: none; }
+.fp-search > .fp-input { padding-left: calc(12px + var(--fp-icon-md) + 8px); width: 100%; }
+
+/* One short "pop" when a choice is made (reaction, your vote). Nothing loops. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fp-icon-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .fp-react[aria-pressed="true"] .fp-icon, .fp-result__check { animation: fp-icon-pop 180ms ease-out 1; }
+}
+@media (prefers-reduced-motion: reduce) { .fp-icon { transition: none; animation: none; } }
+
+/* Icon showcase (development only) */
+.fp-icons { display: grid; gap: var(--es-space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.fp-icons > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px var(--es-space-3); padding: var(--es-space-3); border: 1px solid var(--es-line); border-radius: var(--es-radius-control); background: var(--es-surface); }
+.fp-icons > li > .fp-icon { grid-row: span 2; color: var(--es-ink); }
+.fp-icons code { font-size: var(--fp-text-sm); font-weight: 600; }
+.fp-icons__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--es-space-5); list-style: none; margin: 0; padding: 0; }
+.fp-icons__row > li { display: grid; justify-items: center; gap: var(--es-space-1); }

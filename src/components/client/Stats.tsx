@@ -7,6 +7,7 @@ import { formatValue, PERIOD_LABEL, PLAYER_METRICS } from "@/lib/data/metrics";
 import { track } from "@/lib/analytics";
 import { TeamLogo } from "@/components/TeamLogo";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { Icon } from "../Icon";
 
 /* One period for the whole matchup page, so every comparison and its
    explanation switch together (PRD F02). */
@@ -84,7 +85,7 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
             <tr key={r.metric.code} className={missing ? "is-missing" : undefined}>
               <td className="fp-compare__val fp-compare__val--l">
                 {r.away === null ? <><span aria-hidden="true">—</span><span className="sr-only">Unavailable</span></> : r.awayText}
-                {r.edge === "away" && <span className="fp-compare__edge">✓ Edge</span>}
+                {r.edge === "away" && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
               </td>
               <th scope="row" className="fp-compare__metric" style={{ textAlign: "center" }}>
                 <details className="fp-explain">
@@ -113,7 +114,7 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
               </th>
               <td className="fp-compare__val fp-compare__val--r">
                 {r.home === null ? <><span aria-hidden="true">—</span><span className="sr-only">Unavailable</span></> : r.homeText}
-                {r.edge === "home" && <span className="fp-compare__edge">✓ Edge</span>}
+                {r.edge === "home" && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
               </td>
             </tr>
           );
@@ -215,7 +216,7 @@ export function KeyNumbers({ data, home, away, homeForm, awayForm, abbr, canRepl
                     <p key={t.id} className={`fp-key__side${lead ? " is-lead" : ""}`}>
                       <span className="fp-key__team"><TeamLogo team={t} size="xs" />{t.name}</span>
                       <span className="fp-key__num">{text}</span>
-                      {lead && <span className="fp-compare__edge">✓ Edge</span>}
+                      {lead && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
                     </p>
                   ))}
                 </div>

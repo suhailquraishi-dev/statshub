@@ -1,5 +1,6 @@
 import type { Game, Team, TeamResult } from "@/lib/data/types";
 import { Crest, record } from "./Team";
+import { Icon } from "./Icon";
 
 const BOARD_TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
 const BOARD_DAY = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
@@ -57,7 +58,8 @@ export function GameHeader({ game, home, away, homeForm, awayForm, abbrOf }: {
     <section id="overview" className="fp-card fp-board fp-anchor" aria-label="Game">
       <div className="fp-board__top">
         <StatusBadge game={game} />
-        <span className="fp-meta">Week {game.week} · {game.season} {game.seasonType === "regular" ? "regular season" : "postseason"} · {game.venue}</span>
+        <span className="fp-meta">Week {game.week} · {game.season} {game.seasonType === "regular" ? "regular season" : "postseason"}</span>
+        {game.venue && <span className="fp-meta fp-meta--icon"><Icon name="venue" size="sm" />{game.venue}</span>}
       </div>
       {final && <p className="sr-only">Final score: {away.name} {game.score!.away}, {home.name} {game.score!.home}</p>}
       <div className="fp-board__teams">

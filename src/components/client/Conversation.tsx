@@ -5,7 +5,6 @@ import type { CommentView, ReactionType } from "@/lib/store/types";
 import type { EvidenceRequest, EvidenceSnapshot } from "@/lib/stats/evidence";
 import { api, ApiError, newKey } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
-import { BadgeCheck, ChartColumn, MessageSquare } from "lucide-react";
 import { Icon } from "../Icon";
 import { useAuth } from "./AuthProvider";
 import { EvidenceBuilder, EvidenceCard, type EvidenceOptions } from "./Evidence";
@@ -116,7 +115,7 @@ function Composer({
         <button type="submit" className="fp-btn" disabled={busy}>{busy ? "Posting…" : parentId ? "Post reply" : "Post comment"}</button>
         {!evidence && !building && (
           <button type="button" className="fp-btn" onClick={() => setBuilding(true)}>
-            <Icon icon={ChartColumn} />
+            <Icon name="stats" />
             Add a stat
           </button>
         )}
@@ -172,7 +171,7 @@ function CommentItem({
 
   return (
     <li className={`fp-comment${muted ? " fp-comment--muted" : ""}${c.clarified ? " fp-comment--clarified" : ""}`}>
-      {c.clarified && <p className="fp-clarified"><Icon icon={BadgeCheck} size="sm" /> ES clarified: an editor pinned this reply because it answers a factual question.</p>}
+      {c.clarified && <p className="fp-clarified"><Icon name="verified" size="sm" /> ES clarified: an editor pinned this reply because it answers a factual question.</p>}
       <div className="fp-comment__head">
         <span className="fp-comment__author">{c.authorName}</span>
         {c.authorIsStaff && <span className="fp-badge fp-badge--brand">ES staff</span>}
@@ -184,10 +183,10 @@ function CommentItem({
       {c.status === "visible" && (
         <div className="fp-comment__actions">
           <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost fp-react" aria-pressed={c.myReactions.includes("agree")} onClick={() => react("agree")}>
-            Agree{c.reactions.agree ? ` · ${c.reactions.agree}` : ""}
+            <Icon name="agree" size="sm" />Agree{c.reactions.agree ? ` · ${c.reactions.agree}` : ""}
           </button>
           <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost fp-react" aria-pressed={c.myReactions.includes("good_point")} onClick={() => react("good_point")}>
-            Good point{c.reactions.good_point ? ` · ${c.reactions.good_point}` : ""}
+            <Icon name="goodPoint" size="sm" />Good point{c.reactions.good_point ? ` · ${c.reactions.good_point}` : ""}
           </button>
           {!locked && !c.parentId && (
             <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" aria-expanded={replying} onClick={() => requireAuth("Sign in to reply.", () => setReplying((r) => !r))}>Reply</button>
@@ -269,7 +268,7 @@ export function Conversation({
   return (
     <div className="fp-stack-sm">
       <div className="fp-section-head" style={{ marginBottom: 0 }}>
-        <h2 className="fp-section-title fp-conv__title fp-anchor" id="conversation"><Icon icon={MessageSquare} /> Fan discussion <span className="fp-conv__count">{visibleCount} comment{visibleCount === 1 ? "" : "s"}</span></h2>
+        <h2 className="fp-section-title fp-conv__title fp-anchor" id="conversation">Fan discussion <span className="fp-conv__count">{visibleCount} comment{visibleCount === 1 ? "" : "s"}</span></h2>
         <div className="fp-field fp-field--inline">
           <label htmlFor={`sort-${discussionId}`} className="fp-label">Sort</label>
           <select id={`sort-${discussionId}`} className="fp-select" value={sort} onChange={(e) => changeSort(e.target.value as Sort)} style={{ width: "auto" }}>
@@ -299,6 +298,7 @@ export function Conversation({
       )}
       {loading ? null : top.length === 0 ? (
         <div className="fp-empty">
+          <Icon name="discussion" size="empty" />
           <p className="fp-empty__title">No comments yet</p>
           <p>{locked ? "This discussion closed before anyone commented." : "Start the discussion. Adding a stat helps others see where you're coming from."}</p>
         </div>
@@ -331,7 +331,7 @@ export function FollowButton({ discussionId, initial, postgame }: { discussionId
   }
   return (
     <span className="fp-btn-row">
-      <button type="button" className="fp-btn fp-btn--sm" aria-pressed={following} onClick={toggle}>{following ? "Following" : postgame ? "Follow for the postgame answer" : "Follow discussion"}</button>
+      <button type="button" className="fp-btn fp-btn--sm" aria-pressed={following} onClick={toggle}><Icon name="notifications" />{following ? "Following" : postgame ? "Follow for the postgame answer" : "Follow discussion"}</button>
       <span className="fp-meta" role="status">{msg}</span>
     </span>
   );

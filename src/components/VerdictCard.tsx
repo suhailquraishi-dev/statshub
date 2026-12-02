@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { Gavel } from "lucide-react";
 import type { VerdictCard as Card } from "@/lib/server/view";
 import { hostOf, verdictPath } from "@/lib/server/view";
 import { Crest } from "./Team";
-import { Icon } from "./Icon";
 
 export function VerdictCardView({ card }: { card: Card }) {
   const d = card.discussion;
@@ -12,7 +10,7 @@ export function VerdictCardView({ card }: { card: Card }) {
   return (
     <article className="fp-card fp-disc-card">
       <div className="fp-matchup-row">
-        <span className="fp-verdict-tag"><Icon icon={Gavel} size="sm" /> Fan verdict</span>
+        <span className="fp-verdict-tag">Fan verdict</span>
         {card.teams.map((t) => <Crest key={t.id} team={t} size="sm" />)}
         {d.featured && <span className="fp-badge fp-badge--brand">Featured</span>}
         {d.status === "locked" && <span className="fp-badge">Closed</span>}

@@ -32,6 +32,8 @@ const ALL_PAGES = [
   ["discussions", "/fanpulse/nfl/discussions"],
   ["glossary", "/fanpulse/glossary"],
   ["account", "/fanpulse/account"],
+  // Development-only icon showcase (needs FANPULSE_QA_ROUTES=1).
+  ["icons", "/fanpulse/dev/icons"],
 ];
 // PAGES="home=/fanpulse,matchup=/fanpulse/nfl/matchups/<id>" checks other pages (e.g. real data); it skips the demo-only flow.
 const CUSTOM = process.env.PAGES ? process.env.PAGES.split(",").map((x) => x.split("=")) : null;
@@ -54,6 +56,24 @@ async function audit(page) {
       const min = innerWidth >= 1024 ? 36 : 44;
       if (interactive && (r.height < min || (r.width < min && !el.matches("a:not(.fp-btn)")))) issues.push(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`);
       if ((cs.overflow === "hidden" || cs.textOverflow === "ellipsis") && el.scrollWidth > el.clientWidth + 1 && el.children.length === 0 && el.textContent.trim()) issues.push(`clipped text: "${el.textContent.trim().slice(0, 40)}"`);
+    }
+    // Icon system: every icon comes from <Icon> at a token size; nothing hand-drawn; icon-only buttons are named.
+    const ICON_PX = { xs: 14, sm: 16, md: 18, nav: 20, lg: 24, feature: 32, empty: 44 };
+    const root = parseFloat(getComputedStyle(doc).fontSize) / 16;
+    for (const svg of document.querySelectorAll("svg")) {
+      const r = svg.getBoundingClientRect();
+      if (!r.width || svg.closest("dialog:not([open]), [hidden]")) continue;
+      if (!svg.classList.contains("fp-icon")) {
+        if (!svg.matches(".fp-chevron, .fp-brand__mark, .fp-source-mark") && !svg.closest(".fp-logo, .fp-crest, [class*=logo]")) issues.push(`svg outside the icon system: class="${svg.getAttribute("class") || ""}"`);
+        continue;
+      }
+      const size = [...svg.classList].find((c) => c.startsWith("fp-icon--"))?.slice(9);
+      const want = (svg.closest(".fp-btn") && size !== "sm" ? ICON_PX.md : ICON_PX[size]) * root;
+      if (Math.abs(r.width - want) > 0.75 || Math.abs(r.height - want) > 0.75) issues.push(`icon ${svg.dataset.icon} (${size}) is ${Math.round(r.width * 10) / 10}x${Math.round(r.height * 10) / 10}, expected ${want}`);
+      if (svg.getAttribute("aria-hidden") !== "true" && !svg.getAttribute("aria-label")) issues.push(`icon ${svg.dataset.icon} is neither hidden nor labelled`);
+    }
+    for (const b of document.querySelectorAll("button, a")) {
+      if (b.querySelector("svg") && !b.textContent.trim() && !b.getAttribute("aria-label") && !b.querySelector("img[alt]:not([alt=''])")) issues.push(`icon-only control without a name: ${b.outerHTML.slice(0, 80)}`);
     }
     return [...new Set(issues)].slice(0, 15);
   });

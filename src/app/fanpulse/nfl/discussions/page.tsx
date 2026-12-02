@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MessagesSquare } from "lucide-react";
 import { ensureStats } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { rankedDiscussions, verdictCards } from "@/lib/server/view";
@@ -36,7 +35,7 @@ export default async function DiscussionsPage() {
             <h2 id="open-h" className="fp-section-title">Open questions</h2>
             {open.length === 0 ? (
               <div className="fp-card fp-empty">
-                <Icon icon={MessagesSquare} size="lg" />
+                <Icon name="discussions" size="empty" />
                 <p className="fp-empty__title">No questions are open right now</p>
                 <p>Editors post a new question before each game. Until then, every game has its stats ready to compare.</p>
                 <Link href="/fanpulse" className="fp-btn fp-btn--sm">See this week&apos;s games <Chevron /></Link>

@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { MessageSquare } from "lucide-react";
 import type { DiscussionCard as Card } from "@/lib/server/view";
 import { discussionPath, matchupPath } from "@/lib/server/view";
 import { Crest } from "./Team";
 import { Chevron } from "./Chevron";
-import { Icon } from "./Icon";
 
 /** One fan question: where it belongs, the question, the real vote and comment counts, one way in. */
 export function DiscussionCardView({ card, showMatchup = true }: { card: Card; showMatchup?: boolean }) {
@@ -14,7 +12,7 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
   return (
     <article className="fp-card fp-disc-card">
       <div className="fp-disc-card__kicker">
-        <span className="fp-kicker"><Icon icon={MessageSquare} size="sm" /> Fan discussion</span>
+        <span className="fp-kicker">Fan discussion</span>
         {showMatchup && (
           <Link href={matchupPath(card.game.id)} className="fp-disc-card__game">
             <span className="fp-logo-pair" aria-hidden="true">

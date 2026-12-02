@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MessageSquare } from "lucide-react";
 import { ensureStats } from "@/lib/data/provider";
 import type { Game, Team } from "@/lib/data/types";
 import { currentUser } from "@/lib/server/session";
@@ -134,7 +133,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                               <p key={t.id} className={`fp-key__side${win ? " is-lead" : ""}`}>
                                 <span className="fp-key__team"><Crest team={t} size="xs" />{t.name}</span>
                                 <span className="fp-key__num">{text}</span>
-                                {win && <span className="fp-compare__edge">✓ Edge</span>}
+                                {win && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
                               </p>
                             ))}
                           </div>
@@ -152,7 +151,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
               </section>
 
               <section className="fp-card fp-feature__talk" aria-labelledby="talk-title">
-                <p className="fp-kicker"><Icon icon={MessageSquare} size="sm" /> Fan discussion</p>
+                <p className="fp-kicker">Fan discussion</p>
                 {lead ? (
                   <>
                     <h2 id="talk-title" className="fp-card-title fp-card-title--lg">{lead.discussion.question}</h2>
@@ -199,7 +198,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 </div>
                 {shownWeek === week && <MyTeamShortcut teams={summaries} />}
                 {shownGames.length === 0 ? (
-                  <div className="fp-card fp-empty"><p className="fp-empty__title">No games this week</p><p>The schedule shows here as soon as the league posts it.</p></div>
+                  <div className="fp-card fp-empty"><Icon name="schedule" size="empty" /><p className="fp-empty__title">No games this week</p><p>The schedule shows here as soon as the league posts it.</p></div>
                 ) : (
                   <div className="fp-card fp-card--flush">
                     {[...byDay.entries()].map(([d, list]) => (

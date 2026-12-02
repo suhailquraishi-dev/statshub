@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock } from "lucide-react";
 import { Icon } from "../Icon";
 import { api, ApiError } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
@@ -55,7 +54,7 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
             <fieldset className="fp-poll" disabled={g.locked}>
               <legend className="fp-pick__legend">
                 <span>{g.away.city} {g.away.name} at {g.home.city} {g.home.name}</span>
-                <span className="fp-meta">{g.locked ? <><Icon icon={Lock} size="sm" /> Locked</> : g.kickoffText}</span>
+                <span className="fp-meta">{g.locked ? <><Icon name="locked" size="sm" /> Locked</> : g.kickoffText}</span>
               </legend>
               <div className="fp-pick__choices">
                 {[g.away, g.home].map((t, k) => {

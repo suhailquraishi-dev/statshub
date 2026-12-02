@@ -91,3 +91,32 @@ real data for 12 pages: no issues. Typecheck clean, 100 tests pass.
 - All-caps question headings are harder to read in long form than sentence case; this follows the
   "all headings" instruction.
 - Not verified: screen readers, Core Web Vitals, `npm run test:pg`.
+
+## Icon system pass (3 Dec 2026)
+
+**Audit (before).** 18 icon uses, each importing straight from `lucide-react` with no shared meaning list;
+three sizes (16 / 20 / 24) at stroke 2; two hand-drawn SVGs in the share row; "✓" typed as a character in
+seven places; icons inside a heading (Fan discussion), three kickers and the verdict badge; `Trophy` for
+predictions and `MessageSquare` for three different things; a 40px box around the activity icons.
+
+**Now.**
+- One component (`Icon`) and one registry (`icons.ts`, 48 named icons in five groups). Lucide only: it has
+  everything needed, so Tabler and Iconify were not added.
+- Seven size tokens (14 to 44px, rem), stroke 1.75 (lighter at 32 and 44px).
+- Removed: icons in headings, kickers and badges; the box round the activity icons.
+- Added where they carry meaning: phone menu and "More" menu rows, venue on the scoreboard, search field,
+  follow (bell), reactions (agree, good point), account, "Pick your team", empty states, share row.
+- Wide-screen header links stay text only: four words read faster than four icons, and the brief asks for
+  less clutter. The phone menu has icons beside every label.
+- Development-only showcase: `/fanpulse/dev/icons`.
+
+**Skills named in the brief.** Not installed: they are third-party packages, and one (`better-icons`) runs
+its own command-line tool and server. Their published guidance was read and followed where it applies
+(map the meaning first, named imports with a static map, `currentColor`, outline only, hide decorative icons,
+check a name exists before using it).
+
+**Checked.** `npm run qa` (demo): 14 pages, six widths, Large and Extra large text, axe, full flow, plus the
+new icon checks: no issues. Ten real-data pages: no issues. Typecheck clean, 100 tests pass.
+
+**Open.** Lucide has no American football ball; games use the helmet. Other sports icons (basketball,
+baseball, golf) are registered but unused: the site is NFL only, and Lucide has no tennis icon.

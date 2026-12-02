@@ -3,6 +3,22 @@
 Newest first. See CLAUDE.md for the format.
 
 
+
+## 2026-12-03 — Suhail: icon system (branch suhail/fanpulse-icons)
+Status: committed, not pushed.
+- Why: iconography brief (one consistent Lucide icon system, less clutter). Audit and decisions:
+  `project-docs/ui-refresh-audit.md`.
+- New `src/components/icons.ts` (semantic registry) and rewritten `Icon.tsx` (`name`, token sizes). Every
+  page and component now asks for icons by meaning; no direct `lucide-react` imports remain elsewhere.
+- Removed icons from headings, kickers and badges; replaced typed "✓" and two hand-drawn SVGs; added icons
+  to menu rows, venue, search, follow, reactions, account, empty states.
+- `tokens.css`: `--fp-icon-*`. `app.css`: final "Icons" block. New dev-only page `/fanpulse/dev/icons`.
+- QA script: icons page, icon size / stray SVG / unnamed icon-only control checks.
+- Tests: typecheck clean, `npm test` 100 passed / 1 skipped, `npm run qa` "No issues found" (demo),
+  10 real-data pages clean.
+- Unverified / open: the three skills in the brief were read, not installed; screen readers and
+  `npm run test:pg` not run.
+
 ## 2026-12-03 — Suhail: Acumin Black caps headings and compact density pass (branch suhail/fanpulse-ui-refresh)
 Status: pushed in 5bce846 (font file pushed as is, on Suhail's say-so).
 - Why: request for Acumin Black full-caps headings plus a typography and density brief (sizes, spacing,

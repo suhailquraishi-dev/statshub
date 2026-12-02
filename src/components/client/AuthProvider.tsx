@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/client-api";
+import { Icon } from "../Icon";
 
 export interface SessionUser { id: string; displayName: string; role: "fan" | "editor" }
 
@@ -119,7 +120,7 @@ export function AuthButton() {
   if (!user) return <button className="fp-btn fp-btn--sm" onClick={openSignIn}>Sign in</button>;
   return (
     <div className="fp-btn-row">
-      <a className="fp-btn fp-btn--sm fp-btn--ghost" href="/fanpulse/account">{user.displayName}{user.role === "editor" ? " · Editor" : ""}<span className="sr-only"> (my account)</span></a>
+      <a className="fp-btn fp-btn--sm fp-btn--ghost" href="/fanpulse/account"><Icon name="profile" />{user.displayName}{user.role === "editor" ? " · Editor" : ""}<span className="sr-only"> (my account)</span></a>
       <button className="fp-btn fp-btn--sm fp-btn--ghost" onClick={signOut}>Sign out</button>
     </div>
   );

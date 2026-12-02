@@ -7,6 +7,7 @@ import { formatValue, PLAYER_METRICS, TEAM_METRICS } from "@/lib/data/metrics";
 import type { MetricDef, Period } from "@/lib/data/types";
 import { api, ApiError } from "@/lib/client-api";
 import { SourceMark } from "@/components/SourceMark";
+import { Icon } from "../Icon";
 
 const ALL = [...TEAM_METRICS, ...PLAYER_METRICS];
 function metricOf(snap: EvidenceSnapshot): MetricDef {
@@ -38,7 +39,7 @@ export function EvidenceCard({ snap, state = "current", preview }: { snap: Evide
       <div className="fp-evidence__vals">
         {snap.entities.map((e) => (
           <div className="fp-evidence__row" key={e.id}>
-            <span>{e.label}{leader === e.id && <span className="fp-compare__edge" style={{ display: "inline", marginLeft: 8 }}>✓ Edge</span>} <span className="fp-meta">({e.sampleSize} games)</span></span>
+            <span>{e.label}{leader === e.id && <span className="fp-compare__edge" style={{ display: "inline", marginLeft: 8 }}><Icon name="check" size="xs" /> Edge</span>} <span className="fp-meta">({e.sampleSize} games)</span></span>
             <span className="fp-evidence__num">{formatValue(m, e.value)}</span>
             <div className={`fp-result__bar${leader === e.id ? " fp-result--mine" : ""}`} aria-hidden="true">
               <span style={{ width: `${Math.max(4, (Math.abs(e.value ?? 0) / max) * 100)}%`, background: leader === e.id ? "var(--fp-bar-home)" : undefined }} />

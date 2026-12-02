@@ -7,6 +7,7 @@ import { SiteChrome, SiteFooter } from "@/components/Shell";
 import { VerdictCardView } from "@/components/VerdictCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
+import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default async function VerdictBoard() {
             <section aria-label="Verdicts" className="fp-disc-list">
               {cards.length === 0 ? (
                 <div className="fp-card fp-empty">
+                  <Icon name="verdict" size="empty" />
                   <p className="fp-empty__title">No verdicts open right now</p>
                   <p>ES editors open a verdict when a big call or decision has fans divided. Meanwhile, see <Link href="/fanpulse">this week&apos;s matchups</Link>.</p>
                 </div>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ExternalLink, Gavel } from "lucide-react";
 import { ensureStats, getProvider } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { discussionPath, evidenceOptionsForTeams, hostOf, parseDiscussionParam, verdictPath } from "@/lib/server/view";
@@ -83,7 +82,7 @@ export default async function VerdictPage({ params }: Params) {
             <div className="fp-stack">
               <section className="fp-card fp-stack-sm" aria-labelledby="q">
                 <div className="fp-matchup-row">
-                  <span className="fp-verdict-tag"><Icon icon={Gavel} size="sm" /> Fan verdict</span>
+                  <span className="fp-verdict-tag">Fan verdict</span>
                   {teams.map((t) => <Crest key={t!.id} team={t!} size="sm" />)}
                   {locked && <span className="fp-badge">{d.autoLocked ? "Paused for review" : "Closed"}</span>}
                 </div>
@@ -98,7 +97,7 @@ export default async function VerdictPage({ params }: Params) {
                     {(d.facts ?? []).map((f, i) => (
                       <li key={i}>
                         <p>{f.text}</p>
-                        <a href={f.sourceUrl} target="_blank" rel="noreferrer">Source: {hostOf(f.sourceUrl)} <Icon icon={ExternalLink} size="sm" /><span className="sr-only"> (opens in a new tab)</span></a>
+                        <a href={f.sourceUrl} target="_blank" rel="noreferrer">Source: {hostOf(f.sourceUrl)} <Icon name="external" size="xs" /><span className="sr-only"> (opens in a new tab)</span></a>
                       </li>
                     ))}
                   </ol>

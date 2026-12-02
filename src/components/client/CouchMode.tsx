@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Tv } from "lucide-react";
 import { Icon } from "../Icon";
 import { track } from "@/lib/analytics";
 
@@ -29,7 +28,7 @@ export function CouchMode() {
   }, [on, router]);
   return (
     <button type="button" className="fp-btn fp-btn--sm" aria-pressed={on} onClick={() => { setOn((v) => !v); if (!on) track("couch_mode_on", {}); }}>
-      <Icon icon={Tv} />
+      <Icon name="couch" />
       {on ? "Exit couch mode" : "Couch mode"}
     </button>
   );

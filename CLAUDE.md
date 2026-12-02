@@ -68,7 +68,7 @@ unverified.
 - Config: see `.env.example`. Never commit real values.
 - Design system: `src/styles/tokens.css` (ES tokens, adapted for the 55+ audience) and `src/styles/app.css`.
   All font sizes are in rem so the text-size control (A/A+/A++, in the header) and couch mode scale everything;
-  spacing stays in px. No inline font sizes; add a class. Icons: `src/components/Icon.tsx` (Lucide, 20/16px).
+  spacing stays in px. No inline font sizes; add a class.
   A team crest is a graphic and keeps fixed-px lettering.
   Fonts: Roboto for text; every heading is Acumin Pro Condensed Black in capitals (`public/fonts/`, a licensed
   Adobe face ES already uses; `--es-font-display`, also used for big numbers). No purple, 4px spacing scale,
@@ -80,6 +80,17 @@ unverified.
   text size, "My team" and sign-in; under 1024px the links sit behind one "Menu" button. The footer repeats the
   sections and holds account and editor tools,
   status = colour + word, charts always show the numbers.
+- Icons (Dec 2026, third brief): only through `<Icon name size>` (`src/components/Icon.tsx`). `name` is a
+  meaning from the registry `src/components/icons.ts` (Lucide only, named imports; one meaning = one icon).
+  Never import `lucide-react` in a page or component, never hand-draw an SVG, never use an emoji or a "✓"
+  character. Sizes are tokens: xs 14, sm 16, md 18 (default, and every icon inside a button), nav 20, lg 24,
+  feature 32, empty 44 (`--fp-icon-*`, rem). Stroke 1.75 (1.5 / 1.25 at the two largest). Icons take their
+  text's colour, muted (`--fp-icon-muted`) when decorative; no boxes, circles or fills behind them. No icons
+  in headings, kickers or badges. Important actions keep a text label; an icon-only button needs `label` or
+  `aria-label`. Motion: one 180ms pop on a choice (reaction, your vote), nothing loops. Lucide's `Football`
+  is a soccer ball, so games use `FootballHelmet`. New icons go in the registry and appear on the
+  development-only showcase `/fanpulse/dev/icons` (off in production unless `FANPULSE_QA_ROUTES=1`).
+  `npm run qa` fails on an icon at a non-token size, an SVG outside the system, or an unnamed icon-only control.
 - UI refresh brief (Dec 2026, `project-docs/FanPulse-UI-UX-Redesign.md`; audit and decisions in
   `project-docs/ui-refresh-audit.md`): action blue `--fp-action` #1746A2 for links and primary buttons (ES logo
   blue only in the logo mark), focus ring #2563EB 2px; ink #111827, secondary #475569, muted #586579 (the

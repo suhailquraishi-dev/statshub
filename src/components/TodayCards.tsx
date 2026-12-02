@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Puzzle, Trophy } from "lucide-react";
 import { getProvider } from "@/lib/data/provider";
 import type { User } from "@/lib/store/types";
 import { myWeek } from "@/lib/pickem";
@@ -28,7 +27,7 @@ export async function TodayCards({ user }: { user: User | null }) {
       <h2 id="today-h" className="fp-section-title fp-section-title--sm">Also today</h2>
       <ul className="fp-acts__list">
         <li className="fp-act">
-          <span className="fp-act__icon"><Icon icon={Puzzle} /></span>
+          <span className="fp-act__icon"><Icon name="puzzle" size="lg" /></span>
           <div className="fp-act__body">
             <h3 className="fp-act__title">Daily Huddle #{puzzle.number}</h3>
             <p className="fp-meta">
@@ -39,7 +38,7 @@ export async function TodayCards({ user }: { user: User | null }) {
           <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "See today's answers" : "Play today's puzzle"}</Link>
         </li>
         <li className="fp-act">
-          <span className="fp-act__icon"><Icon icon={Trophy} /></span>
+          <span className="fp-act__icon"><Icon name="picks" size="lg" /></span>
           <div className="fp-act__body">
             <h3 className="fp-act__title">Sunday Six · Week {week.week}</h3>
             <p className="fp-meta">

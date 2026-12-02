@@ -9,7 +9,6 @@ import { Crest, kickoffShort, record } from "./Team";
 import { TextSize } from "./client/TextSize";
 import { OfflineNotice } from "./client/Offline";
 import { SiteNav } from "./client/SiteNav";
-import { ShieldCheck } from "lucide-react";
 import { Icon } from "./Icon";
 
 export function BrandMark() {
@@ -185,7 +184,7 @@ export function Freshness({ period, explain = true }: { period?: string; explain
     <div className="fp-stack-sm" style={{ gap: 4 }}>
       {line}
       <details className="fp-trust">
-        <summary><Icon icon={ShieldCheck} size="sm" /> How we get these numbers</summary>
+        <summary><Icon name="info" size="sm" /> How we get these numbers</summary>
         <div className="fp-trust__body">
           <ul>
             <li><strong>Source:</strong> {f.source}{getProvider().isDemo ? " (sample data with fictional teams for this prototype)" : ""}.</li>

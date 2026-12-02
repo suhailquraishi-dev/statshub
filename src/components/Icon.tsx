@@ -1,10 +1,27 @@
-import type { LucideIcon } from "lucide-react";
+import { ICONS, ICON_SIZES, type IconName, type IconSize } from "./icons";
 
 /**
- * ES icon rule: Lucide, stroke 2, currentColor. 20px by default, 16px in
- * compact spots. Decorative unless a label is given.
+ * The only way to draw an icon. Ask by meaning (`name`), never import from lucide-react in a page.
+ * Lucide outline, currentColor, round caps. Sizes are tokens (see ICON_SIZES); the larger sizes use a
+ * lighter stroke so they do not look heavier than the text beside them.
+ * Decorative (hidden from screen readers) unless `label` is given. An icon-only button needs a label.
  */
-export function Icon({ icon: I, size = "md", label }: { icon: LucideIcon; size?: "sm" | "md" | "lg"; label?: string }) {
-  const px = size === "sm" ? 16 : size === "lg" ? 24 : 20;
-  return <I width={px} height={px} strokeWidth={2} aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined} focusable="false" className="fp-icon" />;
+export function Icon({ name, size = "md", label, className }: { name: IconName; size?: IconSize; label?: string; className?: string }) {
+  const I = ICONS[name];
+  const s = ICON_SIZES[size];
+  return (
+    <I
+      width={s.px}
+      height={s.px}
+      strokeWidth={s.stroke}
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+      role={label ? "img" : undefined}
+      focusable="false"
+      data-icon={name}
+      className={`fp-icon fp-icon--${size}${className ? ` ${className}` : ""}`}
+    />
+  );
 }
+
+export type { IconName, IconSize };

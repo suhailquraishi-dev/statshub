@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, X as XIcon } from "lucide-react";
 import { Icon } from "../Icon";
 import { api, ApiError } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
@@ -158,7 +157,7 @@ export function DailyHuddle({ date, number, rounds, initialStats, played }: {
       {reveal && (
         <div className="fp-stack-sm" role="status">
           <p className={`fp-daily__verdict ${reveal.correct ? "is-right" : "is-wrong"}`}>
-            <Icon icon={reveal.correct ? Check : XIcon} /> {reveal.correct ? "Correct!" : "Not this time."} {reveal[reveal.answer].label} is higher: {reveal[reveal.answer].text} to {reveal[reveal.answer === "a" ? "b" : "a"].text}.
+            <Icon name={reveal.correct ? "correct" : "wrong"} size="lg" /> {reveal.correct ? "Correct!" : "Not this time."} {reveal[reveal.answer].label} is higher: {reveal[reveal.answer].text} to {reveal[reveal.answer === "a" ? "b" : "a"].text}.
           </p>
           <div><button ref={nextRef} type="button" className="fp-btn fp-btn--primary" onClick={next}>{i + 1 < total ? "Next round" : "See my result"}</button></div>
         </div>
