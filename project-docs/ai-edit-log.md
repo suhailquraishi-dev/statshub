@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-02 — Suhail: UI refresh from the redesign brief (branch suhail/fanpulse-ui-refresh)
-Status: committed, not pushed.
+Status: pushed in a4daa13.
 - Why: `project-docs/FanPulse-UI-UX-Redesign.md` (brief handed over on 2 Dec). Audit, decisions and open
   items: `project-docs/ui-refresh-audit.md`.
 - Tokens: new colours, radii, shadow, type scale and motion values (contrast-checked; muted ink and meta size
