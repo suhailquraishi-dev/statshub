@@ -44,7 +44,7 @@ export function Results({ poll }: { poll: PollResults }) {
           <span className="sr-only">{o.votes} votes</span>
         </div>
       ))}
-      <p className="fp-meta">{poll.total === 0 ? "No FanPulse votes yet. Be the first." : `${poll.total.toLocaleString("en-US")} FanPulse vote${poll.total === 1 ? "" : "s"} · one per account`}</p>
+      <p className="fp-meta">{poll.total === 0 ? "No votes yet" : `${poll.total.toLocaleString("en-US")} FanPulse vote${poll.total === 1 ? "" : "s"} · one per account`}</p>
       {(poll.external ?? []).map((x) => <ExternalBlock key={x.channel} x={x} />)}
     </div>
   );
@@ -105,7 +105,7 @@ export function Poll({ discussionId, question, initial, locked, gameId, kind = "
     return (
       <div className="fp-stack-sm">
         <Results poll={poll} />
-        {justVoted && <p className="fp-alert fp-alert--good" role="status">Thanks, your vote is counted.</p>}
+        {justVoted && <p className="fp-alert fp-alert--good" role="status">Vote counted.</p>}
         {!locked && (
           <div className="fp-btn-row">
             <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={() => { setShowResults(false); setJustVoted(false); }}>

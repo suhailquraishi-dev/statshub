@@ -28,7 +28,6 @@ export default async function StandingsPage() {
           <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Standings" }]} />
           <header className="fp-hero">
             <h1 className="fp-page-title">Standings</h1>
-            <p className="fp-lede">Every division, in the league&apos;s official order. Pick a team to see its page.</p>
             <Freshness explain={false} />
           </header>
           <div className="fp-layout">

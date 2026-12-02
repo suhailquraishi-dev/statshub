@@ -83,9 +83,9 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
           const w = (v: number | null) => `${v === null ? 0 : Math.max(4, (Math.abs(v) / max) * 100)}%`;
           return (
             <tr key={r.metric.code} className={missing ? "is-missing" : undefined}>
-              <td className="fp-compare__val fp-compare__val--l">
+              <td className={`fp-compare__val fp-compare__val--l${r.edge === "away" ? " is-lead" : ""}`}>
                 {r.away === null ? <><span aria-hidden="true">—</span><span className="sr-only">Unavailable</span></> : r.awayText}
-                {r.edge === "away" && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
+                {r.edge === "away" && <span className="sr-only"> (better)</span>}
               </td>
               <th scope="row" className="fp-compare__metric" style={{ textAlign: "center" }}>
                 <details className="fp-explain">
@@ -96,7 +96,7 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
                   <p>{r.metric.meaning} <a href={`/fanpulse/glossary#${r.metric.code}`}>All stat definitions</a></p>
                 </details>
                 {missing ? (
-                  <small>Not available for this period yet</small>
+                  <small>Unavailable</small>
                 ) : (
                   <>
                     <small>{r.metric.higherIsBetter ? "Higher is better" : "Lower is better"}</small>
@@ -106,15 +106,15 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
                     </div>
                     {canReply && c.period !== "game" && (
                       <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost fp-compare__use" onClick={() => useStat(r.metric.code, c.period as Period, gameId)}>
-                        Use in my reply<span className="sr-only">: {r.metric.label}</span>
+                        Use in reply<span className="sr-only">: {r.metric.label}</span>
                       </button>
                     )}
                   </>
                 )}
               </th>
-              <td className="fp-compare__val fp-compare__val--r">
+              <td className={`fp-compare__val fp-compare__val--r${r.edge === "home" ? " is-lead" : ""}`}>
                 {r.home === null ? <><span aria-hidden="true">—</span><span className="sr-only">Unavailable</span></> : r.homeText}
-                {r.edge === "home" && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
+                {r.edge === "home" && <span className="sr-only"> (better)</span>}
               </td>
             </tr>
           );
@@ -200,7 +200,8 @@ export function KeyNumbers({ data, home, away, homeForm, awayForm, abbr, canRepl
   const [open, setOpen] = useState<string | null>(null);
   const c = data[period];
   const rows = keyNumbers(c);
-  const lines = [c.insights[0], ...c.insights.filter((s) => s.startsWith("Small sample"))].filter(Boolean);
+  // Only the sample-size caution is shown: the cards already show who leads.
+  const lines = c.insights.filter((s) => s.startsWith("Small sample"));
   return (
     <div className="fp-stack-sm" aria-live="polite">
       {rows.length > 0 && (
@@ -216,7 +217,7 @@ export function KeyNumbers({ data, home, away, homeForm, awayForm, abbr, canRepl
                     <p key={t.id} className={`fp-key__side${lead ? " is-lead" : ""}`}>
                       <span className="fp-key__team"><TeamLogo team={t} size="xs" />{t.name}</span>
                       <span className="fp-key__num">{text}</span>
-                      {lead && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
+                      {lead && <span className="sr-only"> (better)</span>}
                     </p>
                   ))}
                 </div>
@@ -225,10 +226,10 @@ export function KeyNumbers({ data, home, away, homeForm, awayForm, abbr, canRepl
                   <div className="fp-btn-row">
                     {canExplore && (
                       <button type="button" className="fp-btn fp-btn--sm" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : r.metric.code); if (!isOpen) track("stat_explored", { matchup: gameId, metric: r.metric.code }); }}>
-                        {isOpen ? "Hide the games" : `See the games behind ${r.edge === "home" ? r.homeText : r.awayText}`}
+                        {isOpen ? "Hide games" : "Show games"}
                       </button>
                     )}
-                    {canReply && <button type="button" className="fp-btn fp-btn--sm" onClick={() => useStat(r.metric.code, period, gameId)}>Use this stat in my reply</button>}
+                    {canReply && <button type="button" className="fp-btn fp-btn--sm" onClick={() => useStat(r.metric.code, period, gameId)}>Use in reply</button>}
                   </div>
                 )}
                 {canExplore && isOpen && (
@@ -239,12 +240,12 @@ export function KeyNumbers({ data, home, away, homeForm, awayForm, abbr, canRepl
           })}
         </div>
       )}
-      <ul className="fp-insights">{lines.map((s) => <li key={s}>{s}</li>)}</ul>
+      {lines.length > 0 && <ul className="fp-insights">{lines.map((s) => <li key={s}>{s}</li>)}</ul>}
     </div>
   );
 }
 
-/* ───── Explore all stats: one table, four views, same row order every time ───── */
+/* ───── All stats: one table, four views, same row order every time ───── */
 
 const VIEWS = [
   { key: "key", label: "Key stats" },
@@ -297,7 +298,6 @@ export function GameStats({ c, home, away }: { c: Comparison; home: Team; away: 
     <div className="fp-stack-sm">
       <p className="fp-tally-line">{tallySentence(c, home, away)}</p>
       <ComparisonTable c={c} home={home} away={away} caption={`This game: ${away.name} at ${home.name}`} />
-      <ul className="fp-insights">{c.insights.slice(0, 2).map((s) => <li key={s}>{s}</li>)}</ul>
     </div>
   );
 }

@@ -19,7 +19,7 @@ const MORE: { href: string; label: string; icon: IconName }[] = [
   { href: "/fanpulse/daily", label: "Daily Huddle puzzle", icon: "puzzle" },
   { href: "/fanpulse/picks", label: "Sunday Six picks", icon: "picks" },
   { href: "/fanpulse/verdicts", label: "Fan verdicts", icon: "verdict" },
-  { href: "/fanpulse/glossary", label: "What the stats mean", icon: "glossary" },
+  { href: "/fanpulse/glossary", label: "Stat glossary", icon: "glossary" },
 ];
 
 function isCurrent(path: string, l: (typeof MAIN)[number]) {

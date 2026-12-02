@@ -29,16 +29,16 @@ export default async function DiscussionsPage() {
           <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Fan discussions" }]} />
           <header className="fp-hero">
             <h1 className="fp-page-title">Fan discussions</h1>
-            <p className="fp-lede">ES editors write one question per game from the stats. Vote once, then back up your take with a number.</p>
+            <p className="fp-lede">One question per game from ES editors. Vote, then make your case.</p>
           </header>
           <section aria-labelledby="open-h" className="fp-stack-sm">
             <h2 id="open-h" className="fp-section-title">Open questions</h2>
             {open.length === 0 ? (
               <div className="fp-card fp-empty">
                 <Icon name="discussions" size="empty" />
-                <p className="fp-empty__title">No questions are open right now</p>
-                <p>Editors post a new question before each game. Until then, every game has its stats ready to compare.</p>
-                <Link href="/fanpulse" className="fp-btn fp-btn--sm">See this week&apos;s games <Chevron /></Link>
+                <p className="fp-empty__title">No open questions</p>
+                <p>Editors post a new question before each game.</p>
+                <Link href="/fanpulse" className="fp-btn fp-btn--sm">This week&apos;s games <Chevron /></Link>
               </div>
             ) : (
               <div className="fp-disc-list">{open.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>

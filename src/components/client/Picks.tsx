@@ -83,7 +83,7 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
       {error && <p className="fp-error" role="alert">{error}</p>}
       {msg && <p className="fp-alert fp-alert--good" role="status">{msg}</p>}
       <div className="fp-btn-row">
-        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy || open.length === 0}>{busy ? "Saving…" : open.length === 0 ? "All games have started" : user ? "Save my picks" : "Sign in and save my picks"}</button>
+        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy || open.length === 0}>{busy ? "Saving…" : open.length === 0 ? "All games have started" : user ? "Save picks" : "Sign in to save picks"}</button>
         <span className="fp-meta">{Object.keys(picks).length} of {games.length} picked</span>
       </div>
     </form>
@@ -170,7 +170,7 @@ export function LeagueMembership({ leagueId, code, name, isMember }: { leagueId:
     <div className="fp-stack-sm">
       <p>League code: <strong className="fp-code">{code}</strong></p>
       <div className="fp-btn-row">
-        <button type="button" className="fp-btn" onClick={copy}>{copied ? "Invite copied" : "Copy invite to share"}</button>
+        <button type="button" className="fp-btn" onClick={copy}>{copied ? "Invite copied" : "Copy invite"}</button>
         {!isMember && <button type="button" className="fp-btn fp-btn--primary" onClick={join}>Join this league</button>}
         {isMember && <button type="button" className="fp-btn fp-btn--ghost" onClick={leave}>Leave league</button>}
       </div>

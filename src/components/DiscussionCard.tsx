@@ -35,7 +35,7 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
       <div className="fp-disc-card__foot">
         <p className="fp-meta">
           {votes === 0 && card.comments === 0
-            ? "No votes or comments yet. Be the first."
+            ? "No votes yet"
             : `${votes.toLocaleString()} vote${votes === 1 ? "" : "s"} · ${card.comments.toLocaleString()} comment${card.comments === 1 ? "" : "s"}`}
         </p>
         <Link href={discussionPath(d)} className="fp-btn fp-btn--sm">

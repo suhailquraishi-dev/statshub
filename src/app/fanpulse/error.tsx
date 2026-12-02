@@ -13,11 +13,11 @@ export default function FanPulseError({ error, reset }: { error: Error & { diges
     <main id="main" className="fp-main">
       <div className="fp-container">
         <div className="fp-card fp-empty" role="alert">
-          <h1 className="fp-page-title fp-page-title--sm">Something went wrong on our side</h1>
-          <p>The page didn&apos;t load. The stats service may be unavailable right now. Your votes and comments are safe. Please try again in a minute.</p>
+          <h1 className="fp-page-title fp-page-title--sm">Couldn&apos;t load this page</h1>
+          <p>The stats service may be down. Your votes and comments are safe. Try again in a minute.</p>
           <div className="fp-btn-row" style={{ justifyContent: "center" }}>
             <button type="button" className="fp-btn fp-btn--primary" onClick={reset}>Try again</button>
-            <Link href="/fanpulse" className="fp-btn fp-btn--ghost">Go to this week&apos;s games</Link>
+            <Link href="/fanpulse" className="fp-btn fp-btn--ghost">This week&apos;s games</Link>
           </div>
           {error.digest && <p className="fp-hint">Reference: {error.digest}</p>}
         </div>

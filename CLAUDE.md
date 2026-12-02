@@ -110,11 +110,15 @@ unverified.
   Home order: featured matchup + fan discussion, games (week links), discussions, activities, teams. Scoreboard entries stack the two teams with scores in one right-aligned column,
   full team names, winner bold, whole entry one link.
 - Comparisons: away team on the left, home on the right, everywhere. Rows keep their order across periods;
-  a stat missing for a period says "Not available for this period yet" (never dropped). Summaries come from
+  a stat missing for a period says "Unavailable" (never dropped). The leading value is shown by weight and ink (`is-lead`), with "(better)" for screen readers; no "Edge" label. Summaries come from
   `tallySentence()` and count only available rows. Pages lead with `keyNumbers()` (two widest gaps); full
   tables sit under "Explore all stats". One period switch per page.
 - Empty modules are hidden, not shown with "nothing yet" text (e.g. related coverage).
-- Copy: plain English, short, no jargon.
+- Copy: follow `UX-COPY-GUIDELINES.md` (voice, length, sports terms, empty/error states, generated stat
+  text, words to avoid). Short, factual, American English. Do not explain the interface, do not repeat in a
+  sentence what a number already shows, no internal feature names. Design and copy audit with open items:
+  `project-docs/design-audit-2026-12.md`.
+- Team colour: logos, plus the 3px band on a team page header (`--team`). Nowhere else.
 
 ## Checks before asking to push
 - `npm run typecheck`, `npm test` (memory store) and `npm run test:pg` (same tests on a throwaway

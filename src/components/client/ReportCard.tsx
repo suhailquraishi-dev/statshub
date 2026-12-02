@@ -25,7 +25,7 @@ export function ReportCardBlock({ initial, teamName, gameLabel }: { initial: Rep
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!complete) { setError("Give a grade in every row."); return; }
-    requireAuth("Sign in to hand in your report card.", async () => {
+    requireAuth("Sign in to submit grades.", async () => {
       setBusy(true); setError("");
       try {
         const r = await api<{ summary: ReportCardSummary }>("/api/v1/report-cards", { body: { gameId: summary.gameId, teamId: summary.teamId, grades } });
@@ -59,7 +59,7 @@ export function ReportCardBlock({ initial, teamName, gameLabel }: { initial: Rep
       {summary.state === "closed" && <p className="fp-meta">Report cards for this game are closed.</p>}
       {summary.state === "open" && !editing && (
         <div className="fp-btn-row">
-          <p className="fp-meta">{summary.mine ? "Thanks, your grades are in." : "How did they do?"}</p>
+          <p className="fp-meta">{summary.mine ? "Grades saved." : "How did they do?"}</p>
           <button type="button" className="fp-btn fp-btn--sm" onClick={() => setEditing(true)}>{summary.mine ? "Change my grades" : "Grade the team"}</button>
         </div>
       )}
@@ -80,7 +80,7 @@ export function ReportCardBlock({ initial, teamName, gameLabel }: { initial: Rep
           ))}
           {error && <p className="fp-error" role="alert">{error}</p>}
           <div className="fp-btn-row">
-            <button type="submit" className="fp-btn" disabled={busy}>{busy ? "Saving…" : "Hand in my report card"}</button>
+            <button type="submit" className="fp-btn" disabled={busy}>{busy ? "Saving…" : "Submit grades"}</button>
             {summary.mine && <button type="button" className="fp-btn fp-btn--ghost" onClick={() => setEditing(false)}>Cancel</button>}
           </div>
         </form>

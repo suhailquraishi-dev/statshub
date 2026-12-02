@@ -131,10 +131,10 @@ export function SiteFooter({ user }: { user?: User | null }) {
               <li><Link href="/fanpulse/verdicts">Fan verdicts</Link></li>
             </ul>
           </nav>
-          <nav aria-label="About the numbers and your data">
-            <h2 className="fp-footer__h">The numbers and your data</h2>
+          <nav aria-label="About">
+            <h2 className="fp-footer__h">About</h2>
             <ul>
-              <li><Link href="/fanpulse/glossary">What the stats mean</Link></li>
+              <li><Link href="/fanpulse/glossary">Stat glossary</Link></li>
               <li><Link href="/fanpulse/privacy">Your data</Link></li>
               {user && <li><Link href="/fanpulse/account">My account</Link></li>}
               {user?.role === "editor" && <li><Link href="/fanpulse/editor">Editor tools</Link></li>}
@@ -184,7 +184,7 @@ export function Freshness({ period, explain = true }: { period?: string; explain
     <div className="fp-stack-sm" style={{ gap: 4 }}>
       {line}
       <details className="fp-trust">
-        <summary><Icon name="info" size="sm" /> How we get these numbers</summary>
+        <summary><Icon name="info" size="sm" /> Data sources</summary>
         <div className="fp-trust__body">
           <ul>
             <li><strong>Source:</strong> {f.source}{getProvider().isDemo ? " (sample data with fictional teams for this prototype)" : ""}.</li>

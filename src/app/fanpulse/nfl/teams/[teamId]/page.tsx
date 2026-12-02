@@ -15,6 +15,7 @@ import { Crest, kickoff, record } from "@/components/Team";
 import { Freshness } from "@/components/Shell";
 import { FavoriteTeamButton, ReportCardBlock } from "@/components/client/ReportCard";
 import { PageView } from "@/components/client/PageView";
+import { PlayerAvatar } from "@/components/client/PlayerAvatar";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function TeamPage({ params }: Params) {
         <PageView props={{ page: "team", team: team.id }} />
         <div className="fp-container fp-stack">
           <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Teams", href: "/fanpulse/nfl/teams" }, { label: team.name }]} />
-          <section className="fp-card fp-team-head">
+          <section className="fp-card fp-team-head" style={{ "--team": team.colors[0] } as React.CSSProperties}>
             <Crest team={team} size="lg" />
             <div className="fp-team-head__id">
               <h1 className="fp-page-title">{team.city} {team.name}</h1>
@@ -66,7 +67,7 @@ export default async function TeamPage({ params }: Params) {
             </div>
             <div className="fp-team-head__fav"><FavoriteTeamButton teamId={team.id} teamName={team.name} isFavorite={user?.favoriteTeamId === team.id} /></div>
             <div className="fp-team-head__form">
-              <h2 className="fp-board__formh">Last {form.length} {form.length === 1 ? "game" : "games"}, newest first</h2>
+              <h2 className="fp-board__formh">Last {form.length} {form.length === 1 ? "game" : "games"}</h2>
               <FormChips results={form} abbrOf={(id) => p.team(id)?.abbr ?? id.toUpperCase()} />
             </div>
           </section>
@@ -102,7 +103,7 @@ export default async function TeamPage({ params }: Params) {
 
           <section className="fp-card fp-stack-sm" aria-labelledby="stats-h">
             <h2 id="stats-h" className="fp-section-title">Season stats</h2>
-            <p className="fp-meta">Compared with the league average across the {stats[0]?.of ?? 0} teams we cover. Per game unless noted.</p>
+            <p className="fp-meta">Per game unless noted</p>
             <div className="fp-table-wrap" tabIndex={0} role="region" aria-label="Season stats table (scrolls sideways)">
               <table className="fp-table">
                 <caption className="sr-only">{team.name} season stats compared with league average</caption>
@@ -128,16 +129,17 @@ export default async function TeamPage({ params }: Params) {
               <h2 id="pl-h" className="fp-section-title fp-section-title--sm">Key players</h2>
               <ul className="fp-list">
                 {players.map(({ pl, line }) => (
-                  <li key={pl.id}>
-                    <strong>{pl.name}</strong> <span className="fp-meta">{pl.position}</span>
-                    <div className="fp-meta">{PLAYER_METRICS.filter((m) => line.values[m.code] !== null).slice(0, 3).map((m) => `${m.short} ${formatValue(m, line.values[m.code])}`).join(" · ")}</div>
+                  <li key={pl.id} className="fp-player-row">
+                    <PlayerAvatar name={pl.name} imageUrl={pl.imageUrl} size="sm" />
+                    <div><strong>{pl.name}</strong> <span className="fp-meta">{pl.position}</span>
+                    <div className="fp-meta">{PLAYER_METRICS.filter((m) => line.values[m.code] !== null).slice(0, 3).map((m) => `${m.short} ${formatValue(m, line.values[m.code])}`).join(" · ")}</div></div>
                   </li>
                 ))}
               </ul>
             </section>
             <section className="fp-card fp-stack-sm" aria-labelledby="talk-h">
               <h2 id="talk-h" className="fp-section-title fp-section-title--sm">Fan discussions</h2>
-              {talk.length === 0 ? <p className="fp-meta">No open questions about the {team.name} right now.</p> : (
+              {talk.length === 0 ? <p className="fp-meta">No open questions.</p> : (
                 <ul className="fp-list">{talk.map((d) => <li key={d.id}><Link href={pathFor(d)}>{d.question}</Link>{d.kind === "verdict" && <span className="fp-badge" style={{ marginLeft: 6 }}>Verdict</span>}</li>)}</ul>
               )}
             </section>

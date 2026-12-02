@@ -108,10 +108,10 @@ export default async function DiscussionPage({ params }: Params) {
                     <KeyNumbers data={v.quick} home={v.home} away={v.away} homeForm={p.recentResults(v.home.id, 5)} awayForm={p.recentResults(v.away.id, 5)} abbr={Object.fromEntries(p.teams().map((t) => [t.id, t.abbr]))} canReply={!locked} />
                     <Freshness />
                     <details className="fp-details">
-                      <summary>Explore all stats <Chevron direction="down" /></summary>
+                      <summary>All stats <Chevron direction="down" /></summary>
                       <AllStats quick={v.quick} categories={v.categories} home={v.home} away={v.away} canReply={!locked} />
                     </details>
-                    <Link href={matchupPath(gameId)} className="fp-link-chev">See the full matchup page <Chevron /></Link>
+                    <Link href={matchupPath(gameId)} className="fp-link-chev">Full matchup <Chevron /></Link>
                   </div>
                 </section>
 

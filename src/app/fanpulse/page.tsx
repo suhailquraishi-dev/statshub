@@ -16,8 +16,9 @@ import { divisionLine } from "@/components/GameHeader";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
-import { Leaders, MyTeamShortcut, Standings, TeamDirectory, type StandingRow } from "@/components/client/Home";
+import { Leaders, MyTeamShortcut, Standings, type StandingRow } from "@/components/client/Home";
 import { stadiumPhoto } from "@/lib/stadiums";
+import { TeamLogo } from "@/components/TeamLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -137,14 +138,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                               <p key={t.id} className={`fp-key__side${win ? " is-lead" : ""}`}>
                                 <span className="fp-key__team"><Crest team={t} size="xs" />{t.name}</span>
                                 <span className="fp-key__num">{text}</span>
-                                {win && <span className="fp-compare__edge"><Icon name="check" size="xs" /> Edge</span>}
+                                {win && <span className="sr-only"> (better)</span>}
                               </p>
                             ))}
                           </div>
                         </div>
                       ))}
                     </div>
-                    <p className="fp-takeaway"><b>What it says:</b> {leadCmp.insights[0]}</p>
                   </>
                 )}
                 <div className="fp-btn-row">
@@ -162,14 +162,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                     <h2 id="talk-title" className="fp-card-title fp-card-title--lg">{lead.discussion.question}</h2>
                     <p className="fp-meta">Question from ES Editorial · {lead.comments.toLocaleString()} comment{lead.comments === 1 ? "" : "s"}</p>
                     <Poll discussionId={lead.discussion.id} question={lead.discussion.question} initial={lead.poll} gameId={leadGame.id} />
-                    <Link href={discussionPath(lead.discussion)} className="fp-link-chev fp-link-chev--tap">{lead.comments > 0 ? "Read the comments and reply" : "Be the first to comment"} <Chevron /></Link>
+                    <Link href={discussionPath(lead.discussion)} className="fp-link-chev fp-link-chev--tap">{lead.comments > 0 ? "Read the discussion" : "Add a comment"} <Chevron /></Link>
                     <ShareButtons path={discussionPath(lead.discussion)} title={lead.discussion.question} id={lead.discussion.id} />
                   </>
                 ) : (
                   <>
-                    <h2 id="talk-title" className="fp-card-title fp-card-title--lg">No question is open for this game yet</h2>
-                    <p className="fp-disc-card__ctx">ES editors post a question from the stats before kickoff. Until then, the full comparison is ready.</p>
-                    <Link href={matchupPath(leadGame.id)} className="fp-link-chev fp-link-chev--tap">See the matchup stats <Chevron /></Link>
+                    <h2 id="talk-title" className="fp-card-title fp-card-title--lg">No open question for this game</h2>
+                    <p className="fp-disc-card__ctx">Editors post one before kickoff.</p>
+                    <Link href={matchupPath(leadGame.id)} className="fp-link-chev fp-link-chev--tap">Matchup stats <Chevron /></Link>
                   </>
                 )}
               </section>
@@ -188,7 +188,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 <div className="fp-section-head">
                   <div>
                     <h2 id="games" className="fp-section-title">{shownWeek ? `Week ${shownWeek} games` : "Games"}</h2>
-                    <p className="fp-meta">All times Eastern. Pick a game to compare the stats.</p>
+                    <p className="fp-meta">All times Eastern</p>
                   </div>
                   {(prevWeek !== null || nextWeek !== null) && (
                     <nav className="fp-weeknav" aria-label="Choose a week">
@@ -203,7 +203,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 </div>
                 {shownWeek === week && <MyTeamShortcut teams={summaries} />}
                 {shownGames.length === 0 ? (
-                  <div className="fp-card fp-empty"><Icon name="schedule" size="empty" /><p className="fp-empty__title">No games this week</p><p>The schedule shows here as soon as the league posts it.</p></div>
+                  <div className="fp-card fp-empty"><Icon name="schedule" size="empty" /><p className="fp-empty__title">No games this week</p></div>
                 ) : (
                   <div className="fp-card fp-card--flush">
                     {[...byDay.entries()].map(([d, list]) => (
@@ -218,22 +218,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 )}
               </section>
 
+              {rest.length > 0 && (
               <section aria-labelledby="active-title">
                 <div className="fp-section-head">
                   <div>
                     <h2 id="active-title" className="fp-section-title">{lead ? "More fan discussions" : "Fan discussions"}</h2>
-                    <p className="fp-meta">Questions written by ES editors from the stats.</p>
                   </div>
                   <Link href="/fanpulse/nfl/discussions" className="fp-link-chev fp-link-chev--tap">All discussions <Chevron /></Link>
                 </div>
-                {rest.length === 0 ? (
-                  <div className="fp-card fp-callout-quiet">
-                    <p>{lead ? "That's the only open question right now." : "No questions are open yet."} Editors post new questions before each game. Meanwhile, compare the stats for any game above.</p>
-                  </div>
-                ) : (
-                  <div className="fp-disc-list">{rest.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
-                )}
+                <div className="fp-disc-list">{rest.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
               </section>
+              )}
 
               {verdicts.length > 0 && (
                 <section aria-labelledby="verdicts-title">
@@ -259,9 +254,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           <section className="fp-open" aria-labelledby="teams-title">
             <div className="fp-section-head fp-section-head--tight">
               <h2 id="teams-title" className="fp-section-title">Teams</h2>
-              <Link href="/fanpulse/nfl/teams" className="fp-link-chev fp-link-chev--tap">Teams page <Chevron /></Link>
+              <Link href="/fanpulse/nfl/teams" className="fp-link-chev fp-link-chev--tap">All teams <Chevron /></Link>
             </div>
-            <TeamDirectory teams={teams} />
+            <ul className="fp-teamlogos">
+              {[...teams].sort((a, b) => a.abbr.localeCompare(b.abbr)).map((t) => (
+                <li key={t.id}>
+                  <Link href={`/fanpulse/nfl/teams/${t.id}`} title={`${t.city} ${t.name}`}>
+                    <TeamLogo team={t} size="sm" /><span aria-hidden="true">{t.abbr}</span><span className="sr-only">{t.city} {t.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </main>

@@ -1475,3 +1475,48 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-feature__main--photo :focus-visible { outline-color: #ffffff; }
 .fp-feature__credit { font-size: var(--fp-text-xs); color: var(--es-ink-3); }
 @media (forced-colors: active) { .fp-feature__photo, .fp-feature__main--photo::before { display: none; } }
+
+/* ───── Design refinement (Dec 2026, fourth brief) ───── */
+/* Who leads is shown by weight and ink, not by a label. */
+.fp-compare td.fp-compare__val { font-weight: 500; color: var(--es-ink-2); }
+.fp-compare td.fp-compare__val.is-lead { font-weight: 900; color: var(--es-ink); }
+.fp-key__side.is-lead .fp-key__team { font-weight: 700; }
+.fp-evidence__row > span:first-child { color: var(--es-ink-2); }
+.fp-evidence__row.is-lead > span:first-child { color: var(--es-ink); font-weight: 700; }
+.fp-evidence__row:not(.is-lead) .fp-evidence__num { color: var(--es-ink-3); }
+
+/* Home: all 32 teams as one compact logo row instead of a full directory. */
+.fp-teamlogos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--es-space-1); }
+.fp-teamlogos a {
+  display: grid; justify-items: center; gap: 2px; padding: var(--es-space-2) var(--es-space-1); min-height: var(--es-tap);
+  border-radius: var(--es-radius-control); color: var(--es-ink-2); text-decoration: none; font-size: var(--fp-text-xs); font-weight: 600; letter-spacing: .02em;
+  transition: background-color var(--es-dur) var(--es-ease), color var(--es-dur) var(--es-ease);
+}
+.fp-teamlogos a:hover { background: var(--es-surface); color: var(--es-ink); box-shadow: var(--es-hairline); }
+
+/* Home: the two games to play sit side by side as tiles, each led by its own icon. */
+.fp-acts__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--fp-gap-cards); }
+.fp-acts__list > .fp-act, .fp-acts__list > .fp-act + .fp-act {
+  grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: var(--fp-card-pad);
+  border: 0; border-radius: var(--es-radius-container); background: var(--es-surface); box-shadow: var(--es-hairline);
+}
+.fp-acts__list > .fp-act > .fp-btn { grid-column: 2; justify-self: start; }
+.fp-acts__list .fp-act__icon { color: var(--fp-action); }
+
+/* Team page: a thin band in the team's own colour, and player photos. */
+.fp-team-head { border-top: 3px solid var(--team, var(--fp-action)); }
+.fp-player-row { display: flex; align-items: center; gap: var(--es-space-3); }
+.fp-grid-2 > .fp-card { align-content: start; }
+
+/* Tables: every row reacts, numbers line up. */
+.fp-standings tbody tr, .fp-table tbody tr { transition: background-color var(--es-dur) var(--es-ease); }
+.fp-standings tbody tr:hover, .fp-table tbody tr:hover { background: var(--es-sunk); }
+.fp-standings tbody tr:has(a:hover) .fp-standings__team { text-decoration: underline; text-underline-offset: 3px; }
+.fp-table td, .fp-standings td, .fp-compare__val, .fp-key__num, .fp-board__score { font-variant-numeric: tabular-nums; }
+
+/* Picks and puzzle: choices feel like buttons you press, not form fields. */
+.fp-pick__opt, .fp-poll__opt, .fp-daily__choice { transition: background-color var(--es-dur) var(--es-ease), border-color var(--es-dur) var(--es-ease), box-shadow var(--es-dur) var(--es-ease), transform var(--es-dur-press) var(--es-ease); }
+.fp-pick__opt:hover:not(.is-chosen) { background: var(--es-sunk); }
+.fp-daily__choice:active:not(:disabled), .fp-pick__opt:active { transform: scale(.985); }
+.fp-daily__choice.is-higher .fp-daily__value { color: var(--es-good); }
+@media (prefers-reduced-motion: reduce) { .fp-daily__choice:active, .fp-pick__opt:active { transform: none; } }

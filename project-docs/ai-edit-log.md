@@ -5,6 +5,22 @@ Newest first. See CLAUDE.md for the format.
 
 
 
+
+## 2026-12-03 — Suhail: copy cleanup and design refinement (branch suhail/fanpulse-copy-design)
+Status: committed, not pushed.
+- Why: two briefs, a UX copy audit (sound like a sports product, not AI copy) and a full design audit.
+  Reports: `UX-COPY-GUIDELINES.md` (new, referenced from CLAUDE.md) and
+  `project-docs/design-audit-2026-12.md` (23 issues, 17 fixed, 6 open).
+- Copy: renamed sections and links per the brief (Key stats, All stats, Data sources, Stat glossary,
+  About), removed "Edge" labels, "Showing" lines, the generated sentence under key stats and couch mode
+  (`CouchMode.tsx` deleted), shortened confirmations, empty states and errors.
+- Design: home shows 32 team logos instead of the full directory, hides the duplicate empty discussions
+  block, activity tiles; team page colour band and player photos; table row hover; leader shown by weight;
+  transitions on picks and puzzle choices.
+- QA script: flow steps follow the new wording.
+- Tests: typecheck clean; `npm test`; `npm run qa` demo and real data (see final report in the session).
+- Unverified / open: audit items 17-19 and 21-23; 200% zoom; screen readers; `npm run test:pg`.
+
 ## 2026-12-03 — Suhail: stadium photo on the featured matchup card (branch suhail/fanpulse-stadium-card)
 Status: committed, not pushed.
 - Why: request for the upcoming matchup's main card to sit on a stadium photo with a faded black overlay.

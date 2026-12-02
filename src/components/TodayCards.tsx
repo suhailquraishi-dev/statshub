@@ -24,18 +24,18 @@ export async function TodayCards({ user }: { user: User | null }) {
   const opp = (g: NonNullable<typeof next>) => p.team(g.homeTeamId === team!.id ? g.awayTeamId : g.homeTeamId)!;
   return (
     <section aria-labelledby="today-h" className="fp-open fp-acts">
-      <h2 id="today-h" className="fp-section-title fp-section-title--sm">Also today</h2>
+      <h2 id="today-h" className="fp-section-title fp-section-title--sm">Play</h2>
       <ul className="fp-acts__list">
         <li className="fp-act">
           <span className="fp-act__icon"><Icon name="puzzle" size="lg" /></span>
           <div className="fp-act__body">
             <h3 className="fp-act__title">Daily Huddle #{puzzle.number}</h3>
             <p className="fp-meta">
-              {stats?.today.played ? `You scored ${stats.today.score} of 5 today. ` : "Five rounds of higher or lower, about three minutes. "}
+              {stats?.today.played ? `You scored ${stats.today.score} of 5 today. ` : "Five rounds of higher or lower. "}
               {stats && (stats.currentStreak > 0 ? `${stats.currentStreak}-day streak.` : !stats.today.played ? "Start a streak today." : "")}
             </p>
           </div>
-          <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "See today's answers" : "Play today's puzzle"}</Link>
+          <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "See answers" : "Play"}</Link>
         </li>
         <li className="fp-act">
           <span className="fp-act__icon"><Icon name="picks" size="lg" /></span>
@@ -46,7 +46,7 @@ export async function TodayCards({ user }: { user: User | null }) {
               {week.nextLock ? `Next pick locks ${KICK.format(new Date(week.nextLock))}.` : "This week's games have started."} No prizes, no betting.
             </p>
           </div>
-          <Link href="/fanpulse/picks" className="fp-btn fp-btn--sm">{user && week.picked === week.games.length ? "See pick standings" : "Make my picks"}</Link>
+          <Link href="/fanpulse/picks" className="fp-btn fp-btn--sm">{user && week.picked === week.games.length ? "See pick standings" : "Make picks"}</Link>
         </li>
         {team && (
           <li className="fp-act">

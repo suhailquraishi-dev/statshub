@@ -37,10 +37,10 @@ export default async function DailyPage() {
           <div className="fp-hero">
             <p className="fp-eyebrow">Daily Huddle #{p.number}</p>
             <h1 className="fp-page-title">Higher or lower?</h1>
-            <p className="fp-lede">Five rounds. In each, pick the team with the higher number. A new puzzle every day.</p>
+            <p className="fp-lede">Five rounds. Pick the team with the higher number.</p>
           </div>
           <DailyHuddle date={today} number={p.number} rounds={publicRounds(p)} initialStats={stats} played={played} />
-          <p className="fp-meta">Curious what a stat means? See <Link href="/fanpulse/glossary">what the stats mean</Link>.</p>
+          <p className="fp-meta"><Link href="/fanpulse/glossary">Stat glossary</Link></p>
         </div>
       </main>
       <SiteFooter user={user} />

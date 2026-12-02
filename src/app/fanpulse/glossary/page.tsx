@@ -7,7 +7,7 @@ import type { MetricDef } from "@/lib/data/types";
 import { SiteChrome, SiteFooter } from "@/components/Shell";
 
 export const metadata: Metadata = {
-  title: "What the stats mean",
+  title: "Stat glossary",
   description: "Plain-English definitions of every stat on FanPulse, and whether higher or lower is better.",
   alternates: { canonical: "/fanpulse/glossary" },
 };
@@ -36,7 +36,7 @@ export default async function GlossaryPage() {
         <div className="fp-container fp-stack">
           <nav aria-label="Breadcrumb" className="fp-meta"><Link href="/fanpulse">NFL matchups</Link> / Stat definitions</nav>
           <div className="fp-hero">
-            <h1 className="fp-page-title">What the stats mean</h1>
+            <h1 className="fp-page-title">Stat glossary</h1>
             <p className="fp-lede">Every number on FanPulse, explained in a sentence. &ldquo;Per game&rdquo; numbers are averages, so teams that have played different numbers of games can be compared fairly.</p>
           </div>
           <section aria-labelledby="team-h" className="fp-stack-sm">

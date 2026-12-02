@@ -29,15 +29,15 @@ export default async function VerdictBoard() {
           <div className="fp-hero">
             <p className="fp-eyebrow">NFL · This week</p>
             <h1 className="fp-page-title">Fan verdicts</h1>
-            <p className="fp-lede">The week&apos;s biggest calls, fines and decisions. Read the facts, each with its source, then give your verdict and say why.</p>
+            <p className="fp-lede">The week&apos;s biggest calls and decisions. Read the sourced facts, then vote.</p>
           </div>
           <div className="fp-layout">
             <section aria-label="Verdicts" className="fp-disc-list">
               {cards.length === 0 ? (
                 <div className="fp-card fp-empty">
                   <Icon name="verdict" size="empty" />
-                  <p className="fp-empty__title">No verdicts open right now</p>
-                  <p>ES editors open a verdict when a big call or decision has fans divided. Meanwhile, see <Link href="/fanpulse">this week&apos;s matchups</Link>.</p>
+                  <p className="fp-empty__title">No open verdicts</p>
+                  <p>Editors open one when a big call has fans divided.</p>
                 </div>
               ) : cards.map((c) => <VerdictCardView key={c.discussion.id} card={c} />)}
             </section>

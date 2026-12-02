@@ -130,18 +130,18 @@ export default async function MatchupPage({ params }: Params) {
                       </div>
                     )}
                     <h3 className="fp-eyebrow">This game&apos;s numbers</h3>
-                    {gameCmp ? <GameStats c={gameCmp} home={home} away={away} /> : <p className="fp-meta">Game-by-game numbers aren&apos;t available for this game. The final score is above.</p>}
+                    {gameCmp ? <GameStats c={gameCmp} home={home} away={away} /> : <p className="fp-meta">Game stats are unavailable for this game.</p>}
                   </section>
                 )}
 
                 {!final && featured && (
                   <section className="fp-card fp-card--accent fp-stack-sm" aria-labelledby="featured-q">
-                    <p className="fp-kicker">The matchup question · ES Editorial</p>
+                    <p className="fp-kicker">Fan discussion</p>
                     <h2 id="featured-q" className="fp-lead-title">{featured.discussion.question}</h2>
                     <p className="fp-lede">{featured.discussion.context}</p>
                     <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked={locked} gameId={gameId} />
                     <div className="fp-btn-row">
-                      <Link href={discussionPath(featured.discussion)} className="fp-btn fp-btn--sm fp-btn--ghost">Read the fan discussion ({featured.comments}) <Chevron /></Link>
+                      <Link href={discussionPath(featured.discussion)} className="fp-btn fp-btn--sm fp-btn--ghost">Read the discussion ({featured.comments}) <Chevron /></Link>
                       <FollowButton discussionId={featured.discussion.id} initial={featuredFollowing} postgame />
                     </div>
                     <ShareButtons path={discussionPath(featured.discussion)} title={featured.discussion.question} id={featured.discussion.id} />
@@ -150,14 +150,13 @@ export default async function MatchupPage({ params }: Params) {
 
                 <section className="fp-card fp-stack-sm fp-anchor" aria-labelledby="key-stats">
                   <div className="fp-section-head" style={{ marginBottom: 0 }}>
-                    <h2 id="key-stats" className="fp-section-title">{final ? "Where the teams stand now" : "Two numbers to know"}</h2>
-                    <span className="fp-meta"><PeriodNote /></span>
+                    <h2 id="key-stats" className="fp-section-title">{final ? "Team stats" : "Key stats"}</h2>
                   </div>
-                  {final && <p className="fp-meta">These are the teams&apos; current numbers, not from this game. Stat cards in comments keep the numbers from when they were posted.</p>}
+                  {final && <p className="fp-meta">Current season numbers, not from this game.</p>}
                   <KeyNumbers data={v.quick} home={home} away={away} homeForm={homeForm} awayForm={awayForm} abbr={abbr} canReply={canReply} />
                   <Freshness />
                   <details className="fp-details">
-                    <summary>Explore all stats <Chevron direction="down" /></summary>
+                    <summary>All stats <Chevron direction="down" /></summary>
                     <AllStats quick={v.quick} categories={v.categories} home={home} away={away} canReply={canReply} />
                   </details>
                 </section>
@@ -165,7 +164,6 @@ export default async function MatchupPage({ params }: Params) {
                 <section className="fp-card" aria-labelledby="players">
                   <div className="fp-section-head">
                     <h2 id="players" className="fp-section-title">Player spotlight</h2>
-                    <span className="fp-meta">Showing: <PeriodNote /></span>
                   </div>
                   <PlayerSpotlight home={home} away={away} homePlayers={playerBundles(home.id, game.season)} awayPlayers={playerBundles(away.id, game.season)} />
                 </section>
@@ -173,10 +171,10 @@ export default async function MatchupPage({ params }: Params) {
                 <section className="fp-card" aria-labelledby="h2h">
                   <div className="fp-section-head fp-section-head--tight">
                     <h2 id="h2h" className="fp-section-title">Head-to-head</h2>
-                    <span className="fp-meta">Recent meetings, newest first</span>
+                    <span className="fp-meta">Recent meetings</span>
                   </div>
                   {h2h.length === 0 ? (
-                    <p className="fp-meta">These teams haven&apos;t met in the seasons we have data for.</p>
+                    <p className="fp-meta">No recent meetings on record.</p>
                   ) : (
                     <ul className="fp-list">
                       {h2h.map((m) => {

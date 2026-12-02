@@ -162,7 +162,7 @@ export function DailyHuddle({ date, number, rounds, initialStats, played }: {
           <div><button ref={nextRef} type="button" className="fp-btn fp-btn--primary" onClick={next}>{i + 1 < total ? "Next round" : "See my result"}</button></div>
         </div>
       )}
-      <p className="fp-hint">No timer. Take your time. Numbers come from the stats provider{reveal ? "" : " and are shown after you answer"}.</p>
+      <p className="fp-hint">No timer.{reveal ? "" : " The numbers show after you answer."}</p>
     </div>
   );
 }

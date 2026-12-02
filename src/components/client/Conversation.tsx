@@ -57,7 +57,7 @@ function Composer({
   if (!user) {
     return (
       <div className="fp-callout fp-btn-row" style={{ justifyContent: "space-between" }}>
-        <span>{parentId ? "Sign in to reply." : "Have a take? Sign in to join the conversation."}</span>
+        <span>{parentId ? "Sign in to reply." : "Have a take?"}</span>
         <button className="fp-btn" type="button" onClick={() => requireAuth("Sign in to comment.")}>Sign in to comment</button>
       </div>
     );
@@ -78,7 +78,7 @@ function Composer({
       setEvidence(null);
       track(parentId ? "reply_published" : "comment_published", { matchup: gameId, discussion: discussionId, has_evidence: !!comment.evidence, auth: "signed_in" });
       if (comment.evidence) track("stat_attached", { matchup: gameId, discussion: discussionId, metric: comment.evidence.metricCode });
-      if (comment.status === "held") setNotice("Thanks. Your comment is waiting for a quick review before others can see it.");
+      if (comment.status === "held") setNotice("Comment submitted. It will appear after review.");
       onPosted(comment);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Your comment didn't post. Try again.");
@@ -89,7 +89,7 @@ function Composer({
 
   return (
     <form onSubmit={submit} className="fp-stack-sm" noValidate>
-      {!parentId && <p className="fp-guideline">Disagree as much as you like; keep it about the play, not the person. Stats help others see your point.</p>}
+      {!parentId && <p className="fp-guideline">Keep it about the play, not the person.</p>}
       <div className="fp-field">
         <label htmlFor={id} className={parentId ? "sr-only" : "fp-label"}>{parentId ? "Your reply" : `Your take, ${user.displayName}`}</label>
         <textarea
@@ -300,7 +300,7 @@ export function Conversation({
         <div className="fp-empty">
           <Icon name="discussion" size="empty" />
           <p className="fp-empty__title">No comments yet</p>
-          <p>{locked ? "This discussion closed before anyone commented." : "Start the discussion. Adding a stat helps others see where you're coming from."}</p>
+          <p>{locked ? "This discussion closed before anyone commented." : "Add a stat to back up your take."}</p>
         </div>
       ) : (
         <ul className="fp-comments">
@@ -322,7 +322,7 @@ export function FollowButton({ discussionId, initial, postgame }: { discussionId
       try {
         const r = await api<{ following: boolean }>("/api/v1/follows", { body: { discussionId } });
         setFollowing(r.following);
-        setMsg(r.following ? (postgame ? "Following. Come back after the game to see how the debate played out." : "Following. You'll see new replies here when you come back.") : "Unfollowed.");
+        setMsg(r.following ? (postgame ? "Following. The postgame answer will show here." : "Following.") : "Unfollowed.");
         if (r.following) track("discussion_followed", { discussion: discussionId });
       } catch (err) {
         setMsg(err instanceof ApiError ? err.message : "That didn't work. Try again.");

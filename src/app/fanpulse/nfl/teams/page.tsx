@@ -21,7 +21,6 @@ export default async function TeamsPage() {
           <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Teams" }]} />
           <header className="fp-hero">
             <h1 className="fp-page-title">Teams</h1>
-            <p className="fp-lede">Pick a team for its next game, recent results, season stats and what fans are discussing.</p>
           </header>
           <section className="fp-card" aria-label="All teams">
             <TeamDirectory teams={p.teams()} headingLevel={2} />

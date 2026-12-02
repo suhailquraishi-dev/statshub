@@ -3,7 +3,7 @@ import {
   CircleCheck, CircleUser, CircleX, Clock, ExternalLink, FootballHelmet, Gavel, GitCompareArrows, House, Info,
   LandPlot, Lightbulb, Link as LinkIcon, ListOrdered, Lock, LogIn, LogOut, Mail, MapPin, Medal, Menu, MessageSquare,
   MessagesSquare, PenLine, Puzzle, Search, Settings, Shield, ShieldHalf, Star, Swords, Target, ThumbsUp,
-  TrendingUp, Tv, User, WifiOff, X,
+  TrendingUp, User, WifiOff, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,7 +26,7 @@ export const ICON_GROUPS = {
     picks: [Target, "Predictions (Sunday Six)"],
     puzzle: [Puzzle, "Daily Huddle puzzle"],
     verdict: [Gavel, "Fan verdicts"],
-    glossary: [BookOpen, "What the stats mean"],
+    glossary: [BookOpen, "Stat glossary"],
     menu: [Menu, "Open the menu"],
     close: [X, "Close"],
     search: [Search, "Search"],
@@ -40,7 +40,6 @@ export const ICON_GROUPS = {
     bookmark: [Bookmark, "Saved"],
     myTeam: [Star, "My team"],
     textSize: [ALargeSmall, "Text size"],
-    couch: [Tv, "Couch mode (TV view)"],
     editor: [PenLine, "Editor tools"],
   },
   "Game and stats": {
@@ -59,7 +58,7 @@ export const ICON_GROUPS = {
     wrong: [CircleX, "Wrong answer"],
     locked: [Lock, "Locked at kickoff"],
     verified: [BadgeCheck, "Confirmed by an ES editor"],
-    info: [Info, "How we get these numbers"],
+    info: [Info, "Data sources"],
     offline: [WifiOff, "Offline"],
     agree: [ThumbsUp, "Agree with a comment"],
     goodPoint: [Lightbulb, "Good point on a comment"],
