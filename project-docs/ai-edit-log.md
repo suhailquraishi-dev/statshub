@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-02 — Suhail Quraishi: Phase 2 (cloud chat) merged with the live site (branch suhail/merge-phase2)
-Status: committed, not pushed.
+Status: pushed in a09058f (main and suhail/merge-phase2).
 
 **What:** merged the cloud chat's Phase 2a–2c work (`337aeda`, from `statshub.bundle`, branch
 `suhail/phase2-from-cloud`) into `main` (`239d189`). The two lines split at `f44182c` and both changed 27 files.
