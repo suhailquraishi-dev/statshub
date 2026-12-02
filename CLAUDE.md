@@ -52,6 +52,10 @@ unverified.
   Framing is limited by `frame-ancestors` headers in `next.config.ts`.
 - Newsletter results: `src/lib/newsletter/parse.ts` (beehiiv JSON/CSV). Only aggregate counts are stored and
   they are always shown apart from one-per-account FanPulse votes.
+- Habit features: `src/lib/puzzle/` (Daily Huddle; numbers frozen per day, server scores), `src/lib/pickem/`
+  (Sunday Six; server-side kickoff locks, no odds/prizes), `src/lib/reportcard.ts`, `src/lib/digest/`
+  (outbox via `EmailSender`; never show emails to editors). Dates use US Eastern (`src/lib/time.ts`).
+  Tests swap the provider with `setProviderForTests` to simulate finished games.
 - Config: see `.env.example`. Never commit real values.
 - Design system: `src/styles/tokens.css` (ES tokens, adapted for the 55+ audience) and `src/styles/app.css`.
   All font sizes are in rem so the text-size control (A/A+/A++) and couch mode scale everything; spacing

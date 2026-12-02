@@ -12,6 +12,8 @@ export interface User {
   suspended: boolean;
   /** Id from an external identity provider (ES SSO), when signed in that way. */
   externalId?: string;
+  favoriteTeamId?: string | null;
+  digestOptIn?: boolean;
 }
 
 export type DiscussionStatus = "pending" | "published" | "locked" | "archived";
@@ -92,7 +94,7 @@ export interface Report {
 export type ModerationActionType =
   | "approve_discussion" | "feature" | "unfeature" | "lock" | "unlock" | "archive"
   | "hide_comment" | "remove_comment" | "restore_comment" | "resolve_report" | "suspend_user"
-  | "clarify_comment" | "unclarify_comment" | "auto_lock" | "newsletter_sync";
+  | "clarify_comment" | "unclarify_comment" | "auto_lock" | "newsletter_sync" | "regenerate_puzzle" | "create_league";
 
 export interface AuditEntry {
   id: string;
@@ -156,4 +158,96 @@ export interface NewsletterLink {
   channelLabel: string; // newsletter name, e.g. "The Huddle"
   /** beehiiv choice id -> FanPulse option id (or "other"). */
   choiceMap: Record<string, string>;
+}
+
+/* ───────────── Phase 2c: habit features ───────────── */
+
+export interface UserPrefs {
+  favoriteTeamId: string | null;
+  digestOptIn: boolean;
+}
+
+export interface PickemPick {
+  userId: string;
+  gameId: string;
+  weekKey: string; // e.g. "2026-w12"
+  teamId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PickemTiebreak {
+  userId: string;
+  weekKey: string;
+  total: number;
+  updatedAt: string;
+}
+
+export interface League {
+  id: string;
+  name: string;
+  code: string; // 6 chars, A-Z (no I/O) and 2-9
+  ownerId: string;
+  createdAt: string;
+}
+
+export interface PuzzleSide {
+  teamId: string;
+  label: string;
+  value: number;
+  text: string; // formatted value
+}
+
+export interface PuzzleRound {
+  metricCode: string;
+  metricLabel: string;
+  meaning: string;
+  period: "season" | "last5";
+  periodLabel: string;
+  a: PuzzleSide;
+  b: PuzzleSide;
+  /** Which side has the higher number. */
+  answer: "a" | "b";
+}
+
+export interface Puzzle {
+  date: string; // YYYY-MM-DD (US Eastern)
+  number: number;
+  rounds: PuzzleRound[];
+  ingestedAt: string; // provider data time the numbers were taken from
+  regenerated: number; // how many times an editor regenerated it
+}
+
+export interface PuzzlePlay {
+  userId: string;
+  date: string;
+  score: number;
+  answers: ("a" | "b")[];
+  completedAt: string;
+}
+
+export type Grade = 0 | 1 | 2 | 3 | 4; // F, D, C, B, A
+
+export interface ReportCard {
+  gameId: string;
+  teamId: string;
+  userId: string;
+  offense: Grade;
+  defense: Grade;
+  coaching: Grade;
+  overall: Grade;
+  updatedAt: string;
+}
+
+export interface OutboxItem {
+  id: string;
+  userId: string;
+  kind: "digest" | "pickem_reminder";
+  dedupeKey: string; // one per user per kind per week
+  toEmail: string;
+  subject: string;
+  html: string;
+  text: string;
+  createdAt: string;
+  sentAt: string | null;
 }

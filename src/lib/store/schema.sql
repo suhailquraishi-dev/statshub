@@ -144,3 +144,86 @@ CREATE TABLE IF NOT EXISTS newsletter_poll_links (
   choice_map       jsonb NOT NULL DEFAULT '{}'::jsonb,
   PRIMARY KEY (discussion_id, external_poll_id)
 );
+
+-- ── Phase 2c ───────────────────────────────────────────────
+ALTER TABLE users ADD COLUMN IF NOT EXISTS favorite_team_id text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS digest_opt_in boolean NOT NULL DEFAULT false;
+
+-- Sunday Six: one pick per user per game; picks lock at kickoff (enforced in the app).
+CREATE TABLE IF NOT EXISTS pickem_picks (
+  user_id    text NOT NULL REFERENCES users(id),
+  game_id    text NOT NULL,
+  week_key   text NOT NULL,
+  team_id    text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, game_id)
+);
+CREATE INDEX IF NOT EXISTS pickem_picks_week_idx ON pickem_picks (week_key);
+
+CREATE TABLE IF NOT EXISTS pickem_tiebreaks (
+  user_id    text NOT NULL REFERENCES users(id),
+  week_key   text NOT NULL,
+  total      int  NOT NULL CHECK (total BETWEEN 0 AND 200),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, week_key)
+);
+
+CREATE TABLE IF NOT EXISTS leagues (
+  id         text PRIMARY KEY,
+  name       text NOT NULL,
+  code       text NOT NULL UNIQUE,
+  owner_id   text NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS league_members (
+  league_id text NOT NULL REFERENCES leagues(id) ON DELETE CASCADE,
+  user_id   text NOT NULL REFERENCES users(id),
+  joined_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (league_id, user_id)
+);
+
+-- Daily Huddle: numbers are frozen when the puzzle is first created.
+CREATE TABLE IF NOT EXISTS puzzles (
+  date        text PRIMARY KEY,
+  number      int  NOT NULL,
+  rounds      jsonb NOT NULL,
+  ingested_at timestamptz NOT NULL,
+  regenerated int  NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS puzzle_plays (
+  user_id      text NOT NULL REFERENCES users(id),
+  date         text NOT NULL,
+  score        int  NOT NULL CHECK (score BETWEEN 0 AND 10),
+  answers      jsonb NOT NULL,
+  completed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, date)
+);
+
+CREATE TABLE IF NOT EXISTS report_cards (
+  game_id    text NOT NULL,
+  team_id    text NOT NULL,
+  user_id    text NOT NULL REFERENCES users(id),
+  offense    smallint NOT NULL CHECK (offense BETWEEN 0 AND 4),
+  defense    smallint NOT NULL CHECK (defense BETWEEN 0 AND 4),
+  coaching   smallint NOT NULL CHECK (coaching BETWEEN 0 AND 4),
+  overall    smallint NOT NULL CHECK (overall BETWEEN 0 AND 4),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (game_id, team_id, user_id)
+);
+
+-- Emails waiting to be sent by an ESP adapter (digests, pick'em reminders).
+CREATE TABLE IF NOT EXISTS email_outbox (
+  id         text PRIMARY KEY,
+  user_id    text NOT NULL REFERENCES users(id),
+  kind       text NOT NULL,
+  dedupe_key text NOT NULL UNIQUE,
+  to_email   text NOT NULL,
+  subject    text NOT NULL,
+  html       text NOT NULL,
+  text       text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  sent_at    timestamptz
+);

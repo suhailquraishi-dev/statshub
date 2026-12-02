@@ -30,6 +30,10 @@ const ALL_PAGES = [
   ["embed-poll", "/embed/poll/d101"],
   ["embed-compare", "/embed/compare/2026-w12-hcm-rvh"],
   ["embed-host", "/fanpulse/qa-embed-host?id=d101"],
+  ["daily", "/fanpulse/daily"],
+  ["picks", "/fanpulse/picks"],
+  ["team", "/fanpulse/nfl/teams/mfb"],
+  ["account", "/fanpulse/account"],
 ];
 const PAGES = process.env.ONLY ? ALL_PAGES.filter(([n]) => process.env.ONLY.split(",").includes(n)) : ALL_PAGES;
 // Animations are disabled through prefers-reduced-motion (the app honours it), not by injecting styles mid-hydration.
@@ -342,6 +346,70 @@ try {
   await p3.getByText(/2 FanPulse votes · one per account/).waitFor();
   await p3.goto(`${BASE}/fanpulse/editor`, { waitUntil: "networkidle" });
   await p3.getByText("(2 via embeds)").waitFor();
+
+  step("Daily Huddle: play five rounds, see the score and a 1-day streak");
+  await page.goto(`${BASE}/fanpulse/daily`, { waitUntil: "networkidle" });
+  for (let r = 0; r < 5; r++) {
+    await page.locator(".fp-daily__choice").first().click();
+    await page.getByRole("button", { name: r < 4 ? "Next round" : "See my result" }).click();
+  }
+  await page.locator(".fp-daily__score").waitFor();
+  await page.getByText(/You're on a 1-day streak/).waitFor();
+  report("daily result 390", [...(await audit(page)), ...(await axe(page))]);
+  await page.screenshot({ path: `${OUT}/daily-result-390.png`, fullPage: true });
+
+  step("Sunday Six: pick all six games and the tiebreaker");
+  await page.goto(`${BASE}/fanpulse/picks`, { waitUntil: "networkidle" });
+  const games = page.locator(".fp-pick");
+  const n = await games.count();
+  if (n !== 6) throw new Error(`expected 6 games on the slate, saw ${n}`);
+  for (let k = 0; k < n; k++) await games.nth(k).locator(".fp-pick__opt").first().click();
+  await page.getByLabel(/Tiebreaker/).fill("44");
+  await page.getByRole("button", { name: "Save my picks" }).click();
+  await page.getByText(/Saved\. You've picked 6 of 6 games/).waitFor();
+
+  step("league: create, a second fan joins with the invite code, both appear");
+  await page.getByLabel("Start a league").fill("QA Family League");
+  await page.getByRole("button", { name: "Create league" }).click();
+  await page.waitForURL("**/fanpulse/picks/leagues/**");
+  const leagueCode = (await page.locator(".fp-code").innerText()).trim();
+  await p2.goto(`${BASE}/fanpulse/picks/join/${leagueCode.toLowerCase()}`, { waitUntil: "networkidle" });
+  await p2.getByRole("button", { name: "Join this league" }).click();
+  await p2.getByRole("button", { name: "Leave league" }).waitFor();
+  await p2.getByRole("rowheader", { name: /Pat from Ohio/ }).first().waitFor();
+  await p2.getByRole("rowheader", { name: /Lee/ }).first().waitFor();
+  report("league page 1280", [...(await audit(p2)), ...(await axe(p2))]);
+
+  step("report card: grade the Bison after last week's final");
+  await page.goto(`${BASE}/fanpulse/nfl/matchups/2026-w11-rvh-mfb`, { waitUntil: "networkidle" });
+  const rc = page.locator(".fp-rc").filter({ hasText: "Bison report card" });
+  for (const cat of ["Offense", "Defense", "Coaching", "Overall"]) await rc.getByRole("group", { name: cat }).getByText("A", { exact: true }).click();
+  await rc.getByRole("button", { name: "Hand in my report card" }).click();
+  await rc.getByText("1 fan graded").waitFor();
+  await rc.locator(".fp-rc__letter").first().waitFor();
+
+  step("favourite team shows first on Today; weekly email opt-in; editor queues it");
+  await page.goto(`${BASE}/fanpulse/nfl/teams/mfb`, { waitUntil: "networkidle" });
+  report("team page 390 signed in", [...(await audit(page)), ...(await axe(page))]);
+  await page.getByRole("button", { name: "Make this my team" }).click();
+  await page.getByText(/now your team/).waitFor();
+  await page.goto(`${BASE}/fanpulse`, { waitUntil: "networkidle" });
+  await page.locator(".fp-today").getByText("Mesa Flats Bison").waitFor();
+  await page.screenshot({ path: `${OUT}/home-today-390.png`, fullPage: true });
+  await page.goto(`${BASE}/fanpulse/account`, { waitUntil: "networkidle" });
+  await page.getByRole("checkbox", { name: /Weekly FanPulse email/ }).check();
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.getByText("Saved.").waitFor();
+  await p3.goto(`${BASE}/fanpulse/editor`, { waitUntil: "networkidle" });
+  await p3.getByRole("button", { name: "Queue this week's emails" }).click();
+  await p3.getByText(/Your FanPulse week: Bison, picks and your streak/).waitFor();
+  const preview = await p3.request.get(`${BASE}/api/v1/editor/digest-preview`);
+  if (preview.status() !== 200 || !(await preview.text()).includes("Unsubscribe")) throw new Error("digest preview failed");
+
+  step("unsubscribe page rejects a bad link politely");
+  await page.goto(`${BASE}/fanpulse/unsubscribe?t=not-a-real-token`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Unsubscribe from the weekly email" }).click();
+  await page.getByText(/isn't valid/).waitFor();
   console.log("✓ end-to-end flow");
 } catch (e) {
   problems++;

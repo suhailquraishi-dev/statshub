@@ -43,6 +43,21 @@ function sign(v: string) {
   return createHmac("sha256", secret()).update(v).digest("base64url");
 }
 
+/** Signed token for a purpose (e.g. "digest-unsubscribe"), so one token can't be reused for another. */
+export function signFor(purpose: string, value: string): string {
+  return `${value}.${sign(`${purpose}:${value}`)}`;
+}
+
+export function verifyFor(purpose: string, token: string | undefined | null): string | null {
+  if (!token) return null;
+  const i = token.lastIndexOf(".");
+  if (i < 1) return null;
+  const value = token.slice(0, i);
+  const a = Buffer.from(token.slice(i + 1));
+  const b = Buffer.from(sign(`${purpose}:${value}`));
+  return a.length === b.length && timingSafeEqual(a, b) ? value : null;
+}
+
 export function sealSession(userId: string): string {
   return `${userId}.${sign(userId)}`;
 }

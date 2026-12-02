@@ -12,6 +12,8 @@ import { day } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { PeriodNote, PeriodProvider, PlayerSpotlight, QuickStats, TeamDetail } from "@/components/client/Stats";
 import { StatsBar } from "@/components/client/StatsBar";
+import { ReportCardBlock } from "@/components/client/ReportCard";
+import { reportCardSummary } from "@/lib/reportcard";
 import { Poll } from "@/components/client/Poll";
 import { Conversation, FollowButton } from "@/components/client/Conversation";
 import { PageView } from "@/components/client/PageView";
@@ -47,6 +49,9 @@ export default async function MatchupPage({ params }: Params) {
     ? await Promise.all([isFollowing(user?.id, featured.discussion.id), listComments(featured.discussion.id, user?.id)])
     : [false, []];
   const h2h = p.headToHead(home.id, away.id);
+  const reportCards = game.status === "final"
+    ? await Promise.all([away, home].map(async (team) => ({ team, summary: await reportCardSummary(game.id, team.id, user?.id) })))
+    : null;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
@@ -71,6 +76,15 @@ export default async function MatchupPage({ params }: Params) {
           <GameHeader game={game} home={home} away={away} now={Date.now()} />
           {game.status === "final" && (
             <p className="fp-alert fp-alert--warn">This game is final. Stats below are the teams&apos; current numbers; evidence cards in comments keep the numbers from when they were posted.</p>
+          )}
+          {reportCards && (
+            <section className="fp-grid-2" aria-label="Report cards">
+              {reportCards.map((c) => (
+                <div key={c.team.id} className="fp-card">
+                  <ReportCardBlock initial={c.summary} teamName={c.team.name} gameLabel={`Week ${game.week} final, ${away.name} ${game.score?.away}–${game.score?.home} ${home.name}`} />
+                </div>
+              ))}
+            </section>
           )}
 
           <PeriodProvider gameId={gameId}>

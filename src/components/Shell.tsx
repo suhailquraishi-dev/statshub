@@ -13,7 +13,9 @@ export function BrandMark() {
   return <img className="fp-brand__mark" src="/brand/es-mark.svg" alt="" width={42} height={36} />;
 }
 
-export function SiteHeader({ user, current }: { user: User | null; current?: "home" | "editor" | "verdicts" }) {
+export type NavKey = "home" | "editor" | "verdicts" | "daily" | "picks" | "account";
+
+export function SiteHeader({ user, current }: { user: User | null; current?: NavKey }) {
   return (
     <header className="fp-header">
       <div className="fp-container fp-header__row">
@@ -22,8 +24,10 @@ export function SiteHeader({ user, current }: { user: User | null; current?: "ho
           <span className="fp-brand__name"><span>FanPulse</span><span className="fp-brand__sub">NFL stats and fan debate</span></span>
         </Link>
         <nav className="fp-nav" aria-label="Main">
-          <Link href="/fanpulse" aria-current={current === "home" ? "page" : undefined}>NFL matchups</Link>
+          <Link href="/fanpulse" aria-current={current === "home" ? "page" : undefined}>Matchups</Link>
           <Link href="/fanpulse/verdicts" aria-current={current === "verdicts" ? "page" : undefined}>Verdicts</Link>
+          <Link href="/fanpulse/daily" aria-current={current === "daily" ? "page" : undefined}>Daily</Link>
+          <Link href="/fanpulse/picks" aria-current={current === "picks" ? "page" : undefined}>Picks</Link>
           {user?.role === "editor" && <Link href="/fanpulse/editor" aria-current={current === "editor" ? "page" : undefined}>Editor tools</Link>}
         </nav>
         <div className="fp-header__tools">
@@ -36,7 +40,7 @@ export function SiteHeader({ user, current }: { user: User | null; current?: "ho
   );
 }
 
-export function SiteChrome({ user, current }: { user: User | null; current?: "home" | "editor" | "verdicts" }) {
+export function SiteChrome({ user, current }: { user: User | null; current?: NavKey }) {
   return (
     <>
       <SiteHeader user={user} current={current} />

@@ -25,8 +25,15 @@ export interface StatsProvider {
   relatedArticles(teamIds: string[]): Article[];
 }
 
+const g = globalThis as unknown as { __fpProvider?: StatsProvider };
+
 export function getProvider(): StatsProvider {
   // Only one adapter exists today. A licensed vendor adapter plugs in here,
   // selected by env (e.g. STATS_PROVIDER=sportradar).
-  return demoProvider;
+  return g.__fpProvider ?? demoProvider;
+}
+
+/** Tests only: swap the provider (e.g. to simulate finished games). Pass null to restore. */
+export function setProviderForTests(p: StatsProvider | null) {
+  g.__fpProvider = p ?? undefined;
 }

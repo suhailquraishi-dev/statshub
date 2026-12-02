@@ -30,7 +30,7 @@ export function GameHeader({ game, home, away, now }: { game: Game; home: Team; 
         <div className="fp-game__team">
           <Crest team={away} />
           <div>
-            <p className="fp-game__name"><span className="fp-game__city"><span className="fp-game__side"><Icon icon={Plane} size="sm" /> {away.city} · away</span></span>{away.name}</p>
+            <p className="fp-game__name"><span className="fp-game__city"><span className="fp-game__side"><Icon icon={Plane} size="sm" /> {away.city} · away</span></span><a className="fp-game__link" href={`/fanpulse/nfl/teams/${away.id}`}>{away.name}</a></p>
             <p className="fp-meta">{record(away)} record</p>
           </div>
         </div>
@@ -45,7 +45,7 @@ export function GameHeader({ game, home, away, now }: { game: Game; home: Team; 
         <div className="fp-game__team fp-game__team--home">
           <Crest team={home} />
           <div>
-            <p className="fp-game__name"><span className="fp-game__city"><span className="fp-game__side"><Icon icon={Home} size="sm" /> {home.city} · home</span></span>{home.name}</p>
+            <p className="fp-game__name"><span className="fp-game__city"><span className="fp-game__side"><Icon icon={Home} size="sm" /> {home.city} · home</span></span><a className="fp-game__link" href={`/fanpulse/nfl/teams/${home.id}`}>{home.name}</a></p>
             <p className="fp-meta">{record(home)} record</p>
           </div>
         </div>

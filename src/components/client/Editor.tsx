@@ -267,3 +267,23 @@ export function DistributionTools({ discussions }: { discussions: DistItem[] }) 
     </div>
   );
 }
+
+export function RegeneratePuzzle({ date }: { date: string }) {
+  const { busy, error, run } = useAction();
+  return (
+    <div className="fp-stack-sm">
+      <div><button type="button" className="fp-btn fp-btn--sm" disabled={busy} onClick={() => run(`/api/v1/editor/puzzles/${date}/regenerate`, {})}>Make a different puzzle for this day</button></div>
+      {error && <p className="fp-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+export function RunJobButton({ job, label }: { job: string; label: string }) {
+  const { busy, error, run } = useAction();
+  return (
+    <span className="fp-stack-sm">
+      <button type="button" className="fp-btn fp-btn--sm" disabled={busy} onClick={() => run(`/api/v1/editor/jobs/${job}`, {})}>{label}</button>
+      {error && <span className="fp-error" role="alert">{error}</span>}
+    </span>
+  );
+}

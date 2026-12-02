@@ -2,6 +2,44 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-02 — Suhail Quraishi: Phase 2c habit features (branch suhail/fanpulse-mvp)
+Status: committed, not pushed (this cloud session cannot push or deploy; delivered as statshub.bundle).
+
+What changed and why (project-docs/phase-2-plan.md, Phase 2c):
+- Daily Huddle (/fanpulse/daily): original daily "higher or lower?" puzzle, 5 rounds from provider team
+  stats, date-seeded and frozen when first created; values revealed only after each answer; the server
+  scores answers (first play per day counts); streaks in US Eastern days; emoji-free share text; editors
+  preview today/tomorrow and can regenerate a future puzzle.
+- Sunday Six (/fanpulse/picks): free weekly pick'em for the current week's games (up to 6) plus a
+  total-points tiebreaker; picks lock at kickoff on the server; weekly and season standings; private
+  leagues with 6-character codes (no I/O/0/1), invite links, join/leave, limits (10 leagues, 200 members).
+  "Just for fun: no prizes, no betting"; no odds or spreads.
+- Report Card: grade your team A–F (offense, defense, coaching, overall) from final to 4 days after
+  kickoff; letters from averages; on final matchup pages and team pages.
+- Team pages (/fanpulse/nfl/teams/[id]): next/last game, season stats vs league average with rank,
+  last-5 form, players, discussions and verdicts, report card, "Make this my team".
+- Favourite team + home "Today" cards (puzzle, picks, my team); account page (/fanpulse/account) with
+  favourite team and opt-in weekly email (separate from ES newsletters).
+- Weekly digest + Saturday pick'em reminder written to an email outbox (EmailSender interface; ESP
+  adapter is a follow-up), idempotent per reader per week, signed one-click unsubscribe (POST), editor
+  preview/queue/outbox list without email addresses. Jobs: send-digests, pickem-reminders.
+- Demo provider: 12 fictional teams; 6 games this week; 6 finals last week dated "yesterday" so report
+  cards are open in the demo.
+- Fixes found in QA: nav wraps at large text; scrollable tables are focusable regions; crest colour
+  contrast; league invite link no longer reads window during render (hydration safety).
+
+Tests: `npm test` and `npm run test:pg`: 68 passed each (puzzle determinism/provider values/no ties/
+server scoring/one play/streaks/regenerate; pick'em slate/locks/scoring/tiebreak/leagues/codes/limits;
+report card window/re-grade/letters; digest content/opt-in/idempotency/unsubscribe/no emails for
+editors; reminders). Visual QA final run: 186 page checks (13 pages x 5 widths x 2 themes + A++, zoom,
+couch, LA + German locale) with axe, and the full flow including puzzle, picks, league join by code,
+report card, favourite team, digest opt-in + queue, unsubscribe: flow passed.
+
+Unverified / known:
+- Rare React #418 hydration errors in long QA runs (6 in the final run, ~3%); 0 of 40 isolated loads of
+  the most-affected page. Same pattern as before; React recovers and preferences are kept.
+- No email service is connected: digests and reminders wait in the outbox.
+
 ## 2026-12-02 — Suhail Quraishi: Phase 2b verdicts, embeds, newsletter loop (branch suhail/fanpulse-mvp)
 Status: committed, not pushed (this cloud session cannot push or deploy; delivered as statshub.bundle).
 

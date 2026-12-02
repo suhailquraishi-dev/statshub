@@ -1,5 +1,5 @@
 import type { Repo } from "./repo";
-import type { AuditEntry, Comment, Discussion, ExternalCount, NewsletterLink, ReactionType, Report, User } from "./types";
+import type { AuditEntry, Comment, Discussion, ExternalCount, League, NewsletterLink, OutboxItem, PickemPick, PickemTiebreak, Puzzle, PuzzlePlay, ReactionType, ReportCard, Report, User } from "./types";
 import { seedDiscussions, STAFF_USER } from "./seed";
 
 /**
@@ -20,6 +20,14 @@ interface Mem {
   newsletter: Set<string>;
   external: ExternalCount[];
   links: NewsletterLink[];
+  picks: Map<string, PickemPick>; // userId:gameId
+  tiebreaks: Map<string, PickemTiebreak>; // userId:weekKey
+  leagues: Map<string, League>;
+  members: Set<string>; // leagueId:userId
+  puzzles: Map<string, Puzzle>;
+  plays: Map<string, PuzzlePlay>; // userId:date
+  cards: Map<string, ReportCard>; // gameId:teamId:userId
+  outbox: OutboxItem[];
 }
 
 const g = globalThis as unknown as { __fanpulseMem?: Mem };
@@ -29,6 +37,7 @@ function fresh(): Mem {
     users: new Map(), discussions: new Map(), votes: new Map(), comments: new Map(), reactions: new Set(),
     reports: new Map(), follows: new Set(), audit: [], idem: new Map(), newsletter: new Set(),
     external: [], links: [],
+    picks: new Map(), tiebreaks: new Map(), leagues: new Map(), members: new Set(), puzzles: new Map(), plays: new Map(), cards: new Map(), outbox: [],
   };
   const staff = { ...STAFF_USER, createdAt: new Date().toISOString() };
   m.users.set(staff.id, staff);
@@ -197,6 +206,70 @@ export const memoryRepo: Repo = {
     if (d) for (const v of mem().votes.values()) if (v.pollId === d.poll.id) votes++;
     return { recentComments, evidenceComments, distinctAuthors: authors.size, votes };
   },
+
+  async setUserPrefs(userId, prefs) {
+    const u = mem().users.get(userId);
+    if (!u) return;
+    if (prefs.favoriteTeamId !== undefined) u.favoriteTeamId = prefs.favoriteTeamId;
+    if (prefs.digestOptIn !== undefined) u.digestOptIn = prefs.digestOptIn;
+  },
+  async digestUsers() { return [...mem().users.values()].filter((u) => u.digestOptIn && !u.suspended).map(clone); },
+  async followedDiscussionIds(userId) {
+    return [...mem().follows].filter((k) => k.startsWith(`${userId}:`)).map((k) => k.slice(userId.length + 1));
+  },
+
+  async upsertPick(p) {
+    const key = `${p.userId}:${p.gameId}`;
+    const prev = mem().picks.get(key);
+    mem().picks.set(key, { ...clone(p), createdAt: prev?.createdAt ?? p.createdAt });
+  },
+  async picksForUser(userId) { return [...mem().picks.values()].filter((p) => p.userId === userId).map(clone); },
+  async picksForWeek(weekKey) { return [...mem().picks.values()].filter((p) => p.weekKey === weekKey).map(clone); },
+  async allPicks() { return [...mem().picks.values()].map(clone); },
+  async upsertTiebreak(t) { mem().tiebreaks.set(`${t.userId}:${t.weekKey}`, clone(t)); },
+  async tiebreaksForWeek(weekKey) { return [...mem().tiebreaks.values()].filter((t) => t.weekKey === weekKey).map(clone); },
+
+  async insertLeague(l) {
+    for (const x of mem().leagues.values()) if (x.code === l.code) return false;
+    mem().leagues.set(l.id, clone(l));
+    return true;
+  },
+  async leagueByCode(code) { for (const l of mem().leagues.values()) if (l.code === code) return clone(l); return null; },
+  async leagueById(id) { return clone(mem().leagues.get(id) ?? null); },
+  async leaguesForUser(userId) {
+    return [...mem().leagues.values()].filter((l) => mem().members.has(`${l.id}:${userId}`)).map(clone);
+  },
+  async addLeagueMember(leagueId, userId) { mem().members.add(`${leagueId}:${userId}`); },
+  async removeLeagueMember(leagueId, userId) { mem().members.delete(`${leagueId}:${userId}`); },
+  async leagueMemberIds(leagueId) {
+    return [...mem().members].filter((k) => k.startsWith(`${leagueId}:`)).map((k) => k.slice(leagueId.length + 1));
+  },
+
+  async puzzleByDate(date) { return clone(mem().puzzles.get(date) ?? null); },
+  async insertPuzzle(p) {
+    const existing = mem().puzzles.get(p.date);
+    if (existing) return clone(existing);
+    mem().puzzles.set(p.date, clone(p));
+    return clone(p);
+  },
+  async replacePuzzle(p) { mem().puzzles.set(p.date, clone(p)); },
+  async insertPlay(p) {
+    const key = `${p.userId}:${p.date}`;
+    if (mem().plays.has(key)) return false;
+    mem().plays.set(key, clone(p));
+    return true;
+  },
+  async playsForUser(userId) { return [...mem().plays.values()].filter((p) => p.userId === userId).map(clone); },
+
+  async upsertReportCard(c) { mem().cards.set(`${c.gameId}:${c.teamId}:${c.userId}`, clone(c)); },
+  async reportCards(gameId, teamId) { return [...mem().cards.values()].filter((c) => c.gameId === gameId && c.teamId === teamId).map(clone); },
+
+  async insertOutbox(o) {
+    if (mem().outbox.some((x) => x.dedupeKey === o.dedupeKey)) return false;
+    mem().outbox.unshift(clone(o));
+    return true;
+  },
+  async listOutbox(limit) { return mem().outbox.slice(0, limit).map(clone); },
 
   async reset() { g.__fanpulseMem = fresh(); },
 };

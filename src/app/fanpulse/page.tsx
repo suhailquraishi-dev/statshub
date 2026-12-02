@@ -3,6 +3,7 @@ import { getProvider } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { matchupPath, rankedDiscussions, verdictCards } from "@/lib/server/view";
 import { VerdictCardView } from "@/components/VerdictCard";
+import { TodayCards } from "@/components/TodayCards";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { Crest, kickoff, record } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
@@ -18,7 +19,6 @@ export default async function Home() {
   const upcoming = games.filter((g) => g.status === "scheduled");
   const recent = games.filter((g) => g.status === "final");
   const [discussions, verdicts] = await Promise.all([rankedDiscussions(user?.id), verdictCards(user?.id, 2)]);
-  const teamGame = (teamId: string) => upcoming.find((g) => g.homeTeamId === teamId || g.awayTeamId === teamId) ?? games.find((g) => g.homeTeamId === teamId || g.awayTeamId === teamId);
 
   return (
     <>
@@ -32,6 +32,8 @@ export default async function Home() {
             <p className="fp-lede">Compare this week&apos;s matchups with clearly labeled stats, vote on the big questions, and back up your take with a stat card.</p>
             <Freshness />
           </section>
+
+          <TodayCards user={user} />
 
           <section aria-labelledby="matchups-title">
             <div className="fp-section-head"><h2 id="matchups-title" className="fp-section-title">This week&apos;s matchups</h2></div>
@@ -83,16 +85,12 @@ export default async function Home() {
               <section className="fp-card" aria-labelledby="teams-title">
                 <h2 id="teams-title" className="fp-section-title fp-section-title--sm">Find your team</h2>
                 <div className="fp-team-chips">
-                  {p.teams().map((t) => {
-                    const g = teamGame(t.id);
-                    return g ? (
-                      <Link key={t.id} href={matchupPath(g.id)} className="fp-team-chip">
-                        <Crest team={t} size="sm" /> {t.name}<span className="sr-only">: {t.city} {t.name}, this week&apos;s matchup</span>
-                      </Link>
-                    ) : null;
-                  })}
+                  {p.teams().map((t) => (
+                    <Link key={t.id} href={`/fanpulse/nfl/teams/${t.id}`} className="fp-team-chip">
+                      <Crest team={t} size="sm" /> {t.name}<span className="sr-only">: {t.city} {t.name} team page</span>
+                    </Link>
+                  ))}
                 </div>
-                <p className="fp-hint" style={{ marginTop: 12 }}>Team pages are coming soon. For now, each team links to its latest game.</p>
               </section>
               {recent.length > 0 && (
                 <section className="fp-card" aria-labelledby="recent-title">

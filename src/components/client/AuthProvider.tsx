@@ -119,7 +119,7 @@ export function AuthButton() {
   if (!user) return <button className="fp-btn fp-btn--sm" onClick={openSignIn}>Sign in</button>;
   return (
     <div className="fp-btn-row">
-      <span className="fp-meta" aria-label={`Signed in as ${user.displayName}`}>{user.displayName}{user.role === "editor" ? " · Editor" : ""}</span>
+      <a className="fp-btn fp-btn--sm fp-btn--ghost" href="/fanpulse/account">{user.displayName}{user.role === "editor" ? " · Editor" : ""}<span className="sr-only"> (my account)</span></a>
       <button className="fp-btn fp-btn--sm fp-btn--ghost" onClick={signOut}>Sign out</button>
     </div>
   );

@@ -57,7 +57,7 @@ export function newId(prefix: string) {
   return `${prefix}${randomBytes(8).toString("hex").slice(0, 12)}`;
 }
 
-async function audit(actorId: string, action: AuditEntry["action"], targetId: string, note?: string) {
+export async function audit(actorId: string, action: AuditEntry["action"], targetId: string, note?: string) {
   await repo().insertAudit({ id: newId("al_"), actorId, action, targetId, note, at: new Date().toISOString() });
 }
 
@@ -108,14 +108,14 @@ export async function getUser(id: string | undefined | null): Promise<User | nul
   return repo().userById(id);
 }
 
-async function requireUser(userId: string | null | undefined): Promise<User> {
+export async function requireUser(userId: string | null | undefined): Promise<User> {
   const u = await getUser(userId);
   if (!u) throw new FanPulseError("unauthorized", "Sign in to take part.");
   if (u.suspended) throw new FanPulseError("forbidden", "Your account is suspended. You can still read FanPulse.");
   return u;
 }
 
-async function requireEditor(userId: string | null | undefined): Promise<User> {
+export async function requireEditor(userId: string | null | undefined): Promise<User> {
   const u = await requireUser(userId);
   if (u.role !== "editor") throw new FanPulseError("forbidden", "Editors only.");
   return u;
@@ -590,4 +590,20 @@ export async function newsletterSignup(emailRaw: string): Promise<void> {
 
 export async function participationStats(discussionId: string, sinceMs = 72 * 3600_000) {
   return repo().participation(discussionId, new Date(Date.now() - sinceMs).toISOString());
+}
+
+/* ───────────── Reader preferences (Phase 2c) ───────────── */
+
+export async function setFavoriteTeam(userId: string | null, teamId: string | null): Promise<User> {
+  const user = await requireUser(userId);
+  if (teamId !== null && !getProvider().team(teamId)) throw new FanPulseError("invalid", "Pick one of the teams.");
+  await repo().setUserPrefs(user.id, { favoriteTeamId: teamId });
+  return (await repo().userById(user.id))!;
+}
+
+/** Weekly email digest is opt-in and separate from ES newsletters (PRD §11). */
+export async function setDigestOptIn(userId: string | null, optIn: boolean): Promise<User> {
+  const user = await requireUser(userId);
+  await repo().setUserPrefs(user.id, { digestOptIn: !!optIn });
+  return (await repo().userById(user.id))!;
 }

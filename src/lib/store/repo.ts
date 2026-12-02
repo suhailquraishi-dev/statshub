@@ -1,4 +1,4 @@
-import type { AuditEntry, Comment, Discussion, DiscussionKind, DiscussionStatus, ExternalCount, NewsletterLink, ReactionType, Report, User, VoteChannel } from "./types";
+import type { League, OutboxItem, PickemPick, PickemTiebreak, Puzzle, PuzzlePlay, ReportCard, UserPrefs, AuditEntry, Comment, Discussion, DiscussionKind, DiscussionStatus, ExternalCount, NewsletterLink, ReactionType, Report, User, VoteChannel } from "./types";
 
 /**
  * Data primitives the store needs. Business rules live in store.ts; a backend
@@ -79,6 +79,41 @@ export interface Repo {
 
   // participation for ranking
   participation(discussionId: string, sinceIso: string): Promise<{ recentComments: number; evidenceComments: number; distinctAuthors: number; votes: number }>;
+
+  // ── Phase 2c ──
+  setUserPrefs(userId: string, prefs: Partial<UserPrefs>): Promise<void>;
+  digestUsers(): Promise<User[]>;
+  followedDiscussionIds(userId: string): Promise<string[]>;
+
+  upsertPick(p: PickemPick): Promise<void>;
+  picksForUser(userId: string): Promise<PickemPick[]>;
+  picksForWeek(weekKey: string): Promise<PickemPick[]>;
+  allPicks(): Promise<PickemPick[]>;
+  upsertTiebreak(t: PickemTiebreak): Promise<void>;
+  tiebreaksForWeek(weekKey: string): Promise<PickemTiebreak[]>;
+
+  insertLeague(l: League): Promise<boolean>; // false if the code is taken
+  leagueByCode(code: string): Promise<League | null>;
+  leagueById(id: string): Promise<League | null>;
+  leaguesForUser(userId: string): Promise<League[]>;
+  addLeagueMember(leagueId: string, userId: string): Promise<void>;
+  removeLeagueMember(leagueId: string, userId: string): Promise<void>;
+  leagueMemberIds(leagueId: string): Promise<string[]>;
+
+  puzzleByDate(date: string): Promise<Puzzle | null>;
+  /** First writer wins: returns the stored puzzle. */
+  insertPuzzle(p: Puzzle): Promise<Puzzle>;
+  replacePuzzle(p: Puzzle): Promise<void>;
+  /** Returns false if the user already has a play for that date. */
+  insertPlay(p: PuzzlePlay): Promise<boolean>;
+  playsForUser(userId: string): Promise<PuzzlePlay[]>;
+
+  upsertReportCard(c: ReportCard): Promise<void>;
+  reportCards(gameId: string, teamId: string): Promise<ReportCard[]>;
+
+  /** Returns false when an item with the same dedupe key exists. */
+  insertOutbox(o: OutboxItem): Promise<boolean>;
+  listOutbox(limit: number): Promise<OutboxItem[]>;
 
   /** Tests only: wipe and reseed. */
   reset(): Promise<void>;

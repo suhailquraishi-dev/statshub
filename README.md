@@ -76,6 +76,15 @@ the licensed provider adapter, live ES SSO credentials, CMS embeds (see the Phas
 - **Newsletter poll results**: editors import a beehiiv poll (JSON or CSV); results show as
   "Newsletter readers (…)" next to, never merged with, FanPulse votes.
 
+## Phase 2c (habit features)
+
+- **Daily Huddle** (`/fanpulse/daily`): an original daily "higher or lower?" stat puzzle with streaks.
+- **Sunday Six** (`/fanpulse/picks`): free weekly pick'em with private family/friends leagues (6-letter codes).
+  No odds, no prizes.
+- **Report Card**: grade your team A–F after each game (final matchup pages and team pages).
+- **Team pages** (`/fanpulse/nfl/teams/ID`), **favourite team**, a home **Today** view, and an
+  **account page** with an opt-in **weekly email** (digest + pick'em reminder, queued in an outbox).
+
 Plan for the rest of Phase 2: `project-docs/phase-2-plan.md`.
 
 ## Checks

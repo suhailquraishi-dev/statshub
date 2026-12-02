@@ -2,6 +2,7 @@ import { getProvider } from "@/lib/data/provider";
 import { findSignals } from "@/lib/stats/signals";
 import { createDiscussion, FanPulseError, importNewsletterResults, newsletterLinks, repo } from "@/lib/store/store";
 import { parseBeehiivPollJson } from "@/lib/newsletter/parse";
+import { sendDigests, sendPickemReminders } from "@/lib/digest";
 import { STAFF_USER } from "@/lib/store/seed";
 import { clearLocalRateLimits } from "@/lib/store/ratelimit";
 
@@ -81,6 +82,24 @@ export const JOBS: Job[] = [
         }
       }
       return `${ok} poll${ok === 1 ? "" : "s"} synced, ${failed} failed`;
+    },
+  },
+  {
+    // Weekly digest (run Tuesdays ~9am ET in production; idempotent per reader per week).
+    name: "send-digests",
+    everyMs: 6 * 3600_000,
+    async run() {
+      const r = await sendDigests();
+      return `${r.queued} digest${r.queued === 1 ? "" : "s"} queued, ${r.skipped} already sent this week`;
+    },
+  },
+  {
+    // Saturday reminder for readers with open, unpicked games (idempotent per reader per week).
+    name: "pickem-reminders",
+    everyMs: 6 * 3600_000,
+    async run() {
+      const r = await sendPickemReminders();
+      return `${r.queued} reminder${r.queued === 1 ? "" : "s"} queued, ${r.skipped} skipped`;
     },
   },
   {

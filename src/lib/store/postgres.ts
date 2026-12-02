@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool, type PoolClient } from "pg";
 import type { Repo } from "./repo";
-import type { AuditEntry, Comment, Discussion, DiscussionKind, DiscussionStatus, ExternalCount, ReactionType, Report, User } from "./types";
+import type { AuditEntry, Comment, Discussion, DiscussionKind, DiscussionStatus, ExternalCount, League, OutboxItem, PickemPick, Puzzle, PuzzlePlay, ReactionType, ReportCard, Report, User } from "./types";
 import { seedDiscussions, STAFF_USER } from "./seed";
 
 /**
@@ -23,6 +23,7 @@ function toUser(r: any): User {
   return {
     id: r.id, email: r.email, displayName: r.display_name, role: r.role, createdAt: iso(r.created_at),
     suspended: r.suspended, ...(r.external_id ? { externalId: r.external_id } : {}),
+    favoriteTeamId: r.favorite_team_id ?? null, digestOptIn: !!r.digest_opt_in,
   };
 }
 
@@ -45,6 +46,18 @@ function toComment(r: any): Comment {
     ...(r.evidence ? { evidence: r.evidence } : {}), status: r.status, createdAt: iso(r.created_at),
     ...(r.clarified ? { clarified: true } : {}),
   };
+}
+
+function toPick(r: any): PickemPick {
+  return { userId: r.user_id, gameId: r.game_id, weekKey: r.week_key, teamId: r.team_id, createdAt: iso(r.created_at), updatedAt: iso(r.updated_at) };
+}
+
+function toLeague(r: any): League {
+  return { id: r.id, name: r.name, code: r.code, ownerId: r.owner_id, createdAt: iso(r.created_at) };
+}
+
+function toPuzzle(r: any): Puzzle {
+  return { date: r.date, number: r.number, rounds: r.rounds, ingestedAt: iso(r.ingested_at), regenerated: r.regenerated };
 }
 
 function toReport(r: any): Report {
@@ -348,13 +361,105 @@ export function postgresRepo(url: string): Repo {
       return { recentComments: x.recent, evidenceComments: x.evidence, distinctAuthors: x.authors, votes: x.votes };
     },
 
+    async setUserPrefs(userId, prefs) {
+      if (prefs.favoriteTeamId !== undefined) await q(`UPDATE users SET favorite_team_id=$2 WHERE id=$1`, [userId, prefs.favoriteTeamId]);
+      if (prefs.digestOptIn !== undefined) await q(`UPDATE users SET digest_opt_in=$2 WHERE id=$1`, [userId, prefs.digestOptIn]);
+    },
+    async digestUsers() { return (await q(`SELECT * FROM users WHERE digest_opt_in AND NOT suspended`)).rows.map(toUser); },
+    async followedDiscussionIds(userId) { return (await q(`SELECT discussion_id FROM follows WHERE user_id=$1`, [userId])).rows.map((x) => x.discussion_id); },
+
+    async upsertPick(p: PickemPick) {
+      await q(
+        `INSERT INTO pickem_picks (user_id, game_id, week_key, team_id, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6)
+         ON CONFLICT (user_id, game_id) DO UPDATE SET team_id = EXCLUDED.team_id, updated_at = EXCLUDED.updated_at`,
+        [p.userId, p.gameId, p.weekKey, p.teamId, p.createdAt, p.updatedAt],
+      );
+    },
+    async picksForUser(userId) { return (await q(`SELECT * FROM pickem_picks WHERE user_id=$1`, [userId])).rows.map(toPick); },
+    async picksForWeek(weekKey) { return (await q(`SELECT * FROM pickem_picks WHERE week_key=$1`, [weekKey])).rows.map(toPick); },
+    async allPicks() { return (await q(`SELECT * FROM pickem_picks`)).rows.map(toPick); },
+    async upsertTiebreak(t) {
+      await q(
+        `INSERT INTO pickem_tiebreaks (user_id, week_key, total, updated_at) VALUES ($1,$2,$3,$4)
+         ON CONFLICT (user_id, week_key) DO UPDATE SET total = EXCLUDED.total, updated_at = EXCLUDED.updated_at`,
+        [t.userId, t.weekKey, t.total, t.updatedAt],
+      );
+    },
+    async tiebreaksForWeek(weekKey) {
+      return (await q(`SELECT * FROM pickem_tiebreaks WHERE week_key=$1`, [weekKey])).rows.map((x) => ({ userId: x.user_id, weekKey: x.week_key, total: x.total, updatedAt: iso(x.updated_at) }));
+    },
+
+    async insertLeague(l: League) {
+      const r = await q(`INSERT INTO leagues (id, name, code, owner_id, created_at) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING`, [l.id, l.name, l.code, l.ownerId, l.createdAt]);
+      return (r.rowCount ?? 0) > 0;
+    },
+    async leagueByCode(code) { const r = await q(`SELECT * FROM leagues WHERE code=$1`, [code]); return r.rows[0] ? toLeague(r.rows[0]) : null; },
+    async leagueById(id) { const r = await q(`SELECT * FROM leagues WHERE id=$1`, [id]); return r.rows[0] ? toLeague(r.rows[0]) : null; },
+    async leaguesForUser(userId) {
+      return (await q(`SELECT l.* FROM leagues l JOIN league_members m ON m.league_id = l.id WHERE m.user_id=$1 ORDER BY l.created_at`, [userId])).rows.map(toLeague);
+    },
+    async addLeagueMember(leagueId, userId) { await q(`INSERT INTO league_members (league_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [leagueId, userId]); },
+    async removeLeagueMember(leagueId, userId) { await q(`DELETE FROM league_members WHERE league_id=$1 AND user_id=$2`, [leagueId, userId]); },
+    async leagueMemberIds(leagueId) { return (await q(`SELECT user_id FROM league_members WHERE league_id=$1 ORDER BY joined_at`, [leagueId])).rows.map((x) => x.user_id); },
+
+    async puzzleByDate(date) { const r = await q(`SELECT * FROM puzzles WHERE date=$1`, [date]); return r.rows[0] ? toPuzzle(r.rows[0]) : null; },
+    async insertPuzzle(p: Puzzle) {
+      await q(`INSERT INTO puzzles (date, number, rounds, ingested_at, regenerated) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (date) DO NOTHING`, [p.date, p.number, JSON.stringify(p.rounds), p.ingestedAt, p.regenerated]);
+      return toPuzzle((await q(`SELECT * FROM puzzles WHERE date=$1`, [p.date])).rows[0]);
+    },
+    async replacePuzzle(p) {
+      await q(
+        `INSERT INTO puzzles (date, number, rounds, ingested_at, regenerated) VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (date) DO UPDATE SET rounds = EXCLUDED.rounds, ingested_at = EXCLUDED.ingested_at, regenerated = EXCLUDED.regenerated`,
+        [p.date, p.number, JSON.stringify(p.rounds), p.ingestedAt, p.regenerated],
+      );
+    },
+    async insertPlay(p: PuzzlePlay) {
+      const r = await q(
+        `INSERT INTO puzzle_plays (user_id, date, score, answers, completed_at) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (user_id, date) DO NOTHING`,
+        [p.userId, p.date, p.score, JSON.stringify(p.answers), p.completedAt],
+      );
+      return (r.rowCount ?? 0) > 0;
+    },
+    async playsForUser(userId) {
+      return (await q(`SELECT * FROM puzzle_plays WHERE user_id=$1 ORDER BY date`, [userId])).rows.map((x) => ({ userId: x.user_id, date: x.date, score: x.score, answers: x.answers, completedAt: iso(x.completed_at) }));
+    },
+
+    async upsertReportCard(c: ReportCard) {
+      await q(
+        `INSERT INTO report_cards (game_id, team_id, user_id, offense, defense, coaching, overall, updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+         ON CONFLICT (game_id, team_id, user_id) DO UPDATE SET offense=EXCLUDED.offense, defense=EXCLUDED.defense, coaching=EXCLUDED.coaching, overall=EXCLUDED.overall, updated_at=EXCLUDED.updated_at`,
+        [c.gameId, c.teamId, c.userId, c.offense, c.defense, c.coaching, c.overall, c.updatedAt],
+      );
+    },
+    async reportCards(gameId, teamId) {
+      return (await q(`SELECT * FROM report_cards WHERE game_id=$1 AND team_id=$2`, [gameId, teamId])).rows.map((x) => ({
+        gameId: x.game_id, teamId: x.team_id, userId: x.user_id, offense: x.offense, defense: x.defense, coaching: x.coaching, overall: x.overall, updatedAt: iso(x.updated_at),
+      }));
+    },
+
+    async insertOutbox(o: OutboxItem) {
+      const r = await q(
+        `INSERT INTO email_outbox (id, user_id, kind, dedupe_key, to_email, subject, html, text, created_at, sent_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+         ON CONFLICT (dedupe_key) DO NOTHING`,
+        [o.id, o.userId, o.kind, o.dedupeKey, o.toEmail, o.subject, o.html, o.text, o.createdAt, o.sentAt],
+      );
+      return (r.rowCount ?? 0) > 0;
+    },
+    async listOutbox(limit) {
+      return (await q(`SELECT * FROM email_outbox ORDER BY created_at DESC LIMIT $1`, [limit])).rows.map((x) => ({
+        id: x.id, userId: x.user_id, kind: x.kind, dedupeKey: x.dedupe_key, toEmail: x.to_email, subject: x.subject, html: x.html, text: x.text,
+        createdAt: iso(x.created_at), sentAt: x.sent_at ? iso(x.sent_at) : null,
+      }));
+    },
+
     async reset() {
       if (process.env.NODE_ENV === "production" && process.env.FANPULSE_ALLOW_RESET !== "1") {
         throw new Error("Refusing to reset a production database.");
       }
       if (!ready) ready = migrate(p);
       await ready;
-      await p.query(`TRUNCATE external_poll_counts, newsletter_poll_links, votes, reactions, reports, follows, comments, poll_options, discussions, audit_log, idempotency_keys, newsletter_signups, users CASCADE`);
+      await p.query(`TRUNCATE email_outbox, report_cards, puzzle_plays, puzzles, league_members, leagues, pickem_tiebreaks, pickem_picks, external_poll_counts, newsletter_poll_links, votes, reactions, reports, follows, comments, poll_options, discussions, audit_log, idempotency_keys, newsletter_signups, users CASCADE`);
       await migrate(p);
     },
   };

@@ -14,6 +14,13 @@ const LOADED_AT = Date.now() - 95 * 60 * 1000; // pretend the last refresh was 9
 
 /** Demo kickoffs are relative to today so the prototype never shows a past game as "upcoming":
  *  this week's games are next Sunday (US Eastern, as UTC), last week's final was last Sunday. */
+/** Last week's demo finals are dated "yesterday" so the 4-day report-card window is open in the demo. */
+function daysAgoUtc(days: number, hourUtc: number, minute = 0): string {
+  const d = new Date(LOADED_AT - days * 86_400_000);
+  d.setUTCHours(hourUtc, minute, 0, 0);
+  return d.toISOString();
+}
+
 function sundayUtc(offsetWeeks: number, hourUtc: number, minute = 0): string {
   const d = new Date(LOADED_AT);
   d.setUTCHours(0, 0, 0, 0);
@@ -29,13 +36,27 @@ const TEAMS: Team[] = [
   { id: "mfb", providerId: "demo-t-04", city: "Mesa Flats", name: "Bison", abbr: "MFB", colors: ["#6B3E1F", "#D9A441"], record: { w: 9, l: 2, t: 0 } },
   { id: "nps", providerId: "demo-t-05", city: "North Pines", name: "Stags", abbr: "NPS", colors: ["#24364F", "#9FB4C7"], record: { w: 4, l: 7, t: 0 } },
   { id: "gcr", providerId: "demo-t-06", city: "Gulf Coast", name: "Rays", abbr: "GCR", colors: ["#0E7C86", "#F28C28"], record: { w: 5, l: 6, t: 0 } },
+  { id: "sfp", providerId: "demo-t-07", city: "Silver Falls", name: "Pilots", abbr: "SFP", colors: ["#1D3557", "#A8DADC"], record: { w: 6, l: 5, t: 0 } },
+  { id: "bpt", providerId: "demo-t-08", city: "Bayport", name: "Tritons", abbr: "BPT", colors: ["#005F73", "#E9D8A6"], record: { w: 3, l: 8, t: 0 } },
+  { id: "irf", providerId: "demo-t-09", city: "Iron Ridge", name: "Forgers", abbr: "IRF", colors: ["#3D405B", "#E07A5F"], record: { w: 7, l: 4, t: 0 } },
+  { id: "plc", providerId: "demo-t-10", city: "Prairie Line", name: "Comets", abbr: "PLC", colors: ["#8A4B14", "#2B2D42"], record: { w: 5, l: 6, t: 0 } },
+  { id: "cpo", providerId: "demo-t-11", city: "Cedar Point", name: "Owls", abbr: "CPO", colors: ["#2D6A4F", "#D8F3DC"], record: { w: 8, l: 3, t: 0 } },
+  { id: "gbh", providerId: "demo-t-12", city: "Granite Bay", name: "Huskies", abbr: "GBH", colors: ["#495057", "#F4A261"], record: { w: 2, l: 9, t: 0 } },
 ];
 
 const GAMES: Game[] = [
   { id: "2026-w12-hcm-rvh", providerId: "demo-g-1201", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 18), venue: "Harbor City Stadium", homeTeamId: "hcm", awayTeamId: "rvh", status: "scheduled" },
   { id: "2026-w12-mfb-lsp", providerId: "demo-g-1202", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 21, 25), venue: "Mesa Flats Field", homeTeamId: "mfb", awayTeamId: "lsp", status: "scheduled" },
   { id: "2026-w12-gcr-nps", providerId: "demo-g-1203", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 25, 20), venue: "Gulf Coast Dome", homeTeamId: "gcr", awayTeamId: "nps", status: "scheduled" },
-  { id: "2026-w11-rvh-mfb", providerId: "demo-g-1104", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: sundayUtc(-1, 18), venue: "Red Valley Park", homeTeamId: "rvh", awayTeamId: "mfb", status: "final", score: { home: 20, away: 24 } },
+  { id: "2026-w12-sfp-bpt", providerId: "demo-g-1204", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 18), venue: "Silver Falls Field", homeTeamId: "sfp", awayTeamId: "bpt", status: "scheduled" },
+  { id: "2026-w12-irf-plc", providerId: "demo-g-1205", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 18), venue: "Iron Ridge Stadium", homeTeamId: "irf", awayTeamId: "plc", status: "scheduled" },
+  { id: "2026-w12-cpo-gbh", providerId: "demo-g-1206", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 21, 5), venue: "Cedar Point Park", homeTeamId: "cpo", awayTeamId: "gbh", status: "scheduled" },
+  { id: "2026-w11-rvh-mfb", providerId: "demo-g-1104", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: daysAgoUtc(1, 18), venue: "Red Valley Park", homeTeamId: "rvh", awayTeamId: "mfb", status: "final", score: { home: 20, away: 24 } },
+  { id: "2026-w11-hcm-sfp", providerId: "demo-g-1101", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: daysAgoUtc(1, 18), venue: "Harbor City Stadium", homeTeamId: "hcm", awayTeamId: "sfp", status: "final", score: { home: 27, away: 17 } },
+  { id: "2026-w11-bpt-lsp", providerId: "demo-g-1102", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: daysAgoUtc(1, 18), venue: "Bayport Bowl", homeTeamId: "bpt", awayTeamId: "lsp", status: "final", score: { home: 13, away: 16 } },
+  { id: "2026-w11-irf-nps", providerId: "demo-g-1103", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: daysAgoUtc(1, 21, 5), venue: "Iron Ridge Stadium", homeTeamId: "irf", awayTeamId: "nps", status: "final", score: { home: 31, away: 10 } },
+  { id: "2026-w11-plc-gcr", providerId: "demo-g-1105", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: daysAgoUtc(1, 21, 25), venue: "Prairie Line Park", homeTeamId: "plc", awayTeamId: "gcr", status: "final", score: { home: 21, away: 24 } },
+  { id: "2026-w11-gbh-cpo", providerId: "demo-g-1106", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: daysAgoUtc(1, 23, 50), venue: "Granite Bay Field", homeTeamId: "gbh", awayTeamId: "cpo", status: "final", score: { home: 14, away: 28 } },
 ];
 
 const PAST: PastMeeting[] = [
@@ -65,6 +86,24 @@ const PLAYERS: Player[] = [
   { id: "p-gcr-qb", providerId: "demo-p-601", teamId: "gcr", name: "Dante Silva", position: "QB" },
   { id: "p-gcr-rb", providerId: "demo-p-602", teamId: "gcr", name: "Leo Brandt", position: "RB" },
   { id: "p-gcr-wr", providerId: "demo-p-603", teamId: "gcr", name: "Nate Osei", position: "WR" },
+  { id: "p-sfp-qb", providerId: "demo-p-701", teamId: "sfp", name: "Ross Delgado", position: "QB" },
+  { id: "p-sfp-rb", providerId: "demo-p-702", teamId: "sfp", name: "Andre Pike", position: "RB" },
+  { id: "p-sfp-wr", providerId: "demo-p-703", teamId: "sfp", name: "Milo Grant", position: "WR" },
+  { id: "p-bpt-qb", providerId: "demo-p-801", teamId: "bpt", name: "Evan Kessler", position: "QB" },
+  { id: "p-bpt-rb", providerId: "demo-p-802", teamId: "bpt", name: "Jalen Webb", position: "RB" },
+  { id: "p-bpt-wr", providerId: "demo-p-803", teamId: "bpt", name: "Corey Lin", position: "WR" },
+  { id: "p-irf-qb", providerId: "demo-p-901", teamId: "irf", name: "Hank Mercer", position: "QB" },
+  { id: "p-irf-rb", providerId: "demo-p-902", teamId: "irf", name: "Darius Vaughn", position: "RB" },
+  { id: "p-irf-wr", providerId: "demo-p-903", teamId: "irf", name: "Toby Adler", position: "WR" },
+  { id: "p-plc-qb", providerId: "demo-p-1001", teamId: "plc", name: "Wade Sutton", position: "QB" },
+  { id: "p-plc-rb", providerId: "demo-p-1002", teamId: "plc", name: "Kendrick Shaw", position: "RB" },
+  { id: "p-plc-wr", providerId: "demo-p-1003", teamId: "plc", name: "Felix Rowe", position: "WR" },
+  { id: "p-cpo-qb", providerId: "demo-p-1101", teamId: "cpo", name: "Lane Harper", position: "QB" },
+  { id: "p-cpo-rb", providerId: "demo-p-1102", teamId: "cpo", name: "Omar Fields", position: "RB" },
+  { id: "p-cpo-wr", providerId: "demo-p-1103", teamId: "cpo", name: "Reid Kowalski", position: "WR" },
+  { id: "p-gbh-qb", providerId: "demo-p-1201", teamId: "gbh", name: "Seth Lowry", position: "QB" },
+  { id: "p-gbh-rb", providerId: "demo-p-1202", teamId: "gbh", name: "Byron Cole", position: "RB" },
+  { id: "p-gbh-wr", providerId: "demo-p-1203", teamId: "gbh", name: "Quinn Ashby", position: "WR" },
 ];
 
 const ARTICLES: Article[] = [
