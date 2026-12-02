@@ -5,7 +5,7 @@ Newest first. See CLAUDE.md for the format.
 
 
 ## 2026-12-03 — Suhail: icon system (branch suhail/fanpulse-icons)
-Status: committed, not pushed.
+Status: pushed in dc42b4d.
 - Why: iconography brief (one consistent Lucide icon system, less clutter). Audit and decisions:
   `project-docs/ui-refresh-audit.md`.
 - New `src/components/icons.ts` (semantic registry) and rewritten `Icon.tsx` (`name`, token sizes). Every
