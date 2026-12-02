@@ -1,5 +1,8 @@
 import type { Game, Team, TeamResult } from "@/lib/data/types";
-import { Crest, kickoff, record } from "./Team";
+import { Crest, record } from "./Team";
+
+const BOARD_TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+const BOARD_DAY = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
 
 function StatusBadge({ game }: { game: Game }) {
   if (game.status === "final") return <span className="fp-badge fp-badge--solid">Final</span>;
@@ -32,17 +35,18 @@ export function FormChips({ results, abbrOf }: { results: TeamResult[]; abbrOf: 
   );
 }
 
-/** Clean scoreboard card for a matchup: logos, names, records, score or kickoff, recent form. */
+/** Scoreboard card for a matchup: away | kickoff or final score | home, then each team's recent results. */
 export function GameHeader({ game, home, away, homeForm, awayForm, abbrOf }: {
   game: Game; home: Team; away: Team; homeForm: TeamResult[]; awayForm: TeamResult[]; abbrOf: (id: string) => string;
 }) {
   const final = game.status === "final" && game.score;
   const winner = final ? (game.score!.home > game.score!.away ? "home" : game.score!.away > game.score!.home ? "away" : null) : null;
+  const when = new Date(game.kickoff);
   const side = (t: Team, where: "away" | "home") => (
     <div className={`fp-board__team fp-board__team--${where}${winner === where ? " is-win" : ""}`}>
       <Crest team={t} size="lg" />
       <div className="fp-board__names">
-        <span className="fp-board__city">{where}</span>
+        <span className="fp-board__city">{where === "home" ? "Home" : "Away"}</span>
         <span className="fp-board__name"><a href={`/fanpulse/nfl/teams/${t.id}`}>{t.city} {t.name}</a></span>
         <span className="fp-meta">{record(t)}{divisionLine(t) ? ` · ${divisionLine(t)}` : ""}</span>
       </div>
@@ -50,25 +54,36 @@ export function GameHeader({ game, home, away, homeForm, awayForm, abbrOf }: {
     </div>
   );
   return (
-    <section className="fp-card fp-board" aria-label="Game">
+    <section id="overview" className="fp-card fp-board fp-anchor" aria-label="Game">
       <div className="fp-board__top">
         <StatusBadge game={game} />
-        <span className="fp-meta"><time dateTime={game.kickoff}>{kickoff(game.kickoff)}</time> · {game.venue}</span>
+        <span className="fp-meta">Week {game.week} · {game.season} {game.seasonType === "regular" ? "regular season" : "postseason"} · {game.venue}</span>
       </div>
       {final && <p className="sr-only">Final score: {away.name} {game.score!.away}, {home.name} {game.score!.home}</p>}
       <div className="fp-board__teams">
         {side(away, "away")}
+        <div className="fp-board__mid">
+          {final ? (
+            <span className="fp-board__final">Final</span>
+          ) : game.status === "postponed" ? (
+            <span className="fp-board__final">Postponed</span>
+          ) : (
+            <time dateTime={game.kickoff}>
+              <span className="fp-board__time">{BOARD_TIME.format(when)}</span>
+              <span className="fp-meta">{BOARD_DAY.format(when)} · Eastern</span>
+            </time>
+          )}
+        </div>
         {side(home, "home")}
       </div>
       <div className="fp-board__form">
         {[{ t: away, f: awayForm }, { t: home, f: homeForm }].map(({ t, f }) => (
           <div key={t.id}>
-            <h2 className="fp-eyebrow">{t.name}: last {f.length} games</h2>
+            <h2 className="fp-board__formh">{t.name}: last {f.length} {f.length === 1 ? "game" : "games"}</h2>
             <FormChips results={f} abbrOf={abbrOf} />
           </div>
         ))}
       </div>
-      <p className="fp-meta">Week {game.week}, {game.season} {game.seasonType === "regular" ? "regular season" : "postseason"}</p>
     </section>
   );
 }

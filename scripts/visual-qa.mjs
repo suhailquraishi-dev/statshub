@@ -1,6 +1,7 @@
-// Visual QA: screenshots every page at 320/390/768/1280 (light mode only),
-// flags horizontal overflow, clipped text and tap targets under 44px, then
-// runs the core participation flow end to end.
+// Visual QA: screenshots every page at 320/390/768/1024/1440 (light mode only),
+// flags horizontal overflow, clipped text and tap targets under 44px, repeats the
+// check with Extra large text at 320 and 1440, runs axe (critical and serious
+// findings) at 390 and 1440, then runs the core participation flow end to end.
 // Usage: BASE=http://localhost:3100 node scripts/visual-qa.mjs
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -11,8 +12,10 @@ import { mkdirSync } from "node:fs";
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const OUT = process.env.OUT ?? "qa-shots";
 mkdirSync(OUT, { recursive: true });
-// Widths from the visual design brief: small phone, phone, tablet, desktop.
-const WIDTHS = [320, 390, 768, 1280];
+// Widths from the UI refresh brief (Dec 2026): small phone, phone, tablet, small laptop, desktop.
+const WIDTHS = process.env.WIDTHS ? process.env.WIDTHS.split(",").map(Number) : [320, 390, 768, 1024, 1440];
+let AxeBuilder = null;
+try { AxeBuilder = require("@axe-core/playwright").default ?? require("@axe-core/playwright").AxeBuilder; } catch { console.log("axe not available: accessibility scan skipped"); }
 const ALL_PAGES = [
   ["home", "/fanpulse"],
   ["matchup", "/fanpulse/nfl/matchups/2026-w12-hcm-rvh"],
@@ -23,6 +26,10 @@ const ALL_PAGES = [
   ["daily", "/fanpulse/daily"],
   ["picks", "/fanpulse/picks"],
   ["team", "/fanpulse/nfl/teams/hcm"],
+  // Index pages added with the UI refresh.
+  ["teams", "/fanpulse/nfl/teams"],
+  ["standings", "/fanpulse/nfl/standings"],
+  ["discussions", "/fanpulse/nfl/discussions"],
   ["glossary", "/fanpulse/glossary"],
   ["account", "/fanpulse/account"],
 ];
@@ -54,9 +61,12 @@ async function audit(page) {
 const browser = await chromium.launch(process.env.QA_CHROME ? { executablePath: process.env.QA_CHROME } : {});
 let problems = 0;
 // Light mode only: the site has no dark theme.
-for (const theme of ["light"]) {
+// "xl" repeats the layout checks with the reader's Extra large text setting at the narrowest and widest widths.
+for (const theme of ["light", "xl"]) {
   for (const w of WIDTHS) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
+    if (theme === "xl" && w !== WIDTHS[0] && w !== WIDTHS[WIDTHS.length - 1]) continue;
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1, colorScheme: "light", reducedMotion: "reduce" });
+    if (theme === "xl") await ctx.addInitScript(() => { try { localStorage.setItem("fp-text", "xl"); } catch {} });
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -71,10 +81,16 @@ for (const theme of ["light"]) {
         writeFileSync(`${OUT}/dump-client-${name}-${w}-${theme}.html`, await page.evaluate(() => document.documentElement.outerHTML));
       }
       const issues = await audit(page);
+      if (AxeBuilder && theme === "light" && (w === 390 || w === 1440)) {
+        const res = await new AxeBuilder({ page }).analyze();
+        for (const v of res.violations.filter((x) => x.impact === "critical" || x.impact === "serious")) {
+          issues.push(`axe ${v.impact}: ${v.id} (${v.nodes.length}) e.g. ${v.nodes[0].target.join(" ").slice(0, 80)}`);
+        }
+      }
       if (errors.length) issues.push(...errors.splice(0).map((e) => `console: ${e.slice(0, 120)}`));
       if (issues.length) { problems += issues.length; console.log(`✗ ${name} ${w} ${theme}\n   ${issues.join("\n   ")}`); }
       else console.log(`✓ ${name} ${w} ${theme}`);
-      if (theme === "light" || w === 375 || w === 1440) await page.screenshot({ path: `${OUT}/${name}-${w}-${theme}.png`, fullPage: true });
+      await page.screenshot({ path: `${OUT}/${name}-${w}-${theme}.png`, fullPage: true });
     }
     await ctx.close();
   }

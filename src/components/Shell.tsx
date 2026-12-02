@@ -8,6 +8,7 @@ import { MyTeam } from "./client/Home";
 import { Crest, kickoffShort, record } from "./Team";
 import { TextSize } from "./client/TextSize";
 import { OfflineNotice } from "./client/Offline";
+import { SiteNav } from "./client/SiteNav";
 import { ShieldCheck } from "lucide-react";
 import { Icon } from "./Icon";
 
@@ -27,14 +28,15 @@ export function SiteHeader({ user, current, gameId }: { user: User | null; curre
     <>
     <header className="fp-header">
       <div className="fp-container fp-header__row">
-        <Link href="/fanpulse" className="fp-brand" aria-label="ES FanPulse home">
+        <Link href="/fanpulse" className="fp-brand">
           <BrandMark />
-          <span className="fp-brand__name">ES <span>FanPulse</span><span className="fp-brand__sub">NFL stats and fan debate</span></span>
+          <span className="fp-brand__name">ES <span>FanPulse</span><span className="sr-only"> home</span></span>
         </Link>
+        <SiteNav />
         <div className="fp-header__tools">
-          <TextSize />
-          <MyTeam teams={teamSummaries()} />
-          <AuthButton />
+          <span className="fp-tool fp-tool--text"><TextSize /></span>
+          <span className="fp-tool fp-tool--team"><MyTeam teams={teamSummaries()} /></span>
+          <span className="fp-tool fp-tool--auth"><AuthButton /></span>
         </div>
       </div>
     </header>
@@ -74,16 +76,16 @@ export function ScoreStrip({ current }: { current?: string }) {
             const row = (t: typeof away, score?: number, win?: boolean) => (
               <span className={`fp-strip__team${final && !win ? " is-loser" : ""}`}>
                 <Crest team={t} size="xs" />
-                <b>{t.abbr}</b>
+                <b><abbr title={`${t.city} ${t.name}`}>{t.abbr}</abbr></b>
                 <span className="fp-strip__val">{final ? score : record(t)}</span>
               </span>
             );
             return (
               <li key={g.id}>
-                <Link href={matchupPath(g.id)} className="fp-strip__game" aria-current={current === g.id ? "page" : undefined}
-                  aria-label={`${away.city} ${away.name} at ${home.city} ${home.name}${final ? `, final ${g.score!.away} to ${g.score!.home}` : `, ${kickoffShort(g.kickoff)}`}`}>
+                <Link href={matchupPath(g.id)} className="fp-strip__game" aria-current={current === g.id ? "page" : undefined}>
                   <span className="fp-strip__when">{final ? "Final" : g.status === "postponed" ? "Postponed" : kickoffShort(g.kickoff)}</span>
                   {row(away, g.score?.away, !!final && g.score!.away >= g.score!.home)}
+                  <span className="sr-only"> at </span>
                   {row(home, g.score?.home, !!final && g.score!.home >= g.score!.away)}
                 </Link>
               </li>
@@ -108,23 +110,44 @@ export function DemoBanner() {
 }
 
 export function SiteFooter({ user }: { user?: User | null }) {
+  const demo = getProvider().isDemo;
   return (
     <footer className="fp-footer">
       <div className="fp-container">
-        {/* The header stays empty apart from the logo and sign-in; staff links live here. */}
-        <nav className="fp-footer__nav" aria-label="FanPulse sections">
-          <Link href="/fanpulse">This week&apos;s games</Link>
-          <Link href="/fanpulse/verdicts">Fan verdicts</Link>
-          <Link href="/fanpulse/daily">Daily Huddle</Link>
-          <Link href="/fanpulse/picks">Sunday Six picks</Link>
-          <Link href="/fanpulse/glossary">What the stats mean</Link>
-          <Link href="/fanpulse/privacy">Your data</Link>
-          {user && <Link href="/fanpulse/account">My account</Link>}
-          {user?.role === "editor" && <Link href="/fanpulse/editor">Editor tools</Link>}
-        </nav>
-        <p className="fp-footer__brand"><BrandMark /> <span className="fp-brand__name">ES <span>FanPulse</span></span></p>
-        <p>ES FanPulse prototype · an EssentiallySports concept. Evidence cards show statistics; they are not editorial endorsements.</p>
-        <p>Not a betting, fantasy or gambling product.</p>
+        <div className="fp-footer__cols">
+          <nav aria-label="FanPulse sections">
+            <h2 className="fp-footer__h">FanPulse</h2>
+            <ul>
+              <li><Link href="/fanpulse">This week&apos;s games</Link></li>
+              <li><Link href="/fanpulse/nfl/discussions">Fan discussions</Link></li>
+              <li><Link href="/fanpulse/nfl/teams">Teams</Link></li>
+              <li><Link href="/fanpulse/nfl/standings">Standings and leaders</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="Activities">
+            <h2 className="fp-footer__h">Activities</h2>
+            <ul>
+              <li><Link href="/fanpulse/daily">Daily Huddle</Link></li>
+              <li><Link href="/fanpulse/picks">Sunday Six picks</Link></li>
+              <li><Link href="/fanpulse/verdicts">Fan verdicts</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="About the numbers and your data">
+            <h2 className="fp-footer__h">The numbers and your data</h2>
+            <ul>
+              <li><Link href="/fanpulse/glossary">What the stats mean</Link></li>
+              <li><Link href="/fanpulse/privacy">Your data</Link></li>
+              {user && <li><Link href="/fanpulse/account">My account</Link></li>}
+              {user?.role === "editor" && <li><Link href="/fanpulse/editor">Editor tools</Link></li>}
+            </ul>
+          </nav>
+        </div>
+        <div className="fp-footer__legal">
+          <p className="fp-footer__brand"><BrandMark /> <span className="fp-brand__name">ES <span>FanPulse</span></span></p>
+          <p>ES FanPulse prototype · an EssentiallySports concept. Evidence cards show statistics; they are not editorial endorsements.</p>
+          <p>Stats come from {getProvider().freshness().source}{demo ? " (fictional sample data)" : ""} and are checked every 10 minutes. Explanations under the tables are written by software from those numbers only.</p>
+          <p>Not a betting, fantasy or gambling product.</p>
+        </div>
       </div>
     </footer>
   );

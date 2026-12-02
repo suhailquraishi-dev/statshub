@@ -74,14 +74,21 @@ unverified.
   button per view, 44px minimum targets, 18px reading text, visible focus, labels and aria, light mode only
   (no dark theme, no dark bands), team identity from logos only (no team-colour fills or stripes), the ES
   chevron (`src/components/Chevron.tsx`, same path as es-frontend) for every directional cue instead of
-  arrows, header holds the logo, the text-size control, the compact "My team" control and sign-in; section
-  links (verdicts, Daily Huddle, Sunday Six, glossary, account, editor tools) live in the footer,
+  arrows. Header (UI refresh, Dec 2026): logo, section links (Games, Fan discussions, Teams, Standings, and a
+  "More" menu for Daily Huddle, Sunday Six, verdicts, glossary) from `src/components/client/SiteNav.tsx`, then
+  text size, "My team" and sign-in; under 1024px the links sit behind one "Menu" button. The footer repeats the
+  sections and holds account and editor tools,
   status = colour + word, charts always show the numbers.
-- Visual design brief (Nov 2026): action blue `--fp-action` #2456B3 for links, primary buttons and focus
-  (ES logo blue only in the logo mark); ink #17191D, secondary #525B66, divider #D9DEE4, canvas #F6F7F8.
-  Lead question and big scores in Roboto Condensed Bold, sentence case (40/44 desktop, 32/36 phone); section
-  headings Roboto Bold sentence case (24/30, rail 20/26), no blue markers; body 18/28; uppercase only for short
-  league/game-state labels. Scoreboard entries stack the two teams with scores in one right-aligned column,
+- UI refresh brief (Dec 2026, `project-docs/FanPulse-UI-UX-Redesign.md`; audit and decisions in
+  `project-docs/ui-refresh-audit.md`): action blue `--fp-action` #1746A2 for links and primary buttons (ES logo
+  blue only in the logo mark), focus ring #2563EB 2px; ink #111827, secondary #475569, muted #586579 (the
+  brief's #64748B fails AA on the grey canvas), decorative border #E2E8F0, control border #7B8494, canvas
+  #F5F6F8. Radius 8 controls / 12 cards / 16 featured. Type: H1 36/28 (featured title in Roboto Condensed
+  Bold), H2 26/24, H3 20, body 18/17, controls 16 semibold, meta 15, key numbers 36/30; small labels are
+  sentence case (`.fp-kicker`), uppercase only for short game-state labels. Content width 1280, 8/4 main/rail.
+  Buttons: one primary per section, secondary = outlined, tertiary (`fp-btn--ghost`) = blue text. Motion: state
+  changes only (120-220ms, bars 400ms once), all off under `prefers-reduced-motion`.
+  Home order: featured matchup + fan discussion, games (week links), discussions, activities, teams. Scoreboard entries stack the two teams with scores in one right-aligned column,
   full team names, winner bold, whole entry one link.
 - Comparisons: away team on the left, home on the right, everywhere. Rows keep their order across periods;
   a stat missing for a period says "Not available for this period yet" (never dropped). Summaries come from
@@ -102,12 +109,13 @@ After every frontend change, before calling it done:
    `BASE=http://localhost:3100 OUT=qa-shots npm run qa` (the flow needs the demo discussions). For real data, start
    without the override and pass `PAGES="home=/fanpulse,matchup=/fanpulse/nfl/matchups/<id>"` (layout checks only).
    `QA_CHROME` can point at an installed Chrome.
-   It screenshots home, matchup, final matchup, discussion and the Phase 2 pages (verdicts, daily, picks, team,
-   glossary, account) at 320 / 390 / 768 / 1280 (light mode), flags horizontal overflow, off-screen elements,
-   clipped text, targets under 44px and console/page errors, then runs the full flow (period switch, sign-in,
+   It screenshots home, matchup, final matchup, discussion, the Phase 2 pages (verdicts, daily, picks, team,
+   glossary, account) and the index pages (teams, standings, discussions) at 320 / 390 / 768 / 1024 / 1440,
+   flags horizontal overflow, off-screen elements, clipped text, targets under 44px and console/page errors,
+   repeats the layout checks with Extra large text at 320 and 1440, runs axe at 390 and 1440 (critical and
+   serious findings fail), then runs the full flow (period switch, sign-in,
    vote, comment with evidence, incompatible evidence, report, editor moderation and signal draft approval).
-   The cloud branch's longer QA script (axe checks, text size A++, 200% zoom, couch mode, embeds, verdict and
-   newsletter flows) was written for its own page layout and is kept in git history
+   The cloud branch's longer QA script (200% zoom, couch mode, embeds, verdict and newsletter flows) was written for its own page layout and is kept in git history
    (`337aeda:scripts/visual-qa.mjs`); port its checks to the merged layout before relying on them.
 2. Look at the screenshots yourself; don't rely only on the script.
 3. Fix defects you introduced, re-run, repeat. Don't redesign unrelated sections.

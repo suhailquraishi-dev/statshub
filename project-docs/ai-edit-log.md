@@ -2,6 +2,27 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-02 — Suhail: UI refresh from the redesign brief (branch suhail/fanpulse-ui-refresh)
+Status: committed, not pushed.
+- Why: `project-docs/FanPulse-UI-UX-Redesign.md` (brief handed over on 2 Dec). Audit, decisions and open
+  items: `project-docs/ui-refresh-audit.md`.
+- Tokens: new colours, radii, shadow, type scale and motion values (contrast-checked; muted ink and meta size
+  differ from the brief, reasons in the audit).
+- Header: section navigation (`client/SiteNav.tsx`) with active state and a Menu button under 1024px. This
+  reverses the earlier "empty navbar" rule. Footer rebuilt as three columns plus disclosures.
+- Home: featured matchup beside the fan discussion, schedule with week links, discussions, lighter
+  activities list, searchable team directory grouped by division.
+- New index pages: `/fanpulse/nfl/teams`, `/fanpulse/nfl/standings`, `/fanpulse/nfl/discussions`.
+- Matchup: three-column scoreboard on wide screens, on-page links; team page: breadcrumb, division place,
+  last-five results; discussion cards and the conversation heading reworked ("Fan discussion", real counts).
+- Accessibility: fixed mismatched link labels, the leaders list role and three overflow cases at Extra large
+  text. Motion: bars grow once, dialogs and menus fade, skeletons pulse; all off under reduced motion.
+- QA script: widths 320/390/768/1024/1440, Extra large text pass, axe scan, three new pages.
+- Tests: typecheck clean, `npm test` 100 passed / 1 skipped, build OK, `npm run qa` "No issues found" on demo
+  data, layout checks clean on real data for 7 pages.
+- Unverified: screen readers, 200% zoom, Core Web Vitals, `npm run test:pg`. Anthropic design/testing skills
+  not installed (needs approval).
+
 ## 2026-12-02 — Suhail Quraishi: Phase 2 (cloud chat) merged with the live site (branch suhail/merge-phase2)
 Status: pushed in a09058f (main and suhail/merge-phase2).
 

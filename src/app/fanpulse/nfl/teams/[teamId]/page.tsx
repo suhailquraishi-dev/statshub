@@ -9,6 +9,8 @@ import { teamVsLeague } from "@/lib/server/team-view";
 import { listDiscussions } from "@/lib/store/store";
 import { lastFinalFor, nextGameFor, reportCardSummary } from "@/lib/reportcard";
 import { SiteChrome, SiteFooter } from "@/components/Shell";
+import { Breadcrumbs } from "@/components/Misc";
+import { divisionLine, FormChips } from "@/components/GameHeader";
 import { Crest, kickoff, record } from "@/components/Team";
 import { Freshness } from "@/components/Shell";
 import { FavoriteTeamButton, ReportCardBlock } from "@/components/client/ReportCard";
@@ -40,6 +42,7 @@ export default async function TeamPage({ params }: Params) {
   const players = p.players(team.id).map((pl) => ({ pl, line: p.playerStats(pl.id, season, "season") }));
   const all = await listDiscussions({ kind: "all" });
   const talk = all.filter((d) => (d.gameId && [p.game(d.gameId)?.homeTeamId, p.game(d.gameId)?.awayTeamId].includes(team.id)) || d.teamIds?.includes(team.id)).slice(0, 6);
+  const form = p.recentResults(team.id, 5);
   const rc = last ? await reportCardSummary(last.id, team.id, user?.id) : null;
   const opp = (g: NonNullable<typeof next>) => p.team(g.homeTeamId === team.id ? g.awayTeamId : g.homeTeamId)!;
   const resultText = (g: NonNullable<typeof last>) => {
@@ -54,15 +57,18 @@ export default async function TeamPage({ params }: Params) {
       <main id="main" className="fp-main">
         <PageView props={{ page: "team", team: team.id }} />
         <div className="fp-container fp-stack">
-          <nav aria-label="Breadcrumb" className="fp-meta"><Link href="/fanpulse">Matchups</Link> / Teams / {team.name}</nav>
+          <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Teams", href: "/fanpulse/nfl/teams" }, { label: team.name }]} />
           <section className="fp-card fp-team-head">
-            <Crest team={team} />
-            <div className="fp-stack-sm" style={{ gap: 4 }}>
-              <p className="fp-game__city">{team.city}</p>
-              <h1 className="fp-page-title">{team.name}</h1>
-              <p className="fp-meta">{record(team)} record · {season} regular season</p>
+            <Crest team={team} size="lg" />
+            <div className="fp-team-head__id">
+              <h1 className="fp-page-title">{team.city} {team.name}</h1>
+              <p className="fp-team-head__rec"><b>{record(team)}</b>{divisionLine(team) ? ` · ${divisionLine(team)}` : ""} · {season} regular season</p>
             </div>
             <div className="fp-team-head__fav"><FavoriteTeamButton teamId={team.id} teamName={team.name} isFavorite={user?.favoriteTeamId === team.id} /></div>
+            <div className="fp-team-head__form">
+              <h2 className="fp-board__formh">Last {form.length} {form.length === 1 ? "game" : "games"}, newest first</h2>
+              <FormChips results={form} abbrOf={(id) => p.team(id)?.abbr ?? id.toUpperCase()} />
+            </div>
           </section>
 
           <div className="fp-grid-2">
@@ -72,7 +78,7 @@ export default async function TeamPage({ params }: Params) {
                 <>
                   <p className="fp-card-title">{next.homeTeamId === team.id ? "vs" : "at"} {opp(next).city} {opp(next).name}</p>
                   <p className="fp-meta">{kickoff(next.kickoff)} · Week {next.week}</p>
-                  <div><Link className="fp-btn fp-btn--sm" href={matchupPath(next.id)}>Compare the stats</Link></div>
+                  <div><Link className="fp-btn fp-btn--sm fp-btn--primary" href={matchupPath(next.id)}>Compare matchup</Link></div>
                 </>
               ) : <p className="fp-meta">No upcoming game on the schedule.</p>}
             </section>
@@ -130,7 +136,7 @@ export default async function TeamPage({ params }: Params) {
               </ul>
             </section>
             <section className="fp-card fp-stack-sm" aria-labelledby="talk-h">
-              <h2 id="talk-h" className="fp-section-title fp-section-title--sm">Fans are discussing</h2>
+              <h2 id="talk-h" className="fp-section-title fp-section-title--sm">Fan discussions</h2>
               {talk.length === 0 ? <p className="fp-meta">No open questions about the {team.name} right now.</p> : (
                 <ul className="fp-list">{talk.map((d) => <li key={d.id}><Link href={pathFor(d)}>{d.question}</Link>{d.kind === "verdict" && <span className="fp-badge" style={{ marginLeft: 6 }}>Verdict</span>}</li>)}</ul>
               )}

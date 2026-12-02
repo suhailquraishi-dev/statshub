@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MessageSquare } from "lucide-react";
 import { ensureStats } from "@/lib/data/provider";
 import type { Game, Team } from "@/lib/data/types";
 import { currentUser } from "@/lib/server/session";
@@ -11,11 +12,12 @@ import { ShareButtons } from "@/components/client/Share";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { Crest, kickoff, record } from "@/components/Team";
 import { Chevron } from "@/components/Chevron";
+import { Icon } from "@/components/Icon";
 import { divisionLine } from "@/components/GameHeader";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
-import { Leaders, MyTeamShortcut, Standings, type StandingRow } from "@/components/client/Home";
+import { Leaders, MyTeamShortcut, Standings, TeamDirectory, type StandingRow } from "@/components/client/Home";
 
 export const dynamic = "force-dynamic";
 
@@ -34,17 +36,17 @@ function GameRow({ g, home, away }: { g: Game; home: Team; away: Team }) {
       <span className={`fp-game-row__team${win ? " is-win" : ""}`}>
         <Crest team={t} size="sm" />
         <span className="fp-game-row__name">{t.city} {t.name} <span className="fp-meta fp-nowrap">{record(t)}{where === "home" ? " · home" : ""}</span></span>
-        <span className="fp-game-row__score">{final ? score : ""}</span>
+        <span className="fp-game-row__score">{final ? <><span className="sr-only">, </span>{score}</> : ""}</span>
       </span>
     );
   };
-  const label = `${away.city} ${away.name} at ${home.city} ${home.name}, ${final ? `final, ${away.name} ${g.score!.away}, ${home.name} ${g.score!.home}` : state}`;
   return (
     <li>
-      <Link href={matchupPath(g.id)} className="fp-game-row" aria-label={label}>
-        <span className={`fp-game-row__state${final ? " is-final" : ""}`}>{state}</span>
+      <Link href={matchupPath(g.id)} className="fp-game-row">
+        <span className={`fp-game-row__state${final ? " is-final" : g.status === "postponed" ? " is-postponed" : ""}`}>{state}<span className="sr-only">: </span></span>
         <span className="fp-game-row__teams">
           {side(away, "away", g.score?.away)}
+          <span className="sr-only"> at </span>
           {side(home, "home", g.score?.home)}
         </span>
         <Chevron className="fp-game-row__chev" />
@@ -53,14 +55,21 @@ function GameRow({ g, home, away }: { g: Game; home: Team; away: Team }) {
   );
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
   const p = await ensureStats();
   const user = await currentUser();
   const games = p.games();
-  const week = games.length ? Math.max(...games.map((g) => g.week)) : null;
+  const weeks = [...new Set(games.map((g) => g.week))].sort((a, b) => a - b);
+  const week = weeks.length ? weeks[weeks.length - 1] : null;
+  // Week navigation: any week the provider has games for. Anything else falls back to the current week.
+  const asked = Number((await searchParams).week);
+  const shownWeek = weeks.includes(asked) ? asked : week;
+  const prevWeek = weeks.filter((w) => shownWeek !== null && w < shownWeek).pop() ?? null;
+  const nextWeek = weeks.find((w) => shownWeek !== null && w > shownWeek) ?? null;
   const thisWeek = games.filter((g) => g.week === week).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  const shownGames = shownWeek === week ? thisWeek : games.filter((g) => g.week === shownWeek).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   const byDay = new Map<string, Game[]>();
-  for (const g of thisWeek) {
+  for (const g of shownGames) {
     const d = DAY.format(new Date(g.kickoff));
     byDay.set(d, [...(byDay.get(d) ?? []), g]);
   }
@@ -78,7 +87,7 @@ export default async function Home() {
 
   const [discussions, verdicts] = await Promise.all([rankedDiscussions(user?.id), verdictCards(user?.id, 2)]);
 
-  // Lead: the top open question on an upcoming game; with no question yet, the upcoming game between the
+  // Featured: the top open question on an upcoming game; with no question yet, the upcoming game between the
   // two best records. Its two key numbers come from the same comparison the matchup page shows.
   const upcoming = thisWeek.filter((g) => g.status === "scheduled");
   const lead = discussions.find((c) => c.game.status === "scheduled" && c.discussion.status === "published") ?? null;
@@ -87,7 +96,8 @@ export default async function Home() {
   const lv = leadGame ? matchupView(leadGame.id) : null;
   const leadCmp = lv ? (keyNumbers(lv.quick.last5).length >= 2 ? lv.quick.last5 : lv.quick.season) : null;
   const leadKeys = leadCmp ? keyNumbers(leadCmp) : [];
-  const rest = discussions.filter((c) => c !== lead);
+  const rest = discussions.filter((c) => c !== lead).slice(0, 4);
+  const weekHref = (w: number) => (w === week ? "/fanpulse#games" : `/fanpulse?week=${w}#games`);
 
   return (
     <>
@@ -96,70 +106,100 @@ export default async function Home() {
         <PageView props={{ page: "home" }} />
         <div className="fp-container fp-stack">
           {lv && leadGame ? (
-            <section className="fp-card fp-card--accent fp-lead" aria-labelledby="lead-title">
-              <p className="fp-lead__kicker">
-                <span className="fp-eyebrow">NFL / Week {leadGame.week}</span>
-                <span className="fp-lead__match"><Crest team={lv.away} size="xs" /><span className="fp-eyebrow">{lv.away.city} {lv.away.name} at {lv.home.city} {lv.home.name}</span><Crest team={lv.home} size="xs" /></span>
-                <span className="fp-meta">{kickoff(leadGame.kickoff)}</span>
-              </p>
-              {lead ? (
-                <>
-                  <p className="fp-meta">The matchup question · ES Editorial</p>
-                  <h1 id="lead-title" className="fp-lead-title">{lead.discussion.question}</h1>
-                </>
-              ) : (
-                <h1 id="lead-title" className="fp-lead-title">{lv.away.name} at {lv.home.name}: two numbers to know</h1>
-              )}
-              {leadKeys.length > 0 && leadCmp && (
-                <>
-                  <div className="fp-keys">
-                    {leadKeys.map((r) => (
-                      <div className="fp-key" key={r.metric.code}>
-                        <p className="fp-eyebrow">{r.metric.label} · {leadCmp.periodLabel.toLowerCase()}</p>
-                        <div className="fp-key__vals">
-                          {[{ t: lv.away, text: r.awayText, win: r.edge === "away" }, { t: lv.home, text: r.homeText, win: r.edge === "home" }].map(({ t, text, win }) => (
-                            <p key={t.id} className={`fp-key__side${win ? " is-lead" : ""}`}>
-                              <span className="fp-key__team"><Crest team={t} size="xs" />{t.name}</span>
-                              <span className="fp-key__num">{text}</span>
-                              {win && <span className="fp-compare__edge">✓ Edge</span>}
-                            </p>
-                          ))}
+            <div className="fp-feature">
+              <section className="fp-card fp-feature__main" aria-labelledby="lead-title">
+                <p className="fp-feature__kicker">
+                  <span className="fp-kicker">Featured matchup</span>
+                  <span className="fp-badge fp-badge--brand">Upcoming</span>
+                  <span className="fp-meta">Week {leadGame.week} · <time dateTime={leadGame.kickoff}>{kickoff(leadGame.kickoff)}</time></span>
+                </p>
+                <h1 id="lead-title" className="fp-feature__title">{lv.away.city} {lv.away.name} at {lv.home.city} {lv.home.name}</h1>
+                <ul className="fp-feature__teams" aria-label="Teams">
+                  {[{ t: lv.away, where: "Away" }, { t: lv.home, where: "Home" }].map(({ t, where }) => (
+                    <li key={t.id}>
+                      <Crest team={t} size="md" />
+                      <span><b>{t.name}</b><span className="fp-meta">{where} · {record(t)}{divisionLine(t) ? ` · ${divisionLine(t)}` : ""}</span></span>
+                    </li>
+                  ))}
+                </ul>
+                {leadKeys.length > 0 && leadCmp && (
+                  <>
+                    <h2 className="sr-only">Key comparison</h2>
+                    <div className="fp-keys">
+                      {leadKeys.map((r) => (
+                        <div className="fp-key" key={r.metric.code}>
+                          <p className="fp-key__label">{r.metric.label} <span className="fp-meta">· {leadCmp.periodLabel.toLowerCase()} · {r.metric.higherIsBetter ? "higher is better" : "lower is better"}</span></p>
+                          <div className="fp-key__vals">
+                            {[{ t: lv.away, text: r.awayText, win: r.edge === "away" }, { t: lv.home, text: r.homeText, win: r.edge === "home" }].map(({ t, text, win }) => (
+                              <p key={t.id} className={`fp-key__side${win ? " is-lead" : ""}`}>
+                                <span className="fp-key__team"><Crest team={t} size="xs" />{t.name}</span>
+                                <span className="fp-key__num">{text}</span>
+                                {win && <span className="fp-compare__edge">✓ Edge</span>}
+                              </p>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="fp-lede">{leadCmp.insights[0]}</p>
-                </>
-              )}
-              {lead && <Poll discussionId={lead.discussion.id} question={lead.discussion.question} initial={lead.poll} gameId={leadGame.id} />}
-              <div className="fp-btn-row">
-                <Link href={matchupPath(leadGame.id)} className="fp-btn">Compare the stats <Chevron /></Link>
-                {lead && <Link href={discussionPath(lead.discussion)} className="fp-btn fp-btn--ghost">Read the fan discussion ({lead.comments}) <Chevron /></Link>}
-              </div>
-              {lead && <ShareButtons path={discussionPath(lead.discussion)} title={lead.discussion.question} id={lead.discussion.id} />}
-              <Freshness explain={false} />
-            </section>
+                      ))}
+                    </div>
+                    <p className="fp-takeaway"><b>What it says:</b> {leadCmp.insights[0]}</p>
+                  </>
+                )}
+                <div className="fp-btn-row">
+                  <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary">Compare matchup <Chevron /></Link>
+                  {lead && <Link href={discussionPath(lead.discussion)} className="fp-btn">Join discussion <Chevron /></Link>}
+                </div>
+                <Freshness explain={false} />
+              </section>
+
+              <section className="fp-card fp-feature__talk" aria-labelledby="talk-title">
+                <p className="fp-kicker"><Icon icon={MessageSquare} size="sm" /> Fan discussion</p>
+                {lead ? (
+                  <>
+                    <h2 id="talk-title" className="fp-card-title fp-card-title--lg">{lead.discussion.question}</h2>
+                    <p className="fp-meta">Question from ES Editorial · {lead.comments.toLocaleString()} comment{lead.comments === 1 ? "" : "s"}</p>
+                    <Poll discussionId={lead.discussion.id} question={lead.discussion.question} initial={lead.poll} gameId={leadGame.id} />
+                    <Link href={discussionPath(lead.discussion)} className="fp-link-chev fp-link-chev--tap">{lead.comments > 0 ? "Read the comments and reply" : "Be the first to comment"} <Chevron /></Link>
+                    <ShareButtons path={discussionPath(lead.discussion)} title={lead.discussion.question} id={lead.discussion.id} />
+                  </>
+                ) : (
+                  <>
+                    <h2 id="talk-title" className="fp-card-title fp-card-title--lg">No question is open for this game yet</h2>
+                    <p className="fp-disc-card__ctx">ES editors post a question from the stats before kickoff. Until then, the full comparison is ready.</p>
+                    <Link href={matchupPath(leadGame.id)} className="fp-link-chev fp-link-chev--tap">See the matchup stats <Chevron /></Link>
+                  </>
+                )}
+              </section>
+            </div>
           ) : (
             <header className="fp-hero">
-              {week && <p className="fp-eyebrow">NFL · Week {week}</p>}
+              {week && <p className="fp-kicker">NFL · Week {week}</p>}
               <h1 className="fp-page-title">NFL stats and fan debate</h1>
               <Freshness explain={false} />
             </header>
           )}
 
-          {/* Daily Huddle, Sunday Six and the reader's team: today's things to do. */}
-          <TodayCards user={user} />
-
           <div className="fp-layout">
             <div className="fp-stack">
-              <MyTeamShortcut teams={summaries} />
-              <section aria-labelledby="sched-title">
+              <section aria-labelledby="games" className="fp-anchor">
                 <div className="fp-section-head">
-                  <h2 id="sched-title" className="fp-section-title">This week&apos;s games</h2>
-                  <span className="fp-meta">Times are Eastern. Pick a game to compare the stats.</span>
+                  <div>
+                    <h2 id="games" className="fp-section-title">{shownWeek ? `Week ${shownWeek} games` : "Games"}</h2>
+                    <p className="fp-meta">All times Eastern. Pick a game to compare the stats.</p>
+                  </div>
+                  {(prevWeek !== null || nextWeek !== null) && (
+                    <nav className="fp-weeknav" aria-label="Choose a week">
+                      {prevWeek !== null
+                        ? <Link href={weekHref(prevWeek)} className="fp-btn fp-btn--sm"><Chevron direction="left" /> Week {prevWeek}</Link>
+                        : <span className="fp-btn fp-btn--sm" aria-disabled="true">No earlier weeks</span>}
+                      {nextWeek !== null
+                        ? <Link href={weekHref(nextWeek)} className="fp-btn fp-btn--sm">Week {nextWeek}{nextWeek === week ? " (current)" : ""} <Chevron /></Link>
+                        : <span className="fp-btn fp-btn--sm" aria-disabled="true">Current week</span>}
+                    </nav>
+                  )}
                 </div>
-                {thisWeek.length === 0 ? (
-                  <div className="fp-card fp-empty"><p className="fp-empty__title">No games this week</p></div>
+                {shownWeek === week && <MyTeamShortcut teams={summaries} />}
+                {shownGames.length === 0 ? (
+                  <div className="fp-card fp-empty"><p className="fp-empty__title">No games this week</p><p>The schedule shows here as soon as the league posts it.</p></div>
                 ) : (
                   <div className="fp-card fp-card--flush">
                     {[...byDay.entries()].map(([d, list]) => (
@@ -174,40 +214,35 @@ export default async function Home() {
                 )}
               </section>
 
-              {verdicts.length > 0 && (
-                <section aria-labelledby="verdicts-title">
-                  <div className="fp-section-head">
-                    <h2 id="verdicts-title" className="fp-section-title">This week&apos;s verdicts</h2>
-                    <Link href="/fanpulse/verdicts" className="fp-btn fp-btn--sm fp-btn--ghost">See all verdicts <Chevron /></Link>
-                  </div>
-                  <div className="fp-grid-2">{verdicts.map((c) => <VerdictCardView key={c.discussion.id} card={c} />)}</div>
-                </section>
-              )}
-
               <section aria-labelledby="active-title">
                 <div className="fp-section-head">
-                  <h2 id="active-title" className="fp-section-title">{lead ? "More fan questions" : "Fan questions"}</h2>
-                  <span className="fp-meta">Written by ES editors from the stats</span>
+                  <div>
+                    <h2 id="active-title" className="fp-section-title">{lead ? "More fan discussions" : "Fan discussions"}</h2>
+                    <p className="fp-meta">Questions written by ES editors from the stats.</p>
+                  </div>
+                  <Link href="/fanpulse/nfl/discussions" className="fp-link-chev fp-link-chev--tap">All discussions <Chevron /></Link>
                 </div>
                 {rest.length === 0 ? (
                   <div className="fp-card fp-callout-quiet">
-                    <p>{lead ? "That's the only open question right now." : "No questions open yet."} Editors post new questions before each game. Meanwhile, compare the stats for any game above.</p>
+                    <p>{lead ? "That's the only open question right now." : "No questions are open yet."} Editors post new questions before each game. Meanwhile, compare the stats for any game above.</p>
                   </div>
                 ) : (
                   <div className="fp-disc-list">{rest.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
                 )}
               </section>
 
-              <section className="fp-card" aria-labelledby="teams-title">
-                <h2 id="teams-title" className="fp-section-title fp-section-title--sm">Find your team</h2>
-                <div className="fp-team-chips">
-                  {[...teams].sort((a, b) => `${a.city} ${a.name}`.localeCompare(`${b.city} ${b.name}`)).map((t) => (
-                    <Link key={t.id} href={`/fanpulse/nfl/teams/${t.id}`} className="fp-team-chip">
-                      <Crest team={t} size="sm" /> {t.name}<span className="sr-only">: {t.city} {t.name} team page</span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
+              {verdicts.length > 0 && (
+                <section aria-labelledby="verdicts-title">
+                  <div className="fp-section-head">
+                    <h2 id="verdicts-title" className="fp-section-title">This week&apos;s verdicts</h2>
+                    <Link href="/fanpulse/verdicts" className="fp-link-chev fp-link-chev--tap">All verdicts <Chevron /></Link>
+                  </div>
+                  <div className="fp-grid-2">{verdicts.map((c) => <VerdictCardView key={c.discussion.id} card={c} />)}</div>
+                </section>
+              )}
+
+              {/* Daily Huddle, Sunday Six and the reader's team: lighter than the games and discussions above. */}
+              <TodayCards user={user} />
             </div>
 
             <aside className="fp-aside" aria-label="Standings and leaders">
@@ -216,6 +251,14 @@ export default async function Home() {
               <AdSlot />
             </aside>
           </div>
+
+          <section className="fp-card" aria-labelledby="teams-title">
+            <div className="fp-section-head fp-section-head--tight">
+              <h2 id="teams-title" className="fp-section-title">Teams</h2>
+              <Link href="/fanpulse/nfl/teams" className="fp-link-chev fp-link-chev--tap">Teams page <Chevron /></Link>
+            </div>
+            <TeamDirectory teams={teams} />
+          </section>
         </div>
       </main>
       <SiteFooter user={user} />

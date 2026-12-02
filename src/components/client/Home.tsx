@@ -124,6 +124,43 @@ export function MyTeamShortcut({ teams }: { teams: TeamSummary[] }) {
 
 export interface StandingRow { team: Team; rank: number; w: number; l: number; t: number }
 
+const pct = (r: StandingRow) => {
+  const gp = r.w + r.l + r.t;
+  return gp ? ((r.w + r.t / 2) / gp).toFixed(3).replace(/^0/, "") : "—";
+};
+
+/** One division's table. The ties column shows only when a team in it has a tie. */
+export function DivisionTable({ division, rows, myId }: { division: string; rows: StandingRow[]; myId?: string | null }) {
+  const ties = rows.some((r) => r.t > 0);
+  return (
+    <table className="fp-standings">
+      <caption className="sr-only">{division} standings</caption>
+      <thead>
+        <tr>
+          <th scope="col">Team</th>
+          <th scope="col"><abbr title="Wins">W</abbr></th>
+          <th scope="col"><abbr title="Losses">L</abbr></th>
+          {ties && <th scope="col"><abbr title="Ties">T</abbr></th>}
+          <th scope="col"><abbr title="Win percentage">Pct</abbr></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.team.id} className={r.team.id === myId ? "is-mine" : undefined}>
+            <th scope="row">
+              <Link href={`/fanpulse/nfl/teams/${r.team.id}`} className="fp-standings__team">
+                <span className="fp-standings__rank">{r.rank}</span><TeamLogo team={r.team} size="xs" />
+                <span>{r.team.name}{r.team.id === myId && <span className="fp-standings__mine"> · your team</span>}</span>
+              </Link>
+            </th>
+            <td>{r.w}</td><td>{r.l}</td>{ties && <td>{r.t}</td>}<td>{pct(r)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function Standings({ divisions, fallback }: { divisions: Record<string, StandingRow[]>; fallback: string }) {
   const [myId] = useMyTeam();
   const names = Object.keys(divisions).sort();
@@ -133,32 +170,89 @@ export function Standings({ divisions, fallback }: { divisions: Record<string, S
   const rows = divisions[division] ?? [];
   const id = useId();
   if (names.length === 0) return null;
-  const pct = (r: StandingRow) => {
-    const gp = r.w + r.l + r.t;
-    return gp ? ((r.w + r.t / 2) / gp).toFixed(3).replace(/^0/, "") : "—";
-  };
   return (
     <section className="fp-card" aria-labelledby={`${id}-t`}>
-      <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">Standings</h2>
-      <div className="fp-field" style={{ marginBottom: 12 }}>
+      <div className="fp-section-head fp-section-head--tight">
+        <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">Standings</h2>
+        <Link href="/fanpulse/nfl/standings" className="fp-link-chev">All divisions <Chevron /></Link>
+      </div>
+      <div className="fp-field fp-field--inline">
         <label className="fp-label" htmlFor={`${id}-d`}>Division</label>
         <select id={`${id}-d`} className="fp-select" value={division} onChange={(e) => setPicked(e.target.value)}>
           {names.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
-      <table className="fp-standings">
-        <caption className="sr-only">{division} standings</caption>
-        <thead><tr><th scope="col">Team</th><th scope="col">W</th><th scope="col">L</th><th scope="col"><abbr title="Win percentage">Pct</abbr></th></tr></thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.team.id} className={r.team.id === myId ? "is-mine" : undefined}>
-              <th scope="row"><span className="fp-standings__team"><span className="fp-standings__rank">{r.rank}</span><TeamLogo team={r.team} size="xs" />{r.team.name}</span></th>
-              <td>{r.w}</td><td>{r.l}{r.t ? `-${r.t}` : ""}</td><td>{pct(r)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DivisionTable division={division} rows={rows} myId={myId} />
     </section>
+  );
+}
+
+/** Every division at once (standings page). */
+export function AllStandings({ divisions }: { divisions: Record<string, StandingRow[]> }) {
+  const [myId] = useMyTeam();
+  const names = Object.keys(divisions).sort();
+  if (names.length === 0) return <p className="fp-meta">Standings aren&apos;t available right now.</p>;
+  return (
+    <div className="fp-divisions">
+      {names.map((n) => (
+        <section key={n} className="fp-card" aria-label={n}>
+          <h2 className="fp-section-title fp-section-title--sm">{n}</h2>
+          <DivisionTable division={n} rows={divisions[n]} myId={myId} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/* ───── Team directory: search by city or name, grouped by division when the provider has one ───── */
+
+export function TeamDirectory({ teams, headingLevel = 3 }: { teams: Team[]; headingLevel?: 2 | 3 }) {
+  const [q, setQ] = useState("");
+  const [myId] = useMyTeam();
+  const id = useId();
+  const H = `h${headingLevel}` as "h2" | "h3";
+  const needle = q.trim().toLowerCase();
+  const shown = teams.filter((t) => !needle || `${t.city} ${t.name} ${t.abbr}`.toLowerCase().includes(needle));
+  const groups = new Map<string, Team[]>();
+  for (const t of [...shown].sort((a, b) => `${a.city} ${a.name}`.localeCompare(`${b.city} ${b.name}`))) {
+    const g = t.division ?? "All teams";
+    groups.set(g, [...(groups.get(g) ?? []), t]);
+  }
+  const names = [...groups.keys()].sort();
+  return (
+    <div className="fp-stack-sm">
+      <div className="fp-field fp-teamdir__search">
+        <label className="fp-label" htmlFor={`${id}-q`}>Search teams by city or name</label>
+        <input id={`${id}-q`} type="search" className="fp-input" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
+      </div>
+      <p className="sr-only" role="status">{needle ? `${shown.length} team${shown.length === 1 ? "" : "s"} found` : ""}</p>
+      {shown.length === 0 ? (
+        <div className="fp-empty">
+          <p className="fp-empty__title">No team matches &ldquo;{q.trim()}&rdquo;</p>
+          <p>Check the spelling, or search by city.</p>
+          <button type="button" className="fp-btn fp-btn--sm" onClick={() => setQ("")}>Show all teams</button>
+        </div>
+      ) : (
+        <div className="fp-teamdir">
+          {names.map((n) => (
+            <div key={n} className="fp-teamdir__group">
+              <H className="fp-teamdir__h">{n}</H>
+              <ul>
+                {groups.get(n)!.map((t) => (
+                  <li key={t.id}>
+                    <Link href={`/fanpulse/nfl/teams/${t.id}`} className="fp-teamdir__team">
+                      <TeamLogo team={t} size="sm" />
+                      <span><b>{t.city} {t.name}</b><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""}{t.id === myId ? " · your team" : ""}</span></span>
+                      <Chevron />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -170,6 +264,8 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
   if (boards.length === 0) return null;
   const b = boards[Math.min(i, boards.length - 1)];
   const team = (tid: string) => teams.find((t) => t.id === tid);
+  // "Passing yards" → "yds"; "Sacks" → "sacks".
+  const unit = /yards/i.test(b.label) ? "yds" : b.label.toLowerCase();
   function onKey(e: React.KeyboardEvent, idx: number) {
     let n = idx;
     if (e.key === "ArrowRight") n = (idx + 1) % boards.length;
@@ -182,6 +278,7 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
   return (
     <section className="fp-card" aria-labelledby={`${id}-t`}>
       <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">League leaders</h2>
+      <p className="fp-meta">Season totals.</p>
       <div className="fp-tabs fp-tabs--wrap" role="tablist" aria-label="Stat">
         {boards.map((x, idx) => (
           <button key={x.code} id={`${id}-tab-${idx}`} type="button" role="tab" className="fp-tab" aria-selected={idx === i} aria-controls={`${id}-panel`} tabIndex={idx === i ? 0 : -1} onClick={() => setI(idx)} onKeyDown={(e) => onKey(e, idx)}>
@@ -189,20 +286,21 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
           </button>
         ))}
       </div>
-      <ol id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${i}`} className="fp-leaders">
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${i}`}>
+      <ol className="fp-leaders">
         {b.rows.map((r) => {
           const t = team(r.teamId);
           return (
             <li key={`${r.rank}-${r.playerName}`}>
-              <span className="fp-leaders__rank">{r.rank}</span>
+              <span className="fp-leaders__rank" aria-hidden="true">{r.rank}</span>
               <PlayerAvatar name={r.playerName} imageUrl={r.imageUrl} team={t} size="sm" />
-              <span className="fp-leaders__who"><b>{r.playerName}</b><span className="fp-meta">{t?.abbr ?? r.teamId.toUpperCase()}</span></span>
-              <span className="fp-leaders__val">{r.value.toLocaleString()}</span>
+              <span className="fp-leaders__who"><b>{r.playerName}</b><span className="fp-meta">{t ? `${t.city} ${t.name}` : r.teamId.toUpperCase()}</span></span>
+              <span className="fp-leaders__val">{r.value.toLocaleString()}<span className="fp-leaders__unit"> {unit}</span></span>
             </li>
           );
         })}
       </ol>
-      <p className="fp-hint">{b.label}, season total.</p>
+      </div>
     </section>
   );
 }

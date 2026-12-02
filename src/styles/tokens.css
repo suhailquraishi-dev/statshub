@@ -5,9 +5,10 @@
  * adapted for FanPulse's 55+ audience (PRD §2): reading text is 18px, the
  * smallest text is 14px, and every control is at least 44px.
  *
- * Rules carried over: one brand colour (ES Blue), no purple in UI chrome,
- * Roboto for reading, Roboto Condensed 800 for UPPERCASE section titles and
- * numbers, 4px spacing scale, hairlines over shadows, status = colour + word.
+ * Rules carried over: one brand colour, no purple in UI chrome, Roboto for
+ * reading, Roboto Condensed for the big numbers, 4px spacing scale, status =
+ * colour + word. Colours, radii, type scale and motion follow the UI refresh
+ * brief (project-docs/FanPulse-UI-UX-Redesign.md), checked for AA contrast.
  */
 
 :root {
@@ -37,35 +38,35 @@
   --es-font-display: "Roboto Condensed", "Roboto", sans-serif;
   --es-font-ui: "Roboto", sans-serif;
 
-  /* Action blue (visual design brief, Nov 2026): links, primary buttons, focus. 6.9:1 on white.
+  /* Action blue (UI refresh brief, Dec 2026): links and primary buttons. 8.6:1 on white, 8.0:1 on the canvas.
      ES logo blue (--es-blue-*) stays for the logo mark only. */
-  --fp-action: #2456b3;
+  --fp-action: #1746a2;
 
   /* Neutral roles */
-  --es-canvas: #f6f7f8;
+  --es-canvas: #f5f6f8;
   --es-bg: #ffffff;
   --es-surface: #ffffff;
-  --es-sunk: #f0f2f5;
-  --es-line: #d9dee4;
-  --es-line-2: #8a919e; /* control outlines, 3.2:1 */
-  --es-ink: #17191d;
-  --es-ink-2: #343b44;
-  --es-ink-3: #525b66 /* 7.0:1 on white */; /* 6.7:1 on white */
-  --es-placeholder: #6e7581;
+  --es-sunk: #eef1f5;
+  --es-line: #e2e8f0; /* decorative only */
+  --es-line-2: #7b8494; /* control outlines: 3.8:1 on white, 3.5:1 on the canvas */
+  --es-ink: #111827;
+  --es-ink-2: #475569; /* secondary: 7.6:1 on white */
+  --es-ink-3: #586579; /* muted: 5.9:1 on white, 5.5:1 on the canvas (the brief's #64748B is 4.4:1 there) */
+  --es-placeholder: #64748b;
 
   /* Brand roles */
   --es-brand: var(--fp-action);
   --es-brand-fill: var(--fp-action);
-  --es-brand-fill-press: #1b4592;
+  --es-brand-fill-press: #113680;
   --es-brand-text: var(--fp-action);
-  --es-brand-soft: #eaf0fa;
-  --es-brand-tint: #b7c8e8;
+  --es-brand-soft: #e8eefa;
+  --es-brand-tint: #b3c4e6;
   --es-on-brand: #ffffff;
 
   /* Status (always paired with a word or icon) */
-  --es-good: #0e7a3d;
-  --es-good-soft: #e9f6ee;
-  --es-bad: #c42323;
+  --es-good: #166534;
+  --es-good-soft: #e8f5ec;
+  --es-bad: #b91c1c;
   --es-bad-soft: #fdeeee;
   --es-warn: #b45309;
   --es-warn-soft: #fff8ed;
@@ -73,7 +74,7 @@
   /* Comparison bars: home = brand blue, away = slate, so the two sides read
      apart without relying on team colours. */
   --fp-bar-home: var(--fp-action);
-  --fp-bar-away: #5c6373;
+  --fp-bar-away: #64748b;
   --fp-bar-track: var(--es-sunk);
 
   /* Spacing: 4px scale */
@@ -86,14 +87,17 @@
   --es-space-8: 32px;
   --es-space-10: 40px;
   --es-space-12: 48px;
+  --es-space-16: 64px;
   --es-page-gutter: var(--es-space-8);
   --es-page-gutter-phone: var(--es-space-4);
-  --fp-content-max: 1120px;
+  --es-page-gutter-tablet: var(--es-space-6);
+  --fp-content-max: 1280px;
 
   /* Radius: chips · controls · containers · pills */
-  --es-radius-chip: 10px;
-  --es-radius-control: 12px;
-  --es-radius-container: 16px;
+  --es-radius-chip: 8px;
+  --es-radius-control: 8px;
+  --es-radius-container: 12px;
+  --es-radius-feature: 16px;
   --es-radius-pill: 999px;
 
   /* Sizing: 44px minimum targets everywhere (PRD §2). */
@@ -105,21 +109,21 @@
 
   /* Elevation */
   --es-hairline: inset 0 0 0 1px var(--es-line);
-  --es-shadow-soft: 0 1px 2px rgb(14 16 20 / .04), 0 4px 16px -8px rgb(14 16 20 / .1);
+  --es-shadow-soft: 0 2px 8px rgb(15 23 42 / .06);
   --es-shadow-float: 0 1px 1px rgb(14 16 20 / .04), 0 12px 32px -12px rgb(14 16 20 / .22);
 
   /* Focus: keyboard outline for buttons/links, blue border + halo for fields */
-  --es-focus-color: var(--fp-action);
-  --es-focus-halo: 0 0 0 3px rgb(36 86 179 / .2);
-  --es-focus-outline: 3px solid var(--es-focus-color);
+  --es-focus-color: #2563eb; /* 5.2:1 on white, 4.8:1 on the canvas */
+  --es-focus-halo: 0 0 0 3px rgb(37 99 235 / .22);
+  --es-focus-outline: 2px solid var(--es-focus-color);
   --es-focus-offset: 2px;
 
   /* Motion */
-  --es-ease: cubic-bezier(.22, .8, .24, 1);
-  --es-dur: 160ms;
+  --es-ease: cubic-bezier(.2, .8, .2, 1);
+  --es-dur: 160ms;        /* buttons, colour changes */
   --es-dur-press: 140ms;
-  --es-dur-fill: 200ms;
-  --es-dur-progress: 420ms;
+  --es-dur-fill: 200ms;   /* cards, tabs, dialogs */
+  --es-dur-progress: 400ms; /* stat bars */
 
   /* Text size: A / A+ / A++ (TextSize control) and couch mode multiply the
      root font size; every font size below is in rem, so it all scales, and a
@@ -128,21 +132,23 @@
   --fp-couch-scale: 1;
 
   /* Type scale (18px reading base for the 55+ audience) */
-  --fp-type-page-title: 2.5rem;
-  --fp-type-page-title-phone: 2rem;
-  --fp-type-section: 1.5rem;
-  --fp-type-section-phone: 1.25rem;
-  --fp-type-card-title: 1.375rem;
+  /* UI refresh brief (Dec 2026): H1 36/28, H2 26/24, H3 20, body 18/17, control 16, data 15, metadata 14, key number 36/30. */
+  --fp-type-page-title: 2.25rem;
+  --fp-type-page-title-phone: 1.75rem;
+  --fp-type-section: 1.625rem;
+  --fp-type-section-phone: 1.5rem;
+  --fp-type-card-title: 1.25rem;
   --fp-type-number: 2.25rem;
   --fp-type-number-phone: 1.875rem;
   --fp-type-body: 1.125rem;
-  --fp-type-control: 1.125rem;
-  --fp-type-meta: 1rem;
+  --fp-type-body-phone: 1.0625rem;
+  --fp-type-control: 1rem;
+  --fp-type-meta: 0.9375rem;
   --fp-type-eyebrow: 0.875rem;
-  --fp-line-body: 1.6;
+  --fp-line-body: 1.55;
 
   /* Light, calm surfaces: hairlines over shadows; one gentle lift on hover. */
-  --fp-shadow-lift: 0 1px 2px rgb(14 16 20 / .06), 0 10px 24px -14px rgb(14 16 20 / .25);
+  --fp-shadow-lift: 0 4px 14px rgb(15 23 42 / .1);
   /* Results: colour is always paired with the W/L/T letter. */
   --fp-win: var(--es-good);
   --fp-win-soft: var(--es-good-soft);

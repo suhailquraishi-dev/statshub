@@ -5,7 +5,7 @@ import type { CommentView, ReactionType } from "@/lib/store/types";
 import type { EvidenceRequest, EvidenceSnapshot } from "@/lib/stats/evidence";
 import { api, ApiError, newKey } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
-import { BadgeCheck, ChartColumn } from "lucide-react";
+import { BadgeCheck, ChartColumn, MessageSquare } from "lucide-react";
 import { Icon } from "../Icon";
 import { useAuth } from "./AuthProvider";
 import { EvidenceBuilder, EvidenceCard, type EvidenceOptions } from "./Evidence";
@@ -269,8 +269,8 @@ export function Conversation({
   return (
     <div className="fp-stack-sm">
       <div className="fp-section-head" style={{ marginBottom: 0 }}>
-        <h2 className="fp-section-title" id="conversation">Conversation <span className="fp-meta" style={{ fontFamily: "var(--es-font-ui)", fontWeight: 400, textTransform: "none" }}>({visibleCount})</span></h2>
-        <div className="fp-field" style={{ gridAutoFlow: "column", alignItems: "center" }}>
+        <h2 className="fp-section-title fp-conv__title fp-anchor" id="conversation"><Icon icon={MessageSquare} /> Fan discussion <span className="fp-conv__count">{visibleCount} comment{visibleCount === 1 ? "" : "s"}</span></h2>
+        <div className="fp-field fp-field--inline">
           <label htmlFor={`sort-${discussionId}`} className="fp-label">Sort</label>
           <select id={`sort-${discussionId}`} className="fp-select" value={sort} onChange={(e) => changeSort(e.target.value as Sort)} style={{ width: "auto" }}>
             <option value="newest">Newest first</option>
@@ -300,7 +300,7 @@ export function Conversation({
       {loading ? null : top.length === 0 ? (
         <div className="fp-empty">
           <p className="fp-empty__title">No comments yet</p>
-          <p>Start the conversation. Adding a stat helps others see where you&apos;re coming from.</p>
+          <p>{locked ? "This discussion closed before anyone commented." : "Start the discussion. Adding a stat helps others see where you're coming from."}</p>
         </div>
       ) : (
         <ul className="fp-comments">

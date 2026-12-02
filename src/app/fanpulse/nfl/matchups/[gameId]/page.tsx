@@ -102,6 +102,11 @@ export default async function MatchupPage({ params }: Params) {
               ))}
             </section>
           )}
+          <nav className="fp-anchors" aria-label="On this page">
+            <a href="#overview">Overview</a>
+            <a href="#key-stats">Stats</a>
+            {featured && <a href="#conversation">Fan discussion{featured.comments > 0 ? ` (${featured.comments})` : ""}</a>}
+          </nav>
           <PeriodProvider gameId={gameId}>
             <StatsBar samples={{ season: v.quick.season.sample, last5: v.quick.last5.sample }} homeAbbr={home.abbr} awayAbbr={away.abbr} />
             <div className="fp-layout">
@@ -131,7 +136,7 @@ export default async function MatchupPage({ params }: Params) {
 
                 {!final && featured && (
                   <section className="fp-card fp-card--accent fp-stack-sm" aria-labelledby="featured-q">
-                    <p className="fp-eyebrow">The matchup question · ES Editorial</p>
+                    <p className="fp-kicker">The matchup question · ES Editorial</p>
                     <h2 id="featured-q" className="fp-lead-title">{featured.discussion.question}</h2>
                     <p className="fp-lede">{featured.discussion.context}</p>
                     <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked={locked} gameId={gameId} />
@@ -143,7 +148,7 @@ export default async function MatchupPage({ params }: Params) {
                   </section>
                 )}
 
-                <section className="fp-card fp-stack-sm" aria-labelledby="key-stats">
+                <section className="fp-card fp-stack-sm fp-anchor" aria-labelledby="key-stats">
                   <div className="fp-section-head" style={{ marginBottom: 0 }}>
                     <h2 id="key-stats" className="fp-section-title">{final ? "Where the teams stand now" : "Two numbers to know"}</h2>
                     <span className="fp-meta"><PeriodNote /></span>
@@ -166,8 +171,10 @@ export default async function MatchupPage({ params }: Params) {
                 </section>
 
                 <section className="fp-card" aria-labelledby="h2h">
-                  <h2 id="h2h" className="fp-section-title" style={{ marginBottom: 12 }}>Head-to-head</h2>
-                  <p className="fp-meta" style={{ marginBottom: 8 }}>Recent meetings, newest first.</p>
+                  <div className="fp-section-head fp-section-head--tight">
+                    <h2 id="h2h" className="fp-section-title">Head-to-head</h2>
+                    <span className="fp-meta">Recent meetings, newest first</span>
+                  </div>
                   {h2h.length === 0 ? (
                     <p className="fp-meta">These teams haven&apos;t met in the seasons we have data for.</p>
                   ) : (
@@ -195,14 +202,14 @@ export default async function MatchupPage({ params }: Params) {
 
                 {featured && (
                   <section className="fp-card" aria-label="Conversation">
-                    <p className="fp-eyebrow" style={{ marginBottom: 8 }}>On: {featured.discussion.question}</p>
+                    <p className="fp-meta fp-conv__on">On the question: <b>{featured.discussion.question}</b></p>
                     <Conversation discussionId={featured.discussion.id} gameId={gameId} initial={featuredComments} locked={featured.discussion.status === "locked"} evidenceOpts={evidenceOptions(gameId)} />
                   </section>
                 )}
 
                 {others.length > 0 && (
                   <section aria-labelledby="more-q">
-                    <h2 id="more-q" className="fp-section-title" style={{ marginBottom: 16 }}>More questions on this game</h2>
+                    <div className="fp-section-head"><h2 id="more-q" className="fp-section-title">More questions on this game</h2></div>
                     <div className="fp-disc-list">{others.map((c) => <DiscussionCardView key={c.discussion.id} card={c} showMatchup={false} />)}</div>
                   </section>
                 )}
