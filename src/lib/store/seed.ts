@@ -1,7 +1,12 @@
 import { getProvider } from "@/lib/data/provider";
 import { formatValue, PERIOD_LABEL, teamMetric } from "@/lib/data/metrics";
 import type { Period } from "@/lib/data/types";
-import type { Discussion } from "./types";
+import type { Discussion, User } from "./types";
+
+export const STAFF_USER: User = {
+  id: "u_es_editorial", email: "editorial@essentiallysports.com", displayName: "ES Editorial",
+  role: "editor", createdAt: "2026-11-01T00:00:00.000Z", suspended: false,
+};
 
 /**
  * Editorial starter questions. Context sentences are computed from provider
@@ -30,7 +35,7 @@ export function seedDiscussions(staffId: string): Discussion[] {
     const id = `d${n}`;
     const at = new Date(t0 - n * 60_000).toISOString();
     return {
-      id, slug: question.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60),
+      id, kind: "matchup", slug: question.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60),
       gameId, question, context: framing(gameId, code, period), statCodes: [code], period,
       status: "published", featured: false, source: "editor", createdBy: staffId, createdAt: at, updatedAt: at,
       poll: { id: `poll_${id}`, discussionId: id, options: options.map((label, i) => ({ id: `o${i + 1}`, label })) },

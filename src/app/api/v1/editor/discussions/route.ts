@@ -8,6 +8,6 @@ export async function POST(req: Request) {
     await ensureStats();
     const me = await currentUser();
     const b = await body<{ gameId: string; question: string; context: string; options: string[]; statCodes?: string[]; period?: "season" | "last5"; source?: "editor" | "signal" }>(req);
-    return ok({ discussion: createDiscussion(me?.id ?? "", { ...b, options: Array.isArray(b.options) ? b.options : [] }) }, { status: 201 });
+    return ok({ discussion: await createDiscussion(me?.id ?? "", { ...b, options: Array.isArray(b.options) ? b.options : [] }) }, { status: 201 });
   });
 }

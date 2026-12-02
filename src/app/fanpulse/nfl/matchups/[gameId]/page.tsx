@@ -5,12 +5,15 @@ import { ensureStats } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { discussionCards, discussionPath, evidenceOptions, matchupPath, matchupView, playerBundles } from "@/lib/server/view";
 import { isFollowing, listComments } from "@/lib/store/store";
-import { DemoBanner, Freshness, SiteFooter, SiteHeader } from "@/components/Shell";
+import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { GameHeader } from "@/components/GameHeader";
 import { AdSlot, Breadcrumbs, RelatedCoverage } from "@/components/Misc";
 import { Crest, day } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
-import { AllStats, GameStats, KeyNumbers, PeriodNote, PeriodProvider, PeriodToggle, PlayerSpotlight } from "@/components/client/Stats";
+import { AllStats, GameStats, KeyNumbers, PeriodNote, PeriodProvider, PlayerSpotlight } from "@/components/client/Stats";
+import { StatsBar } from "@/components/client/StatsBar";
+import { ReportCardBlock } from "@/components/client/ReportCard";
+import { reportCardSummary } from "@/lib/reportcard";
 import { ShareButtons } from "@/components/client/Share";
 import { Chevron } from "@/components/Chevron";
 import { compareGame } from "@/lib/stats/compare";
@@ -44,10 +47,17 @@ export default async function MatchupPage({ params }: Params) {
   if (!v) notFound();
   const user = await currentUser();
   const { game, home, away } = v;
-  const cards = discussionCards({ gameId, viewerId: user?.id });
+  const cards = await discussionCards({ gameId, viewerId: user?.id });
   const featured = cards.find((c) => c.discussion.featured) ?? cards[0];
   const others = cards.filter((c) => c !== featured);
+  const [featuredFollowing, featuredComments] = featured
+    ? await Promise.all([isFollowing(user?.id, featured.discussion.id), listComments(featured.discussion.id, user?.id)])
+    : [false, []];
   const h2h = p.headToHead(home.id, away.id);
+  // Fans grade each team once the game is final.
+  const reportCards = game.status === "final"
+    ? await Promise.all([away, home].map(async (team) => ({ team, summary: await reportCardSummary(game.id, team.id, user?.id) })))
+    : null;
   const final = game.status === "final" && !!game.score;
   const locked = featured?.discussion.status === "locked";
   const canReply = !!featured && !locked;
@@ -75,8 +85,7 @@ export default async function MatchupPage({ params }: Params) {
 
   return (
     <>
-      <SiteHeader user={user} gameId={gameId} />
-      <DemoBanner />
+      <SiteChrome user={user} gameId={gameId} />
       <main id="main" className="fp-main">
         <PageView props={{ page: "matchup", matchup: gameId }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -84,7 +93,17 @@ export default async function MatchupPage({ params }: Params) {
           <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: `Week ${game.week}: ${away.name} at ${home.name}` }]} />
           <h1 className="sr-only">{away.city} {away.name} at {home.city} {home.name}</h1>
           <GameHeader game={game} home={home} away={away} homeForm={homeForm} awayForm={awayForm} abbrOf={(id) => abbr[id] ?? id.toUpperCase()} />
+          {reportCards && (
+            <section className="fp-grid-2" aria-label="Report cards">
+              {reportCards.map((c) => (
+                <div key={c.team.id} className="fp-card">
+                  <ReportCardBlock initial={c.summary} teamName={c.team.name} gameLabel={`Week ${game.week} final, ${away.name} ${game.score?.away}–${game.score?.home} ${home.name}`} />
+                </div>
+              ))}
+            </section>
+          )}
           <PeriodProvider gameId={gameId}>
+            <StatsBar samples={{ season: v.quick.season.sample, last5: v.quick.last5.sample }} homeAbbr={home.abbr} awayAbbr={away.abbr} />
             <div className="fp-layout">
               <div className="fp-stack">
                 {final && (
@@ -102,7 +121,7 @@ export default async function MatchupPage({ params }: Params) {
                             <p>{featured.discussion.verdict.text}</p>
                           </div>
                         )}
-                        <ShareButtons path={discussionPath(featured.discussion)} title={featured.discussion.question} />
+                        <ShareButtons path={discussionPath(featured.discussion)} title={featured.discussion.question} id={featured.discussion.id} />
                       </div>
                     )}
                     <h3 className="fp-eyebrow">This game&apos;s numbers</h3>
@@ -118,16 +137,16 @@ export default async function MatchupPage({ params }: Params) {
                     <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked={locked} gameId={gameId} />
                     <div className="fp-btn-row">
                       <Link href={discussionPath(featured.discussion)} className="fp-btn fp-btn--sm fp-btn--ghost">Read the fan discussion ({featured.comments}) <Chevron /></Link>
-                      <FollowButton discussionId={featured.discussion.id} initial={isFollowing(user?.id, featured.discussion.id)} postgame />
+                      <FollowButton discussionId={featured.discussion.id} initial={featuredFollowing} postgame />
                     </div>
-                    <ShareButtons path={discussionPath(featured.discussion)} title={featured.discussion.question} />
+                    <ShareButtons path={discussionPath(featured.discussion)} title={featured.discussion.question} id={featured.discussion.id} />
                   </section>
                 )}
 
                 <section className="fp-card fp-stack-sm" aria-labelledby="key-stats">
                   <div className="fp-section-head" style={{ marginBottom: 0 }}>
                     <h2 id="key-stats" className="fp-section-title">{final ? "Where the teams stand now" : "Two numbers to know"}</h2>
-                    <PeriodToggle label="Stats period for this page" />
+                    <span className="fp-meta"><PeriodNote /></span>
                   </div>
                   {final && <p className="fp-meta">These are the teams&apos; current numbers, not from this game. Stat cards in comments keep the numbers from when they were posted.</p>}
                   <KeyNumbers data={v.quick} home={home} away={away} homeForm={homeForm} awayForm={awayForm} abbr={abbr} canReply={canReply} />
@@ -177,7 +196,7 @@ export default async function MatchupPage({ params }: Params) {
                 {featured && (
                   <section className="fp-card" aria-label="Conversation">
                     <p className="fp-eyebrow" style={{ marginBottom: 8 }}>On: {featured.discussion.question}</p>
-                    <Conversation discussionId={featured.discussion.id} gameId={gameId} initial={listComments(featured.discussion.id, user?.id)} locked={featured.discussion.status === "locked"} evidenceOpts={evidenceOptions(gameId)} />
+                    <Conversation discussionId={featured.discussion.id} gameId={gameId} initial={featuredComments} locked={featured.discussion.status === "locked"} evidenceOpts={evidenceOptions(gameId)} />
                   </section>
                 )}
 

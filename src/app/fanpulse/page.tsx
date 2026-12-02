@@ -2,11 +2,13 @@ import Link from "next/link";
 import { ensureStats } from "@/lib/data/provider";
 import type { Game, Team } from "@/lib/data/types";
 import { currentUser } from "@/lib/server/session";
-import { discussionPath, matchupPath, matchupView, rankedDiscussions, teamSummaries } from "@/lib/server/view";
+import { discussionPath, matchupPath, matchupView, rankedDiscussions, teamSummaries, verdictCards } from "@/lib/server/view";
+import { VerdictCardView } from "@/components/VerdictCard";
+import { TodayCards } from "@/components/TodayCards";
 import { keyNumbers } from "@/lib/stats/compare";
 import { Poll } from "@/components/client/Poll";
 import { ShareButtons } from "@/components/client/Share";
-import { DemoBanner, Freshness, SiteFooter, SiteHeader } from "@/components/Shell";
+import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { Crest, kickoff, record } from "@/components/Team";
 import { Chevron } from "@/components/Chevron";
 import { divisionLine } from "@/components/GameHeader";
@@ -74,7 +76,7 @@ export default async function Home() {
   }
   for (const rows of Object.values(divisions)) rows.sort((a, b) => a.rank - b.rank);
 
-  const discussions = rankedDiscussions(user?.id);
+  const [discussions, verdicts] = await Promise.all([rankedDiscussions(user?.id), verdictCards(user?.id, 2)]);
 
   // Lead: the top open question on an upcoming game; with no question yet, the upcoming game between the
   // two best records. Its two key numbers come from the same comparison the matchup page shows.
@@ -89,8 +91,7 @@ export default async function Home() {
 
   return (
     <>
-      <SiteHeader user={user} current="home" />
-      <DemoBanner />
+      <SiteChrome user={user} current="home" />
       <main id="main" className="fp-main">
         <PageView props={{ page: "home" }} />
         <div className="fp-container fp-stack">
@@ -135,16 +136,19 @@ export default async function Home() {
                 <Link href={matchupPath(leadGame.id)} className="fp-btn">Compare the stats <Chevron /></Link>
                 {lead && <Link href={discussionPath(lead.discussion)} className="fp-btn fp-btn--ghost">Read the fan discussion ({lead.comments}) <Chevron /></Link>}
               </div>
-              {lead && <ShareButtons path={discussionPath(lead.discussion)} title={lead.discussion.question} />}
-              <Freshness />
+              {lead && <ShareButtons path={discussionPath(lead.discussion)} title={lead.discussion.question} id={lead.discussion.id} />}
+              <Freshness explain={false} />
             </section>
           ) : (
             <header className="fp-hero">
               {week && <p className="fp-eyebrow">NFL · Week {week}</p>}
               <h1 className="fp-page-title">NFL stats and fan debate</h1>
-              <Freshness />
+              <Freshness explain={false} />
             </header>
           )}
+
+          {/* Daily Huddle, Sunday Six and the reader's team: today's things to do. */}
+          <TodayCards user={user} />
 
           <div className="fp-layout">
             <div className="fp-stack">
@@ -170,6 +174,16 @@ export default async function Home() {
                 )}
               </section>
 
+              {verdicts.length > 0 && (
+                <section aria-labelledby="verdicts-title">
+                  <div className="fp-section-head">
+                    <h2 id="verdicts-title" className="fp-section-title">This week&apos;s verdicts</h2>
+                    <Link href="/fanpulse/verdicts" className="fp-btn fp-btn--sm fp-btn--ghost">See all verdicts <Chevron /></Link>
+                  </div>
+                  <div className="fp-grid-2">{verdicts.map((c) => <VerdictCardView key={c.discussion.id} card={c} />)}</div>
+                </section>
+              )}
+
               <section aria-labelledby="active-title">
                 <div className="fp-section-head">
                   <h2 id="active-title" className="fp-section-title">{lead ? "More fan questions" : "Fan questions"}</h2>
@@ -182,6 +196,17 @@ export default async function Home() {
                 ) : (
                   <div className="fp-disc-list">{rest.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
                 )}
+              </section>
+
+              <section className="fp-card" aria-labelledby="teams-title">
+                <h2 id="teams-title" className="fp-section-title fp-section-title--sm">Find your team</h2>
+                <div className="fp-team-chips">
+                  {[...teams].sort((a, b) => `${a.city} ${a.name}`.localeCompare(`${b.city} ${b.name}`)).map((t) => (
+                    <Link key={t.id} href={`/fanpulse/nfl/teams/${t.id}`} className="fp-team-chip">
+                      <Crest team={t} size="sm" /> {t.name}<span className="sr-only">: {t.city} {t.name} team page</span>
+                    </Link>
+                  ))}
+                </div>
               </section>
             </div>
 

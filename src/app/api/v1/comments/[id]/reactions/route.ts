@@ -8,6 +8,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { id } = await params;
     const me = await currentUser();
     const b = await body<{ type: ReactionType }>(req);
-    return ok({ comment: toggleReaction(me?.id ?? null, id, b.type) });
+    return ok({ comment: await toggleReaction(me?.id ?? null, id, b.type) });
   });
 }

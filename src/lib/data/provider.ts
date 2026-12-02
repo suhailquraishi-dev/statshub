@@ -38,8 +38,15 @@ export function usingRealStats(): boolean {
   return process.env.STATS_PROVIDER === "es";
 }
 
+const g = globalThis as unknown as { __fpProvider?: StatsProvider };
+
 export function getProvider(): StatsProvider {
-  return usingRealStats() ? esProvider : demoProvider;
+  return g.__fpProvider ?? (usingRealStats() ? esProvider : demoProvider);
+}
+
+/** Tests only: swap the provider (e.g. to simulate finished games). Pass null to restore. */
+export function setProviderForTests(p: StatsProvider | null) {
+  g.__fpProvider = p ?? undefined;
 }
 
 /**
@@ -48,12 +55,13 @@ export function getProvider(): StatsProvider {
  * five games) for those team ids. The demo provider needs nothing.
  */
 export async function ensureStats(opts: { teams?: string[]; gameId?: string } = {}): Promise<StatsProvider> {
+  if (g.__fpProvider) return g.__fpProvider;
   if (!usingRealStats()) return demoProvider;
   await ensureEsData();
   const teams = [...(opts.teams ?? [])];
   if (opts.gameId) {
-    const g = esProvider.game(opts.gameId);
-    if (g) teams.push(g.homeTeamId, g.awayTeamId);
+    const game = esProvider.game(opts.gameId);
+    if (game) teams.push(game.homeTeamId, game.awayTeamId);
   }
   if (teams.length) await ensureEsTeams(teams);
   if (opts.gameId) await ensureEsGame(opts.gameId);

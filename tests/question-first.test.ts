@@ -3,7 +3,7 @@ import { demoProvider as p } from "@/lib/data/demo-provider";
 import { GAME_METRICS, teamMetric } from "@/lib/data/metrics";
 import { compareGame, compareRow, keyNumbers, tallySentence, type ComparisonRow } from "@/lib/stats/compare";
 import { gameValues, type RawBoxscore } from "@/lib/data/es/map";
-import { FanPulseError, freshDB, resetDB, setVerdict, signIn } from "@/lib/store/store";
+import { FanPulseError, getDiscussion, resetDB, setVerdict, signIn } from "@/lib/store/store";
 
 const home = p.team("hcm")!; // Mariners
 const away = p.team("rvh")!; // Hawks
@@ -68,14 +68,14 @@ describe("postgame", () => {
     expect(p.gameStats("2026-w12-hcm-rvh")).toBeNull(); // not played yet
   });
 
-  it("only editors can publish a verdict, with a sensible length", () => {
-    resetDB();
-    freshDB();
-    const fan = signIn("fan@example.com", "Fan");
-    const ed = signIn("ed@essentiallysports.com", "Ed Editor");
-    expect(() => setVerdict(fan.id, "d105", "The Bison defense decided it with two late stops.")).toThrow(FanPulseError);
-    expect(() => setVerdict(ed.id, "d105", "Too short")).toThrow(FanPulseError);
-    const d = setVerdict(ed.id, "d105", "The Bison defense decided it with two late stops.");
+  it("only editors can publish a postgame verdict, with a sensible length, and it is stored", async () => {
+    await resetDB();
+    const fan = await signIn("fan@example.com", "Fan");
+    const ed = await signIn("ed@essentiallysports.com", "Ed Editor");
+    await expect(setVerdict(fan.id, "d105", "The Bison defense decided it with two late stops.")).rejects.toThrow(FanPulseError);
+    await expect(setVerdict(ed.id, "d105", "Too short")).rejects.toThrow(FanPulseError);
+    const d = await setVerdict(ed.id, "d105", "The Bison defense decided it with two late stops.");
     expect(d.verdict).toMatchObject({ by: "Ed Editor" });
+    expect((await getDiscussion("d105"))?.verdict?.text).toBe("The Bison defense decided it with two late stops.");
   });
 });

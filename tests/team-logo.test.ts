@@ -3,8 +3,10 @@ import { demoProvider as p } from "@/lib/data/demo-provider";
 import { contrast, DEMO_EMBLEMS, logoColors } from "@/components/TeamLogo";
 
 describe("team logos", () => {
-  it("every demo team has a drawn emblem", () => {
-    for (const t of p.teams()) expect(DEMO_EMBLEMS).toContain(t.id);
+  it("every drawn emblem belongs to a demo team (the six teams added in Phase 2c use the monogram fallback)", () => {
+    const ids = p.teams().map((t) => t.id);
+    for (const id of DEMO_EMBLEMS) expect(ids).toContain(id);
+    expect(DEMO_EMBLEMS.length).toBeGreaterThanOrEqual(6);
   });
 
   it("emblem reads against the shield (at least 3:1)", () => {

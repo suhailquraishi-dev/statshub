@@ -10,7 +10,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const me = await currentUser();
     const b = await body<EvidenceRequest>(req);
     const p = await ensureStats({ gameId: b.contextGameId, teams: b.kind === "team" ? b.entityIds ?? [] : [] });
-    const c = attachEvidence(me?.id ?? null, id, createEvidenceSnapshot(p, b));
+    const c = await attachEvidence(me?.id ?? null, id, createEvidenceSnapshot(p, b));
     return ok({ evidence: c.evidence }, { status: 201 });
   });
 }

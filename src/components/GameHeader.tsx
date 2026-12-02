@@ -43,7 +43,7 @@ export function GameHeader({ game, home, away, homeForm, awayForm, abbrOf }: {
       <Crest team={t} size="lg" />
       <div className="fp-board__names">
         <span className="fp-board__city">{where}</span>
-        <span className="fp-board__name">{t.city} {t.name}</span>
+        <span className="fp-board__name"><a href={`/fanpulse/nfl/teams/${t.id}`}>{t.city} {t.name}</a></span>
         <span className="fp-meta">{record(t)}{divisionLine(t) ? ` · ${divisionLine(t)}` : ""}</span>
       </div>
       {final && <span className="fp-board__score" aria-hidden="true">{where === "home" ? game.score!.home : game.score!.away}</span>}

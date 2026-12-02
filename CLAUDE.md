@@ -39,14 +39,43 @@ unverified.
   `provider.ts`; env `STATS_API_BASE_URL`, `STATS_API_KEY`, see `.env.example`); otherwise the demo provider.
   Server code calls `await ensureStats({ gameId | teams })` before reading stats. The API keeps box scores only
   from 2026-11-08 on, so last-5 yardage/player numbers show only when all five box scores exist.
-- Stats logic: `src/lib/stats/` (compare, evidence, signals, ranking). Participation: `src/lib/store/`
-  (in-memory now; each function maps to a PostgreSQL table/query).
+- Stats logic: `src/lib/stats/` (compare, evidence, signals, ranking).
+- Participation store: `src/lib/store/store.ts` holds every business rule (async API). Data access goes
+  through the `Repo` interface (`repo.ts`) with two backends: `memory.ts` (default, zero-config demo) and
+  `postgres.ts` (`DATABASE_URL`; schema in `schema.sql`, plain parameterised SQL, auto-migrates).
+  New rules go in store.ts; a new query goes in both backends and must pass the store tests on both.
+- Rate limits: `src/lib/store/ratelimit.ts` (Redis when `REDIS_URL` is set, else per process).
+- Sign-in: pages and routes only call `currentUser()` (`src/lib/server/session.ts`). `identity.ts` picks
+  `prototype` (own cookie) or `jwt` (ES SSO token, verified with `jose`) from `IDENTITY_PROVIDER`.
+- Jobs: `src/lib/jobs/` (refresh-provider, detect-signals, cleanup), run by `npm run jobs`, or by editors via
+  `POST /api/v1/editor/jobs/:name`. Jobs must be idempotent.
+- Verdicts (`kind: "verdict"` discussions): `createVerdict` in store.ts enforces an ES source article,
+  sourced facts, an editor attestation and a private-subject word check; threads auto-lock on report bursts.
+  Never seed verdicts: their facts would be invented.
+- Embeds: `/embed/*` pages (no site chrome) + `public/embed.js` loader + `/api/oembed`. The loader may only
+  change DOM it owns; never point it at React-rendered nodes (it caused hydration errors on the QA host).
+  Framing is limited by `frame-ancestors` headers in `next.config.ts`.
+- Newsletter results: `src/lib/newsletter/parse.ts` (beehiiv JSON/CSV). Only aggregate counts are stored and
+  they are always shown apart from one-per-account FanPulse votes.
+- Habit features: `src/lib/puzzle/` (Daily Huddle; numbers frozen per day, server scores), `src/lib/pickem/`
+  (Sunday Six; server-side kickoff locks, no odds/prizes), `src/lib/reportcard.ts`, `src/lib/digest/`
+  (outbox via `EmailSender`; never show emails to editors). Dates use US Eastern (`src/lib/time.ts`).
+  Tests swap the provider with `setProviderForTests` to simulate finished games.
+- Real stats on every page: new pages and routes call `await ensureStats()` first (API routes get it from
+  `handle()` in `src/lib/server/api.ts`, jobs from `runJob`). Library code may then use `getProvider()`.
+- Two different "verdicts": a `kind: "verdict"` discussion (fan jury, above) and `Discussion.verdict`, the
+  editor's short postgame answer on a matchup question (`setVerdict`, column `editor_verdict`).
+- Config: see `.env.example`. Never commit real values.
 - Design system: `src/styles/tokens.css` (ES tokens, adapted for the 55+ audience) and `src/styles/app.css`.
+  All font sizes are in rem so the text-size control (A/A+/A++, in the header) and couch mode scale everything;
+  spacing stays in px. No inline font sizes; add a class. Icons: `src/components/Icon.tsx` (Lucide, 20/16px).
+  A team crest is a graphic and keeps fixed-px lettering.
   ES fonts only (Roboto, Roboto Condensed), no purple, 4px spacing scale, tokens over literals, one primary
   button per view, 44px minimum targets, 18px reading text, visible focus, labels and aria, light mode only
   (no dark theme, no dark bands), team identity from logos only (no team-colour fills or stripes), the ES
   chevron (`src/components/Chevron.tsx`, same path as es-frontend) for every directional cue instead of
-  arrows, header holds the logo, the compact "My team" control and sign-in (staff links live in the footer),
+  arrows, header holds the logo, the text-size control, the compact "My team" control and sign-in; section
+  links (verdicts, Daily Huddle, Sunday Six, glossary, account, editor tools) live in the footer,
   status = colour + word, charts always show the numbers.
 - Visual design brief (Nov 2026): action blue `--fp-action` #2456B3 for links, primary buttons and focus
   (ES logo blue only in the logo mark); ink #17191D, secondary #525B66, divider #D9DEE4, canvas #F6F7F8.
@@ -62,19 +91,24 @@ unverified.
 - Copy: plain English, short, no jargon.
 
 ## Checks before asking to push
-- `npm run typecheck` and `npm test` (vitest, `tests/`). Add tests for what you build.
+- `npm run typecheck`, `npm test` (memory store) and `npm run test:pg` (same tests on a throwaway
+  Postgres from `scripts/test-pg.sh`; the cluster lives in `/tmp/fanpulse-pgtest` because the postgres
+  user must be able to read it). Add tests for what you build.
 - `npm run build`, then start the server and run visual QA (below).
 
 ## Mandatory UI quality assurance
 After every frontend change, before calling it done:
-1. `npm run build && STATS_PROVIDER=demo npx next start -p 3100`, then `BASE=http://localhost:3100 OUT=qa-shots npm run qa`
-   (the flow needs the demo discussions). For real data, start without the override and pass
-   `PAGES="home=/fanpulse,matchup=/fanpulse/nfl/matchups/<id>"` (layout checks only). `QA_CHROME` can point
-   at an installed Chrome.
-   It screenshots home, matchup, final matchup and discussion at 320 / 390 / 768 / 1280 (light mode),
-   flags horizontal overflow, off-screen elements, clipped text, targets under 44px and console/page errors,
-   then runs the full flow (period switch, sign-in, vote, comment with evidence, incompatible evidence,
-   report, editor moderation and signal draft approval).
+1. `npm run build && STATS_PROVIDER=demo FANPULSE_QA_ROUTES=1 npx next start -p 3100`, then
+   `BASE=http://localhost:3100 OUT=qa-shots npm run qa` (the flow needs the demo discussions). For real data, start
+   without the override and pass `PAGES="home=/fanpulse,matchup=/fanpulse/nfl/matchups/<id>"` (layout checks only).
+   `QA_CHROME` can point at an installed Chrome.
+   It screenshots home, matchup, final matchup, discussion and the Phase 2 pages (verdicts, daily, picks, team,
+   glossary, account) at 320 / 390 / 768 / 1280 (light mode), flags horizontal overflow, off-screen elements,
+   clipped text, targets under 44px and console/page errors, then runs the full flow (period switch, sign-in,
+   vote, comment with evidence, incompatible evidence, report, editor moderation and signal draft approval).
+   The cloud branch's longer QA script (axe checks, text size A++, 200% zoom, couch mode, embeds, verdict and
+   newsletter flows) was written for its own page layout and is kept in git history
+   (`337aeda:scripts/visual-qa.mjs`); port its checks to the merged layout before relying on them.
 2. Look at the screenshots yourself; don't rely only on the script.
 3. Fix defects you introduced, re-run, repeat. Don't redesign unrelated sections.
 4. Report: viewports tested, issues found, issues fixed, remaining issues, evidence.

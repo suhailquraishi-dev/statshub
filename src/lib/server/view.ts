@@ -42,26 +42,34 @@ export interface DiscussionCard {
   game: Game;
 }
 
-export function discussionCards(opts: { gameId?: string; viewerId?: string | null } = {}): DiscussionCard[] {
+export async function discussionCards(opts: { gameId?: string; viewerId?: string | null } = {}): Promise<DiscussionCard[]> {
   const p = getProvider();
-  return listDiscussions({ gameId: opts.gameId }).map((d) => {
-    const game = p.game(d.gameId)!;
-    return { discussion: d, comments: commentCount(d.id), poll: pollResults(d.id, opts.viewerId), game, home: p.team(game.homeTeamId)!, away: p.team(game.awayTeamId)! };
-  });
+  const list = await listDiscussions({ gameId: opts.gameId });
+  return Promise.all(list.map(async (d) => {
+    const game = p.game(d.gameId!)!; // listDiscussions defaults to matchup questions, which always have a game
+    const [comments, poll] = await Promise.all([commentCount(d.id), pollResults(d.id, opts.viewerId)]);
+    return { discussion: d, comments, poll, game, home: p.team(game.homeTeamId)!, away: p.team(game.awayTeamId)! };
+  }));
 }
 
-export function rankedDiscussions(viewerId?: string | null): DiscussionCard[] {
-  return discussionCards({ viewerId })
-    .map((c) => {
-      const s = participationStats(c.discussion.id);
-      return { c, score: rankScore({ ...s, relevance: 0.5, significance: 0.5, createdAt: c.discussion.createdAt, featured: c.discussion.featured }) };
-    })
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.c);
+export async function rankedDiscussions(viewerId?: string | null): Promise<DiscussionCard[]> {
+  const cards = await discussionCards({ viewerId });
+  const scored = await Promise.all(cards.map(async (c) => {
+    const s = await participationStats(c.discussion.id);
+    return { c, score: rankScore({ ...s, relevance: 0.5, significance: 0.5, createdAt: c.discussion.createdAt, featured: c.discussion.featured }) };
+  }));
+  return scored.sort((a, b) => b.score - a.score).map((x) => x.c);
 }
 
 export function discussionPath(d: Pick<Discussion, "id" | "slug">) {
   return `/fanpulse/nfl/discussions/${d.id}-${d.slug}`;
+}
+export function verdictPath(d: Pick<Discussion, "id" | "slug">) {
+  return `/fanpulse/verdicts/${d.id}-${d.slug}`;
+}
+/** Canonical path for any discussion. */
+export function pathFor(d: Pick<Discussion, "id" | "slug" | "kind">) {
+  return d.kind === "verdict" ? verdictPath(d) : discussionPath(d);
 }
 export function matchupPath(gameId: string) {
   return `/fanpulse/nfl/matchups/${gameId}`;
@@ -110,4 +118,39 @@ export function teamSummaries() {
       form: p.recentResults(t.id, 5),
     };
   });
+}
+
+export interface VerdictCard {
+  discussion: Discussion;
+  comments: number;
+  poll: PollResults;
+  teams: Team[];
+}
+
+/** Published/locked verdicts, featured first, newest next. */
+export async function verdictCards(viewerId?: string | null, limit?: number): Promise<VerdictCard[]> {
+  const p = getProvider();
+  const list = (await listDiscussions({ kind: "verdict" })).slice(0, limit ?? 100);
+  return Promise.all(list.map(async (d) => {
+    const [comments, poll] = await Promise.all([commentCount(d.id), pollResults(d.id, viewerId)]);
+    return { discussion: d, comments, poll, teams: (d.teamIds ?? []).map((t) => p.team(t)).filter((t): t is Team => !!t) };
+  }));
+}
+
+/** Evidence builder options for a verdict: its teams first, otherwise the first two teams. */
+export function evidenceOptionsForTeams(teamIds: string[]) {
+  const p = getProvider();
+  const all = p.teams();
+  const picks = [...teamIds.filter((t) => p.team(t)), ...all.map((t) => t.id).filter((t) => !teamIds.includes(t))];
+  return {
+    gameId: "",
+    season: p.games()[0]?.season ?? new Date().getFullYear(),
+    teams: all.map((t) => ({ id: t.id, label: `${t.city} ${t.name}` })),
+    players: all.flatMap((t) => p.players(t.id).map((pl) => ({ id: pl.id, label: pl.name, position: pl.position, teamId: t.id }))),
+    defaultTeams: [picks[0], picks[1]] as [string, string],
+  };
+}
+
+export function hostOf(url: string | undefined): string {
+  try { return url ? new URL(url).hostname.replace(/^www\./, "") : ""; } catch { return ""; }
 }

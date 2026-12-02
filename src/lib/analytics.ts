@@ -7,7 +7,11 @@
 export type FanPulseEvent =
   | "page_viewed" | "stat_comparison_changed" | "discussion_viewed" | "poll_vote_submitted"
   | "comment_published" | "reply_published" | "stat_attached" | "discussion_followed"
-  | "report_submitted" | "newsletter_signup_completed" | "my_team_selected" | "stat_used_in_reply" | "stat_explored" | "share_clicked" | "active_time";
+  | "report_submitted" | "newsletter_signup_completed" | "text_size_changed" | "couch_mode_on"
+  | "verdict_voted" | "embed_viewed" | "embed_voted" | "embed_clickthrough" | "newsletter_poll_synced" | "share_clicked"
+  | "puzzle_completed" | "streak_extended" | "pickem_submitted" | "league_created" | "league_joined"
+  | "report_card_submitted" | "favorite_team_set" | "digest_opt_in"
+  | "my_team_selected" | "stat_used_in_reply" | "stat_explored" | "active_time";
 
 type Props = Record<string, string | number | boolean | undefined>;
 

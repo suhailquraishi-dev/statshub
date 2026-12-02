@@ -10,7 +10,9 @@ import "@fontsource/roboto-condensed/latin-800.css";
 import "@/styles/tokens.css";
 import "@/styles/app.css";
 import { AuthProvider } from "@/components/client/AuthProvider";
+import { PrefsKeeper } from "@/components/client/PrefsKeeper";
 import { currentUser } from "@/lib/server/session";
+import { authClientConfig } from "@/lib/server/identity";
 import { getProvider } from "@/lib/data/provider";
 
 
@@ -34,8 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body>
+        <PrefsKeeper />
         <a href="#main" className="skip-link">Skip to main content</a>
-        <AuthProvider initialUser={u ? { id: u.id, displayName: u.displayName, role: u.role } : null}>{children}</AuthProvider>
+        <AuthProvider config={authClientConfig()} initialUser={u ? { id: u.id, displayName: u.displayName, role: u.role } : null}>{children}</AuthProvider>
       </body>
     </html>
   );

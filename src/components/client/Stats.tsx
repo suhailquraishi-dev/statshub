@@ -22,7 +22,7 @@ export function PeriodProvider({ gameId, children }: { gameId: string; children:
   return <PeriodCtx.Provider value={{ period, setPeriod, gameId }}>{children}</PeriodCtx.Provider>;
 }
 
-function usePeriod() {
+export function usePeriod() {
   const c = useContext(PeriodCtx);
   if (!c) throw new Error("usePeriod outside PeriodProvider");
   return c;
@@ -87,7 +87,13 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
                 {r.edge === "away" && <span className="fp-compare__edge">✓ Edge</span>}
               </td>
               <th scope="row" className="fp-compare__metric" style={{ textAlign: "center" }}>
-                {r.metric.short}
+                <details className="fp-explain">
+                  <summary>
+                    <span>{r.metric.short}</span>
+                    <span className="fp-explain__hint">What&apos;s this?</span>
+                  </summary>
+                  <p>{r.metric.meaning} <a href={`/fanpulse/glossary#${r.metric.code}`}>All stat definitions</a></p>
+                </details>
                 {missing ? (
                   <small>Not available for this period yet</small>
                 ) : (
@@ -134,6 +140,23 @@ function SampleLine({ c, home, away }: { c: Comparison; home: Team; away: Team }
       {c.period !== "game" && <li>{away.abbr} {c.sample.away} games, {home.abbr} {c.sample.home} games</li>}
       {c.period !== "game" && <li>Per-game averages unless noted</li>}
     </ul>
+  );
+}
+
+/** Compact key-stats block (used by the article embed): one table, its sample and what the numbers say. */
+export function QuickStats({ data, home, away }: { data: Record<Period, Comparison>; home: Team; away: Team }) {
+  const { period } = usePeriod();
+  const c = data[period];
+  return (
+    <div className="fp-stack-sm" aria-live="polite">
+      <Legend home={home} away={away} />
+      <ComparisonTable c={c} home={home} away={away} caption={`Key stats: ${away.name} at ${home.name}`} />
+      <SampleLine c={c} home={home} away={away} />
+      <div>
+        <h3 className="fp-eyebrow" style={{ marginBottom: 8 }}>What the numbers say</h3>
+        <ul className="fp-insights">{c.insights.map((s) => <li key={s}>{s}</li>)}</ul>
+      </div>
+    </div>
   );
 }
 

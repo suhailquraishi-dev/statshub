@@ -9,8 +9,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { id } = await params;
     const me = await currentUser();
     const b = await body<{ action: (typeof ACTIONS)[number] | "verdict"; text?: string }>(req);
-    if (b.action === "verdict") return ok({ discussion: setVerdict(me?.id ?? "", id, b.text ?? "") });
+    if (b.action === "verdict") return ok({ discussion: await setVerdict(me?.id ?? "", id, b.text ?? "") });
     if (!ACTIONS.includes(b.action)) throw new FanPulseError("invalid", "Unknown action.");
-    return ok({ discussion: moderateDiscussion(me?.id ?? "", id, b.action) });
+    return ok({ discussion: await moderateDiscussion(me?.id ?? "", id, b.action) });
   });
 }
