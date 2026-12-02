@@ -2,6 +2,22 @@
 
 Newest first. See CLAUDE.md for the format.
 
+
+## 2026-12-03 — Suhail: Acumin Black caps headings and compact density pass (branch suhail/fanpulse-ui-refresh)
+Status: committed, not pushed.
+- Why: request for Acumin Black full-caps headings plus a typography and density brief (sizes, spacing,
+  fewer boxes). Details and the "why it looked oversized" audit: `project-docs/ui-refresh-audit.md`.
+- `tokens.css`: `--fp-text-*` scale, sizing tokens (44px touch, 40/36px from 1024px), density tokens.
+  `app.css`: all 87 literal font sizes mapped to the scale; a final block sets headings, density and flat
+  cards. Font file added at `public/fonts/acumin-pro-condensed-black.otf` (copied from the ES athletics
+  form project on this Mac).
+- Home activities and team directory are open sections; discussion lists use dividers.
+- QA script: adds 1920px, a Large text pass, and a 36px target floor from 1024px wide.
+- Tests: typecheck clean, `npm test` 100 passed / 1 skipped, build OK, `npm run qa` "No issues found"
+  (demo), 12 real-data pages clean.
+- Unverified / open: the font is licensed and the repo is public (decide before pushing); screen readers,
+  Core Web Vitals and `npm run test:pg` not run.
+
 ## 2026-12-02 — Suhail: UI refresh from the redesign brief (branch suhail/fanpulse-ui-refresh)
 Status: pushed in a4daa13.
 - Why: `project-docs/FanPulse-UI-UX-Redesign.md` (brief handed over on 2 Dec). Audit, decisions and open

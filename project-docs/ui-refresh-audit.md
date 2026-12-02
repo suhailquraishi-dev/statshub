@@ -59,3 +59,35 @@ Changed, with the reason:
 - Core Web Vitals were not measured.
 - Real data was checked for layout only; the vote and comment flow ran on demo data.
 - `npm run test:pg` (Postgres) was not run: no Postgres on this machine. No store code changed.
+
+## Density and display type pass (3 Dec 2026)
+
+Request: every heading in Acumin Black, full caps, plus a compact typography and density brief.
+
+**Why the site looked oversized.** Three causes stacked up: (1) an 18px body base with type roles of
+36 / 26 / 20px; (2) 48px buttons and 44-56px rows on every screen size, with 24px card padding and 40px gaps
+between sections; (3) 87 font sizes written directly in `app.css`, so no single scale held them together.
+The root font size itself was fine (100%, times the reader's text-size choice).
+
+**What changed.**
+- One type scale (`--fp-text-xs` to `--fp-text-2xl`) and every font size in `app.css` now uses it: page
+  headings 30px (28 on phones), section 22 (20), card 18, body and comments 16, navigation and buttons 15,
+  tables 14, stat values 18, featured numbers 30 (28), metadata 13.
+- Headings: Acumin Pro Condensed Black, capitals, on every heading and on the big numbers.
+- Sizing tokens: controls 40px (36px small) from 1024px wide; 44px on touch layouts. Card padding 16/20,
+  card gaps 12/16, section gaps 24/32, card radius 10.
+- Fewer boxes: cards are flat; discussion lists, the home activities and the home team directory are open
+  lists with dividers.
+- Body font stays Roboto: the brief says Inter unless the brand system names another face, and it does.
+
+**Checked.** `npm run qa` on demo data: 13 pages at 320 / 390 / 768 / 1024 / 1440 / 1920, Large and Extra
+large text at 320 and 1920, axe at 390 and 1440, full participation flow: no issues. Same layout checks on
+real data for 12 pages: no issues. Typecheck clean, 100 tests pass.
+
+**Open.**
+- The Acumin file is a licensed Adobe font and this GitHub repository is public. Pushing puts the file in
+  public history. Options: push as is, make the repository private first, or serve the font from an Adobe
+  Fonts kit that covers the site's domain.
+- All-caps question headings are harder to read in long form than sentence case; this follows the
+  "all headings" instruction.
+- Not verified: screen readers, Core Web Vitals, `npm run test:pg`.

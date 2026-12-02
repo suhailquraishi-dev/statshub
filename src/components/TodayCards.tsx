@@ -24,7 +24,7 @@ export async function TodayCards({ user }: { user: User | null }) {
   const canGrade = rc && last && windowState(last, new Date()) === "open" && !rc.mine;
   const opp = (g: NonNullable<typeof next>) => p.team(g.homeTeamId === team!.id ? g.awayTeamId : g.homeTeamId)!;
   return (
-    <section aria-labelledby="today-h" className="fp-card fp-acts">
+    <section aria-labelledby="today-h" className="fp-open fp-acts">
       <h2 id="today-h" className="fp-section-title fp-section-title--sm">Also today</h2>
       <ul className="fp-acts__list">
         <li className="fp-act">

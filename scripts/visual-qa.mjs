@@ -1,6 +1,6 @@
-// Visual QA: screenshots every page at 320/390/768/1024/1440 (light mode only),
+// Visual QA: screenshots every page at 320/390/768/1024/1440/1920 (light mode only),
 // flags horizontal overflow, clipped text and tap targets under 44px, repeats the
-// check with Extra large text at 320 and 1440, runs axe (critical and serious
+// check with Large and Extra large text at the narrowest and widest widths, runs axe (critical and serious
 // findings) at 390 and 1440, then runs the core participation flow end to end.
 // Usage: BASE=http://localhost:3100 node scripts/visual-qa.mjs
 import { createRequire } from "node:module";
@@ -13,7 +13,7 @@ const BASE = process.env.BASE ?? "http://localhost:3000";
 const OUT = process.env.OUT ?? "qa-shots";
 mkdirSync(OUT, { recursive: true });
 // Widths from the UI refresh brief (Dec 2026): small phone, phone, tablet, small laptop, desktop.
-const WIDTHS = process.env.WIDTHS ? process.env.WIDTHS.split(",").map(Number) : [320, 390, 768, 1024, 1440];
+const WIDTHS = process.env.WIDTHS ? process.env.WIDTHS.split(",").map(Number) : [320, 390, 768, 1024, 1440, 1920];
 let AxeBuilder = null;
 try { AxeBuilder = require("@axe-core/playwright").default ?? require("@axe-core/playwright").AxeBuilder; } catch { console.log("axe not available: accessibility scan skipped"); }
 const ALL_PAGES = [
@@ -50,7 +50,9 @@ async function audit(page) {
       if (cs.visibility === "hidden" || el.closest(".sr-only, .fp-menu__label, dialog:not([open]), .skip-link")) continue;
       if (r.right > doc.clientWidth + 1 && !el.closest(".fp-table-wrap, .fp-tabs, .fp-strip__list")) issues.push(`off-screen right: <${el.tagName.toLowerCase()} class="${el.className}"> ${Math.round(r.right)}px`);
       const interactive = el.matches("button, a.fp-btn, select, input:not([type=radio]):not([type=checkbox]), textarea, [role=tab], [role=radio]");
-      if (interactive && (r.height < 44 || (r.width < 44 && !el.matches("a:not(.fp-btn)")))) issues.push(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`);
+      // Touch layouts (under 1024px) need 44px targets; wide, mouse-first layouts use compact 36px controls.
+      const min = innerWidth >= 1024 ? 36 : 44;
+      if (interactive && (r.height < min || (r.width < min && !el.matches("a:not(.fp-btn)")))) issues.push(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`);
       if ((cs.overflow === "hidden" || cs.textOverflow === "ellipsis") && el.scrollWidth > el.clientWidth + 1 && el.children.length === 0 && el.textContent.trim()) issues.push(`clipped text: "${el.textContent.trim().slice(0, 40)}"`);
     }
     return [...new Set(issues)].slice(0, 15);
@@ -62,11 +64,11 @@ const browser = await chromium.launch(process.env.QA_CHROME ? { executablePath: 
 let problems = 0;
 // Light mode only: the site has no dark theme.
 // "xl" repeats the layout checks with the reader's Extra large text setting at the narrowest and widest widths.
-for (const theme of ["light", "xl"]) {
+for (const theme of ["light", "lg", "xl"]) {
   for (const w of WIDTHS) {
-    if (theme === "xl" && w !== WIDTHS[0] && w !== WIDTHS[WIDTHS.length - 1]) continue;
+    if (theme !== "light" && w !== WIDTHS[0] && w !== WIDTHS[WIDTHS.length - 1]) continue;
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1, colorScheme: "light", reducedMotion: "reduce" });
-    if (theme === "xl") await ctx.addInitScript(() => { try { localStorage.setItem("fp-text", "xl"); } catch {} });
+    if (theme !== "light") await ctx.addInitScript((t) => { try { localStorage.setItem("fp-text", t); } catch {} }, theme);
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));

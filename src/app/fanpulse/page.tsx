@@ -252,7 +252,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
             </aside>
           </div>
 
-          <section className="fp-card" aria-labelledby="teams-title">
+          <section className="fp-open" aria-labelledby="teams-title">
             <div className="fp-section-head fp-section-head--tight">
               <h2 id="teams-title" className="fp-section-title">Teams</h2>
               <Link href="/fanpulse/nfl/teams" className="fp-link-chev fp-link-chev--tap">Teams page <Chevron /></Link>

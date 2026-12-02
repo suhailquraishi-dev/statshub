@@ -35,7 +35,8 @@
   --es-slate-100: #bfc8d9;
 
   /* Font families */
-  --es-font-display: "Roboto Condensed", "Roboto", sans-serif;
+  /* Headings and big numbers: Acumin Pro Condensed Black (the ES display face), always in capitals for headings. */
+  --es-font-display: "Acumin Pro Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   --es-font-ui: "Roboto", sans-serif;
 
   /* Action blue (UI refresh brief, Dec 2026): links and primary buttons. 8.6:1 on white, 8.0:1 on the canvas.
@@ -96,20 +97,26 @@
   /* Radius: chips · controls · containers · pills */
   --es-radius-chip: 8px;
   --es-radius-control: 8px;
-  --es-radius-container: 12px;
-  --es-radius-feature: 16px;
+  --es-radius-container: 10px;
+  --es-radius-feature: 12px;
   --es-radius-pill: 999px;
 
-  /* Sizing: 44px minimum targets everywhere (PRD §2). */
+  /* Sizing. Touch layouts (under 1024px) keep 44px targets; wide screens, used with a mouse, get compact
+     40px controls and 36px small buttons (still above the WCAG 2.2 AA minimum of 24px). */
   --es-tap: 44px;
-  --es-field-h: 48px;
-  --es-btn-h: 48px;
+  --es-field-h: 44px;
+  --es-btn-h: 44px;
   --es-btn-h-sm: 44px;
-  --es-icon: 20px;
+  --es-icon: 18px;
+
+  /* Density: one place for card padding and the gaps between cards and sections. */
+  --fp-card-pad: var(--es-space-4);
+  --fp-gap-cards: var(--es-space-3);
+  --fp-gap-sections: var(--es-space-6);
 
   /* Elevation */
   --es-hairline: inset 0 0 0 1px var(--es-line);
-  --es-shadow-soft: 0 2px 8px rgb(15 23 42 / .06);
+  --es-shadow-soft: 0 1px 2px rgb(15 23 42 / .04);
   --es-shadow-float: 0 1px 1px rgb(14 16 20 / .04), 0 12px 32px -12px rgb(14 16 20 / .22);
 
   /* Focus: keyboard outline for buttons/links, blue border + halo for fields */
@@ -132,20 +139,31 @@
   --fp-couch-scale: 1;
 
   /* Type scale (18px reading base for the 55+ audience) */
-  /* UI refresh brief (Dec 2026): H1 36/28, H2 26/24, H3 20, body 18/17, control 16, data 15, metadata 14, key number 36/30. */
-  --fp-type-page-title: 2.25rem;
+  /* Type scale (density pass, Dec 2026). Every font size in app.css is one of these steps:
+     xs 13 metadata · sm 14 tables, small buttons · md 15 navigation, buttons, names · base 16 body, comments ·
+     lg 18 card headings, stat values · xl 22 section headings · 2xl 30 page headings, featured numbers. */
+  --fp-text-xs: 0.8125rem;
+  --fp-text-sm: 0.875rem;
+  --fp-text-md: 0.9375rem;
+  --fp-text-base: 1rem;
+  --fp-text-lg: 1.125rem;
+  --fp-text-xl: 1.375rem;
+  --fp-text-2xl: 1.875rem;
+  /* Roles */
+  --fp-type-page-title: var(--fp-text-2xl);
   --fp-type-page-title-phone: 1.75rem;
-  --fp-type-section: 1.625rem;
-  --fp-type-section-phone: 1.5rem;
-  --fp-type-card-title: 1.25rem;
-  --fp-type-number: 2.25rem;
-  --fp-type-number-phone: 1.875rem;
-  --fp-type-body: 1.125rem;
-  --fp-type-body-phone: 1.0625rem;
-  --fp-type-control: 1rem;
-  --fp-type-meta: 0.9375rem;
-  --fp-type-eyebrow: 0.875rem;
-  --fp-line-body: 1.55;
+  --fp-type-section: var(--fp-text-xl);
+  --fp-type-section-phone: 1.25rem;
+  --fp-type-card-title: var(--fp-text-lg);
+  --fp-type-number: var(--fp-text-2xl);
+  --fp-type-number-phone: 1.75rem;
+  --fp-type-stat: var(--fp-text-lg);
+  --fp-type-body: var(--fp-text-base);
+  --fp-type-body-phone: var(--fp-text-base);
+  --fp-type-control: var(--fp-text-md);
+  --fp-type-meta: var(--fp-text-xs);
+  --fp-type-eyebrow: var(--fp-text-xs);
+  --fp-line-body: 1.5;
 
   /* Light, calm surfaces: hairlines over shadows; one gentle lift on hover. */
   --fp-shadow-lift: 0 4px 14px rgb(15 23 42 / .1);
@@ -157,6 +175,19 @@
 
   /* AI-only gradient (reserved for future AI summaries, F10) */
   --ais-gradient-soft: linear-gradient(120deg, rgb(10 125 250 / .08), rgb(84 164 251 / .07) 50%, rgb(0 179 230 / .08));
+}
+
+/* Wide screens: compact controls and a little more room in cards and between sections. */
+@media (min-width: 1024px) {
+  :root {
+    --es-tap: 40px;
+    --es-field-h: 40px;
+    --es-btn-h: 40px;
+    --es-btn-h-sm: 36px;
+    --fp-card-pad: var(--es-space-5);
+    --fp-gap-cards: var(--es-space-4);
+    --fp-gap-sections: var(--es-space-8);
+  }
 }
 
 :root[data-text="lg"] { --fp-text-scale: 1.15; }

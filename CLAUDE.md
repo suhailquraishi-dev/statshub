@@ -70,8 +70,9 @@ unverified.
   All font sizes are in rem so the text-size control (A/A+/A++, in the header) and couch mode scale everything;
   spacing stays in px. No inline font sizes; add a class. Icons: `src/components/Icon.tsx` (Lucide, 20/16px).
   A team crest is a graphic and keeps fixed-px lettering.
-  ES fonts only (Roboto, Roboto Condensed), no purple, 4px spacing scale, tokens over literals, one primary
-  button per view, 44px minimum targets, 18px reading text, visible focus, labels and aria, light mode only
+  Fonts: Roboto for text; every heading is Acumin Pro Condensed Black in capitals (`public/fonts/`, a licensed
+  Adobe face ES already uses; `--es-font-display`, also used for big numbers). No purple, 4px spacing scale,
+  tokens over literals, one primary button per section, visible focus, labels and aria, light mode only
   (no dark theme, no dark bands), team identity from logos only (no team-colour fills or stripes), the ES
   chevron (`src/components/Chevron.tsx`, same path as es-frontend) for every directional cue instead of
   arrows. Header (UI refresh, Dec 2026): logo, section links (Games, Fan discussions, Teams, Standings, and a
@@ -83,9 +84,16 @@ unverified.
   `project-docs/ui-refresh-audit.md`): action blue `--fp-action` #1746A2 for links and primary buttons (ES logo
   blue only in the logo mark), focus ring #2563EB 2px; ink #111827, secondary #475569, muted #586579 (the
   brief's #64748B fails AA on the grey canvas), decorative border #E2E8F0, control border #7B8494, canvas
-  #F5F6F8. Radius 8 controls / 12 cards / 16 featured. Type: H1 36/28 (featured title in Roboto Condensed
-  Bold), H2 26/24, H3 20, body 18/17, controls 16 semibold, meta 15, key numbers 36/30; small labels are
-  sentence case (`.fp-kicker`), uppercase only for short game-state labels. Content width 1280, 8/4 main/rail.
+  #F5F6F8. Radius 8 controls / 10 cards. Content width 1280, 8/4 main/rail.
+- Density pass (Dec 2026, second brief): the site is compact by default. Font sizes are only ever a step of
+  the `--fp-text-*` scale in `tokens.css` (xs 13 metadata, sm 14 tables, md 15 navigation/buttons/names,
+  base 16 body and comments, lg 18 card headings and stat values, xl 22 section headings, 2xl 30 page
+  headings and featured numbers; phones 28/20 for page/section). Never write a rem or px font size in
+  `app.css`. Sizing tokens: under 1024px (touch) controls and tap targets are 44px; from 1024px they are
+  40px, small buttons 36px. Card padding 16/20, gaps between cards 12/16, between sections 24/32
+  (`--fp-card-pad`, `--fp-gap-cards`, `--fp-gap-sections`). Cards are flat (hairline, no shadow); lists such
+  as discussions and the home team directory are open (`.fp-open`, dividers) rather than boxed. Small labels
+  are sentence case (`.fp-kicker`). Large and Extra large text multiply the root size (1.15 / 1.3).
   Buttons: one primary per section, secondary = outlined, tertiary (`fp-btn--ghost`) = blue text. Motion: state
   changes only (120-220ms, bars 400ms once), all off under `prefers-reduced-motion`.
   Home order: featured matchup + fan discussion, games (week links), discussions, activities, teams. Scoreboard entries stack the two teams with scores in one right-aligned column,
@@ -110,9 +118,9 @@ After every frontend change, before calling it done:
    without the override and pass `PAGES="home=/fanpulse,matchup=/fanpulse/nfl/matchups/<id>"` (layout checks only).
    `QA_CHROME` can point at an installed Chrome.
    It screenshots home, matchup, final matchup, discussion, the Phase 2 pages (verdicts, daily, picks, team,
-   glossary, account) and the index pages (teams, standings, discussions) at 320 / 390 / 768 / 1024 / 1440,
-   flags horizontal overflow, off-screen elements, clipped text, targets under 44px and console/page errors,
-   repeats the layout checks with Extra large text at 320 and 1440, runs axe at 390 and 1440 (critical and
+   glossary, account) and the index pages (teams, standings, discussions) at 320 / 390 / 768 / 1024 / 1440 / 1920,
+   flags horizontal overflow, off-screen elements, clipped text, targets under 44px (36px from 1024px wide) and console/page errors,
+   repeats the layout checks with Large and Extra large text at 320 and 1920, runs axe at 390 and 1440 (critical and
    serious findings fail), then runs the full flow (period switch, sign-in,
    vote, comment with evidence, incompatible evidence, report, editor moderation and signal draft approval).
    The cloud branch's longer QA script (200% zoom, couch mode, embeds, verdict and newsletter flows) was written for its own page layout and is kept in git history
