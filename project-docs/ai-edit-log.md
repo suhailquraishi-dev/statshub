@@ -7,7 +7,7 @@ Newest first. See CLAUDE.md for the format.
 
 
 ## 2026-12-03 — Suhail: copy cleanup and design refinement (branch suhail/fanpulse-copy-design)
-Status: committed, not pushed.
+Status: pushed in 85f0643.
 - Why: two briefs, a UX copy audit (sound like a sports product, not AI copy) and a full design audit.
   Reports: `UX-COPY-GUIDELINES.md` (new, referenced from CLAUDE.md) and
   `project-docs/design-audit-2026-12.md` (23 issues, 17 fixed, 6 open).
@@ -22,7 +22,7 @@ Status: committed, not pushed.
 - Unverified / open: audit items 17-19 and 21-23; 200% zoom; screen readers; `npm run test:pg`.
 
 ## 2026-12-03 — Suhail: stadium photo on the featured matchup card (branch suhail/fanpulse-stadium-card)
-Status: committed, not pushed.
+Status: pushed in 85f0643.
 - Why: request for the upcoming matchup's main card to sit on a stadium photo with a faded black overlay.
 - `src/lib/stadiums.ts`: venue name to photo map (empty: no licensed photos yet, so the card stays plain
   until photos are added to `public/stadiums/`). Home card gets `fp-feature__main--photo`: photo, 72-90%
