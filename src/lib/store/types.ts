@@ -10,6 +10,8 @@ export interface User {
   role: Role;
   createdAt: string;
   suspended: boolean;
+  /** Id from an external identity provider (ES SSO), when signed in that way. */
+  externalId?: string;
 }
 
 export type DiscussionStatus = "pending" | "published" | "locked" | "archived";
@@ -37,6 +39,8 @@ export interface Discussion {
   status: DiscussionStatus;
   featured: boolean;
   source: "editor" | "signal";
+  /** For signal-generated drafts: the signal id, so a job never drafts the same signal twice. */
+  signalId?: string;
   createdBy: string;
   createdAt: string;
   updatedAt: string;

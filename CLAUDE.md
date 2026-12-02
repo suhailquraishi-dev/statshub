@@ -34,25 +34,43 @@ unverified.
 - Stack: Next.js 15 (App Router) + React 19 + TypeScript. Stay on Next 15.5.x: Next 16.4.6 threw an
   intermittent hydration error (#418) on every page, even a bare one, after a second full page load.
 - Data flows through `src/lib/data/provider.ts` (adapter). UI never reads vendor payloads.
-- Stats logic: `src/lib/stats/` (compare, evidence, signals, ranking). Participation: `src/lib/store/`
-  (in-memory now; each function maps to a PostgreSQL table/query).
+- Stats logic: `src/lib/stats/` (compare, evidence, signals, ranking).
+- Participation store: `src/lib/store/store.ts` holds every business rule (async API). Data access goes
+  through the `Repo` interface (`repo.ts`) with two backends: `memory.ts` (default, zero-config demo) and
+  `postgres.ts` (`DATABASE_URL`; schema in `schema.sql`, plain parameterised SQL, auto-migrates).
+  New rules go in store.ts; a new query goes in both backends and must pass the store tests on both.
+- Rate limits: `src/lib/store/ratelimit.ts` (Redis when `REDIS_URL` is set, else per process).
+- Sign-in: pages and routes only call `currentUser()` (`src/lib/server/session.ts`). `identity.ts` picks
+  `prototype` (own cookie) or `jwt` (ES SSO token, verified with `jose`) from `IDENTITY_PROVIDER`.
+- Jobs: `src/lib/jobs/` (refresh-provider, detect-signals, cleanup), run by `npm run jobs`, or by editors via
+  `POST /api/v1/editor/jobs/:name`. Jobs must be idempotent.
+- Config: see `.env.example`. Never commit real values.
 - Design system: `src/styles/tokens.css` (ES tokens, adapted for the 55+ audience) and `src/styles/app.css`.
+  All font sizes are in rem so the text-size control (A/A+/A++) and couch mode scale everything; spacing
+  stays in px. No inline font sizes; add a class. Icons: `src/components/Icon.tsx` (Lucide, 20/16px).
+  A team crest is a graphic and keeps fixed-px lettering.
   ES fonts only (Roboto, Roboto Condensed), no purple, 4px spacing scale, tokens over literals, one primary
   button per view, 44px minimum targets, 18px reading text, visible focus, labels and aria, light and dark,
   status = colour + word, charts always show the numbers.
 - Copy: plain English, short, no jargon.
 
 ## Checks before asking to push
-- `npm run typecheck` and `npm test` (vitest, `tests/`). Add tests for what you build.
+- `npm run typecheck`, `npm test` (memory store) and `npm run test:pg` (same tests on a throwaway
+  Postgres from `scripts/test-pg.sh`; the cluster lives in `/tmp/fanpulse-pgtest` because the postgres
+  user must be able to read it). Add tests for what you build.
 - `npm run build`, then start the server and run visual QA (below).
 
 ## Mandatory UI quality assurance
 After every frontend change, before calling it done:
-1. `npm run build && npx next start -p 3100`, then `BASE=http://localhost:3100 OUT=qa-shots npm run qa`.
-   It screenshots home, matchup, final matchup and discussion at 375 / 768 / 1024 / 1440 in light and dark,
-   flags horizontal overflow, off-screen elements, clipped text, targets under 44px and console/page errors,
-   then runs the full flow (period switch, sign-in, vote, comment with evidence, incompatible evidence,
-   report, editor moderation and signal draft approval).
+1. `npm run build && FANPULSE_QA_ROUTES=1 npx next start -p 3100`, then
+   `BASE=http://localhost:3100 OUT=qa-shots npm run qa` (add `QA_APPROVE=1` to save baselines).
+   It screenshots home, matchup, final matchup, discussion and glossary at 375 / 768 / 820 / 1024 / 1440
+   in light and dark, plus text size A++ (375, 1440), 200% zoom and couch mode (820). It fails on
+   horizontal overflow, off-screen elements, clipped text, targets under 44px, console/page errors and
+   serious or critical axe (WCAG 2.2 AA) violations, and warns on visual changes against the baseline.
+   Then it runs the full flow (text size persists, error state, one period control, "What's this?",
+   couch mode, period switch, sign-in, vote, comment with evidence, incompatible evidence, report,
+   editor moderation and signal draft approval).
 2. Look at the screenshots yourself; don't rely only on the script.
 3. Fix defects you introduced, re-run, repeat. Don't redesign unrelated sections.
 4. Report: viewports tested, issues found, issues fixed, remaining issues, evidence.

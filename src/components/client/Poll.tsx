@@ -1,11 +1,34 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { PollResults } from "@/lib/store/types";
 import { api, ApiError } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
 import { useAuth } from "./AuthProvider";
 import { NewsletterCard } from "./Newsletter";
+
+/** Count up to the new percentage (ES progress duration); instant under reduced motion. */
+function Tick({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = from.current;
+    from.current = value;
+    if (start === value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(value); return; }
+    const t0 = performance.now();
+    const dur = 420;
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setShown(Math.round(start + (value - start) * eased));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{shown}</>;
+}
 
 export function Results({ poll }: { poll: PollResults }) {
   return (
@@ -14,7 +37,7 @@ export function Results({ poll }: { poll: PollResults }) {
         <div key={o.id} className={`fp-result${poll.myVote === o.id ? " fp-result--mine" : ""}`}>
           <div className="fp-result__row">
             <span>{o.label}{poll.myVote === o.id && <span className="fp-badge fp-badge--brand" style={{ marginLeft: 8 }}>Your vote</span>}</span>
-            <strong>{o.pct}%</strong>
+            <strong><Tick value={o.pct} />%</strong>
           </div>
           <div className="fp-result__bar" aria-hidden="true"><span style={{ width: `${o.pct}%` }} /></div>
           <span className="sr-only">{o.votes} votes</span>

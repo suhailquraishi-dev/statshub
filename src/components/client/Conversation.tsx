@@ -5,6 +5,8 @@ import type { CommentView, ReactionType } from "@/lib/store/types";
 import type { EvidenceRequest, EvidenceSnapshot } from "@/lib/stats/evidence";
 import { api, ApiError, newKey } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
+import { ChartColumn } from "lucide-react";
+import { Icon } from "../Icon";
 import { useAuth } from "./AuthProvider";
 import { EvidenceBuilder, EvidenceCard, type EvidenceOptions } from "./Evidence";
 import { NewsletterCard } from "./Newsletter";
@@ -89,7 +91,7 @@ function Composer({
         <button type="submit" className="fp-btn" disabled={busy}>{busy ? "Posting…" : parentId ? "Post reply" : "Post comment"}</button>
         {!evidence && !building && (
           <button type="button" className="fp-btn" onClick={() => setBuilding(true)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16V9M12 16V5M17 16v-4"/></svg>
+            <Icon icon={ChartColumn} />
             Add a stat
           </button>
         )}
@@ -192,16 +194,20 @@ export function Conversation({
   const [comments, setComments] = useState(initial);
   const [sort, setSort] = useState<Sort>("newest");
   const [loadError, setLoadError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [posted, setPosted] = useState(false);
 
   async function changeSort(s: Sort) {
     setSort(s);
+    setLoading(true);
     try {
       const d = await api<{ comments: CommentView[] }>(`/api/v1/discussions/${discussionId}?sort=${s}`);
       setComments(d.comments);
       setLoadError("");
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : "Couldn't load comments.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -229,8 +235,19 @@ export function Conversation({
         <Composer discussionId={discussionId} gameId={gameId} evidenceOpts={evidenceOpts} onPosted={(c) => { upsert(c); setPosted(true); }} />
       )}
       {posted && <NewsletterCard context="comment" />}
-      {loadError && <p className="fp-alert fp-alert--bad" role="alert">{loadError}</p>}
-      {top.length === 0 ? (
+      {loadError && (
+        <div className="fp-alert fp-alert--bad fp-btn-row" role="alert" style={{ justifyContent: "space-between" }}>
+          <span>{loadError}</span>
+          <button type="button" className="fp-btn fp-btn--sm" onClick={() => changeSort(sort)}>Try again</button>
+        </div>
+      )}
+      {loading && (
+        <div className="fp-stack-sm" aria-busy="true">
+          <p className="sr-only" role="status">Loading comments…</p>
+          {[0, 1, 2].map((i) => <span key={i} className="fp-skeleton fp-skeleton--line" style={{ height: 72 }} aria-hidden="true" />)}
+        </div>
+      )}
+      {loading ? null : top.length === 0 ? (
         <div className="fp-empty">
           <p className="fp-empty__title">No comments yet</p>
           <p>Start the conversation. Adding a stat helps others see where you&apos;re coming from.</p>

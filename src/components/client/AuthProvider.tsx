@@ -22,7 +22,9 @@ export function useAuth() {
   return c;
 }
 
-export function AuthProvider({ initialUser, children }: { initialUser: SessionUser | null; children: React.ReactNode }) {
+export interface AuthConfig { mode: "prototype" | "jwt"; loginUrl?: string; logoutUrl?: string }
+
+export function AuthProvider({ initialUser, config = { mode: "prototype" }, children }: { initialUser: SessionUser | null; config?: AuthConfig; children: React.ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState(initialUser);
   const [reason, setReason] = useState("");
@@ -34,10 +36,17 @@ export function AuthProvider({ initialUser, children }: { initialUser: SessionUs
   useEffect(() => setUser(initialUser), [initialUser]);
 
   const open = useCallback((why: string) => {
+    if (config.mode === "jwt" && config.loginUrl) {
+      // ES SSO: send the visitor to EssentiallySports sign-in and bring them back here.
+      const u = new URL(config.loginUrl, window.location.href);
+      u.searchParams.set("redirect_to", window.location.href);
+      window.location.assign(u.toString());
+      return;
+    }
     setReason(why);
     setError("");
     dialog.current?.showModal();
-  }, []);
+  }, [config.mode, config.loginUrl]);
 
   const requireAuth = useCallback((why: string, then?: (u: SessionUser) => void) => {
     if (user) { then?.(user); return; }
@@ -66,6 +75,10 @@ export function AuthProvider({ initialUser, children }: { initialUser: SessionUs
   }
 
   async function signOut() {
+    if (config.mode === "jwt" && config.logoutUrl) {
+      window.location.assign(config.logoutUrl);
+      return;
+    }
     await api("/api/v1/auth/signout", { method: "POST" });
     setUser(null);
     router.refresh();
@@ -90,7 +103,7 @@ export function AuthProvider({ initialUser, children }: { initialUser: SessionUs
             <span className="fp-hint">Shown next to your comments. Your email is never shown.</span>
           </div>
           {error && <p id="si-err" className="fp-error" role="alert">{error}</p>}
-          <p className="fp-hint">Prototype sign-in: no email is sent. Creating an account does not sign you up for newsletters.</p>
+          <p className="fp-hint">We only use your email to sign you in. It is never shown to other fans, never sold, and creating an account does not sign you up for newsletters. <a href="/fanpulse/privacy">How we use your data</a>. Prototype sign-in: no email is sent.</p>
           <div className="fp-btn-row">
             <button className="fp-btn fp-btn--primary" type="submit" disabled={busy}>{busy ? "Signing in…" : "Continue"}</button>
             <button className="fp-btn fp-btn--ghost" type="button" onClick={() => dialog.current?.close()}>Cancel</button>

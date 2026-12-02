@@ -8,6 +8,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!id.startsWith("poll_")) throw new FanPulseError("not_found", "Poll not found.");
     const me = await currentUser();
     const b = await body<{ optionId: string }>(req);
-    return ok({ poll: vote(me?.id ?? null, id.slice(5), String(b.optionId ?? "")) });
+    return ok({ poll: await vote(me?.id ?? null, id.slice(5), String(b.optionId ?? "")) });
   });
 }

@@ -10,6 +10,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const me = await currentUser();
     const b = await body<{ action: (typeof ACTIONS)[number] }>(req);
     if (!ACTIONS.includes(b.action)) throw new FanPulseError("invalid", "Unknown action.");
-    return ok({ discussion: moderateDiscussion(me?.id ?? "", id, b.action) });
+    return ok({ discussion: await moderateDiscussion(me?.id ?? "", id, b.action) });
   });
 }

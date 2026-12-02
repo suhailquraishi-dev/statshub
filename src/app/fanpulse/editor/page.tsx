@@ -5,7 +5,7 @@ import { currentUser } from "@/lib/server/session";
 import { auditLog, commentCount, listDiscussions, moderationQueue, pollResults } from "@/lib/store/store";
 import { findSignals } from "@/lib/stats/signals";
 import { discussionPath } from "@/lib/server/view";
-import { DemoBanner, SiteFooter, SiteHeader } from "@/components/Shell";
+import { SiteChrome, SiteFooter } from "@/components/Shell";
 import { CreateDiscussion, DiscussionActions, CommentActions, SignalDraft } from "@/components/client/Editor";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +18,11 @@ export default async function EditorPage() {
   if (!user || user.role !== "editor") {
     return (
       <>
-        <SiteHeader user={user} current="editor" />
+        <SiteChrome user={user} current="editor" />
         <main id="main" className="fp-main">
           <div className="fp-container">
             <div className="fp-card fp-empty">
-              <h1 className="fp-page-title" style={{ fontSize: 32 }}>Editor tools</h1>
+              <h1 className="fp-page-title fp-page-title--sm">Editor tools</h1>
               <p>{user ? "Your account doesn't have editor access." : "Sign in with an EssentiallySports email to use editor tools."}</p>
               <Link href="/fanpulse" className="fp-btn">Back to FanPulse</Link>
             </div>
@@ -32,11 +32,14 @@ export default async function EditorPage() {
     );
   }
   const p = getProvider();
-  const pending = listDiscussions({ statuses: ["pending"] });
-  const live = listDiscussions({ statuses: ["published", "locked"] });
-  const queue = moderationQueue(user.id);
+  const [pending, liveRaw, queue] = await Promise.all([
+    listDiscussions({ statuses: ["pending"] }),
+    listDiscussions({ statuses: ["published", "locked"] }),
+    moderationQueue(user.id),
+  ]);
+  const live = await Promise.all(liveRaw.map(async (d) => ({ ...d, votes: (await pollResults(d.id)).total, comments: await commentCount(d.id) })));
   const signals = findSignals(p).slice(0, 6);
-  const log = auditLog(user.id, 25);
+  const log = await auditLog(user.id, 25);
   const label = (gameId: string) => {
     const g = p.game(gameId)!;
     return `${p.team(g.awayTeamId)!.name} at ${p.team(g.homeTeamId)!.name}`;
@@ -45,8 +48,7 @@ export default async function EditorPage() {
 
   return (
     <>
-      <SiteHeader user={user} current="editor" />
-      <DemoBanner />
+      <SiteChrome user={user} current="editor" />
       <main id="main" className="fp-main">
         <div className="fp-container fp-stack">
           <div className="fp-hero">
@@ -128,8 +130,8 @@ export default async function EditorPage() {
                     <tr key={d.id}>
                       <td><Link href={discussionPath(d)}>{d.question}</Link> {d.featured && <span className="fp-badge fp-badge--brand">Featured</span>} {d.status === "locked" && <span className="fp-badge">Closed</span>}</td>
                       <td>{label(d.gameId)}</td>
-                      <td>{pollResults(d.id).total}</td>
-                      <td>{commentCount(d.id)}</td>
+                      <td>{d.votes}</td>
+                      <td>{d.comments}</td>
                       <td><DiscussionActions id={d.id} status={d.status} featured={d.featured} /></td>
                     </tr>
                   ))}

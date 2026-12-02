@@ -5,7 +5,7 @@ import { getProvider } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { discussionPath, evidenceOptions, matchupPath, matchupView, parseDiscussionParam } from "@/lib/server/view";
 import { commentCount, getDiscussion, isFollowing, listComments, pollResults } from "@/lib/store/store";
-import { DemoBanner, Freshness, SiteFooter, SiteHeader } from "@/components/Shell";
+import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { AdSlot, RelatedCoverage } from "@/components/Misc";
 import { Crest } from "@/components/Team";
 import { PeriodProvider, PeriodToggle, QuickStats } from "@/components/client/Stats";
@@ -20,17 +20,17 @@ type Params = { params: Promise<{ param: string }> };
 /** Pages with fewer than this many visible comments are noindexed as thin (PRD §14). */
 const INDEX_MIN_COMMENTS = 3;
 
-function load(param: string) {
-  const d = getDiscussion(parseDiscussionParam(param));
+async function load(param: string) {
+  const d = await getDiscussion(parseDiscussionParam(param));
   if (!d || d.status === "pending" || d.status === "archived") return null;
   return d;
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { param } = await params;
-  const d = load(param);
+  const d = await load(param);
   if (!d) return { title: "Discussion not found" };
-  const thin = commentCount(d.id) < INDEX_MIN_COMMENTS;
+  const thin = (await commentCount(d.id)) < INDEX_MIN_COMMENTS;
   return {
     title: d.question,
     description: d.context,
@@ -41,14 +41,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function DiscussionPage({ params }: Params) {
   const { param } = await params;
-  const d = load(param);
+  const d = await load(param);
   if (!d) notFound();
   // Old or edited slugs resolve to the canonical URL.
   if (param !== `${d.id}-${d.slug}`) permanentRedirect(discussionPath(d));
   const user = await currentUser();
   const v = matchupView(d.gameId)!;
   const p = getProvider();
-  const comments = listComments(d.id, user?.id);
+  const [comments, nComments, poll, following] = await Promise.all([listComments(d.id, user?.id), commentCount(d.id), pollResults(d.id, user?.id), isFollowing(user?.id, d.id)]);
   const locked = d.status === "locked";
   const jsonLd = {
     "@context": "https://schema.org",
@@ -57,13 +57,12 @@ export default async function DiscussionPage({ params }: Params) {
     text: d.context,
     datePublished: d.createdAt,
     author: { "@type": "Organization", name: "EssentiallySports" },
-    interactionStatistic: { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: commentCount(d.id) },
+    interactionStatistic: { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: nComments },
   };
 
   return (
     <>
-      <SiteHeader user={user} />
-      <DemoBanner />
+      <SiteChrome user={user} />
       <main id="main" className="fp-main">
         <PageView event="discussion_viewed" props={{ matchup: d.gameId, discussion: d.id }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -83,8 +82,8 @@ export default async function DiscussionPage({ params }: Params) {
                   <h1 id="q" className="fp-page-title">{d.question}</h1>
                   <p className="fp-lede">{d.context}</p>
                   <p className="fp-hint">Question by ES Editorial, based on the stats below. Results reflect FanPulse voters, not all fans.</p>
-                  <Poll discussionId={d.id} question={d.question} initial={pollResults(d.id, user?.id)} locked={locked} gameId={d.gameId} />
-                  <div className="fp-btn-row"><FollowButton discussionId={d.id} initial={isFollowing(user?.id, d.id)} /></div>
+                  <Poll discussionId={d.id} question={d.question} initial={poll} locked={locked} gameId={d.gameId} />
+                  <div className="fp-btn-row"><FollowButton discussionId={d.id} initial={following} /></div>
                 </section>
 
                 <section className="fp-card" aria-labelledby="stats-h">

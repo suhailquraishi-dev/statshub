@@ -6,6 +6,6 @@ export async function POST(req: Request) {
   return handle(async () => {
     const me = await currentUser();
     const b = await body<{ discussionId: string }>(req);
-    return ok({ following: toggleFollow(me?.id ?? null, String(b.discussionId ?? "")) });
+    return ok({ following: await toggleFollow(me?.id ?? null, String(b.discussionId ?? "")) });
   });
 }

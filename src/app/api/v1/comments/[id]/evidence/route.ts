@@ -9,7 +9,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { id } = await params;
     const me = await currentUser();
     const b = await body<EvidenceRequest>(req);
-    const c = attachEvidence(me?.id ?? null, id, createEvidenceSnapshot(getProvider(), b));
+    const c = await attachEvidence(me?.id ?? null, id, createEvidenceSnapshot(getProvider(), b));
     return ok({ evidence: c.evidence }, { status: 201 });
   });
 }

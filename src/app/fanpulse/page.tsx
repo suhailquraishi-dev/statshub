@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getProvider } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { matchupPath, rankedDiscussions } from "@/lib/server/view";
-import { DemoBanner, Freshness, SiteFooter, SiteHeader } from "@/components/Shell";
+import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { Crest, kickoff, record } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
@@ -16,13 +16,12 @@ export default async function Home() {
   const games = p.games();
   const upcoming = games.filter((g) => g.status === "scheduled");
   const recent = games.filter((g) => g.status === "final");
-  const discussions = rankedDiscussions(user?.id);
+  const discussions = await rankedDiscussions(user?.id);
   const teamGame = (teamId: string) => upcoming.find((g) => g.homeTeamId === teamId || g.awayTeamId === teamId) ?? games.find((g) => g.homeTeamId === teamId || g.awayTeamId === teamId);
 
   return (
     <>
-      <SiteHeader user={user} current="home" />
-      <DemoBanner />
+      <SiteChrome user={user} current="home" />
       <main id="main" className="fp-main">
         <PageView props={{ page: "home" }} />
         <div className="fp-container fp-stack">
@@ -50,7 +49,7 @@ export default async function Home() {
                         </div>
                       ))}
                     </div>
-                    <span className="fp-card-title" style={{ fontSize: 18, color: "var(--es-brand-text)" }}>Compare the stats →</span>
+                    <span className="fp-link-cta">Compare the stats →</span>
                   </Link>
                 );
               })}
@@ -71,13 +70,13 @@ export default async function Home() {
             </section>
             <aside className="fp-aside" aria-label="More">
               <section className="fp-card" aria-labelledby="teams-title">
-                <h2 id="teams-title" className="fp-section-title" style={{ fontSize: 22, marginBottom: 12 }}>Find your team</h2>
+                <h2 id="teams-title" className="fp-section-title fp-section-title--sm">Find your team</h2>
                 <div className="fp-team-chips">
                   {p.teams().map((t) => {
                     const g = teamGame(t.id);
                     return g ? (
-                      <Link key={t.id} href={matchupPath(g.id)} className="fp-team-chip" aria-label={`${t.city} ${t.name}: this week's matchup`}>
-                        <Crest team={t} size="sm" /> {t.name}
+                      <Link key={t.id} href={matchupPath(g.id)} className="fp-team-chip">
+                        <Crest team={t} size="sm" /> {t.name}<span className="sr-only">: {t.city} {t.name}, this week&apos;s matchup</span>
                       </Link>
                     ) : null;
                   })}
@@ -86,7 +85,7 @@ export default async function Home() {
               </section>
               {recent.length > 0 && (
                 <section className="fp-card" aria-labelledby="recent-title">
-                  <h2 id="recent-title" className="fp-section-title" style={{ fontSize: 22, marginBottom: 12 }}>Final scores</h2>
+                  <h2 id="recent-title" className="fp-section-title fp-section-title--sm">Final scores</h2>
                   <ul className="fp-list">
                     {recent.map((g) => {
                       const home = p.team(g.homeTeamId)!;

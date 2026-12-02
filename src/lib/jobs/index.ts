@@ -1,0 +1,80 @@
+import { getProvider } from "@/lib/data/provider";
+import { findSignals } from "@/lib/stats/signals";
+import { createDiscussion, FanPulseError, repo } from "@/lib/store/store";
+import { STAFF_USER } from "@/lib/store/seed";
+import { clearLocalRateLimits } from "@/lib/store/ratelimit";
+
+/**
+ * Background jobs. Deliberately simple: each job is an idempotent async
+ * function. scripts/jobs.ts runs them on intervals; editors can trigger one
+ * from POST /api/v1/editor/jobs/:name. A real queue can replace the runner
+ * later without changing the jobs.
+ */
+export interface JobResult { job: string; ok: boolean; summary: string; at: string }
+
+export interface Job {
+  name: string;
+  /** How often scripts/jobs.ts runs it. */
+  everyMs: number;
+  run(): Promise<string>;
+}
+
+export const JOBS: Job[] = [
+  {
+    name: "refresh-provider",
+    everyMs: 10 * 60_000,
+    async run() {
+      const p = getProvider();
+      const f = p.freshness();
+      const ageMin = Math.round((Date.now() - Date.parse(f.ingestedAt)) / 60000);
+      const stale = ageMin > f.staleAfterMinutes;
+      if (stale) console.warn(`[jobs] stats are stale: ${ageMin} min old (limit ${f.staleAfterMinutes}). Source: ${f.source}`);
+      // A licensed provider adapter fetches and validates here; the demo provider has nothing to fetch.
+      return `${f.source}: ${ageMin} min old${stale ? " (STALE)" : ""}, ${p.games().length} games`;
+    },
+  },
+  {
+    name: "detect-signals",
+    everyMs: 60 * 60_000,
+    async run() {
+      const signals = findSignals(getProvider()).slice(0, 10);
+      let created = 0, skipped = 0;
+      for (const s of signals) {
+        if (await repo().discussionBySignal(s.id)) { skipped++; continue; }
+        try {
+          // Drafts only: an editor must approve before anyone sees them (PRD §8).
+          await createDiscussion(STAFF_USER.id, {
+            gameId: s.gameId, question: s.draftQuestion, context: s.summary, options: s.draftOptions,
+            statCodes: [s.metricCode], period: "last5", source: "signal", signalId: s.id,
+          });
+          created++;
+        } catch (e) {
+          if (e instanceof FanPulseError && e.code === "invalid") { skipped++; continue; }
+          throw e;
+        }
+      }
+      return `${created} new draft${created === 1 ? "" : "s"}, ${skipped} already handled`;
+    },
+  },
+  {
+    name: "cleanup",
+    everyMs: 60 * 60_000,
+    async run() {
+      const keys = await repo().idemCleanup(24 * 3600_000);
+      const limits = clearLocalRateLimits();
+      return `removed ${keys} idempotency keys, ${limits} rate-limit buckets`;
+    },
+  },
+];
+
+export async function runJob(name: string): Promise<JobResult> {
+  const job = JOBS.find((j) => j.name === name);
+  if (!job) throw new FanPulseError("not_found", `Unknown job: ${name}`);
+  const at = new Date().toISOString();
+  try {
+    return { job: name, ok: true, summary: await job.run(), at };
+  } catch (e) {
+    console.error(`[jobs] ${name} failed`, e);
+    return { job: name, ok: false, summary: (e as Error).message, at };
+  }
+}

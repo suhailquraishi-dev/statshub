@@ -8,7 +8,7 @@ export function AdSlot({ wide }: { wide?: boolean }) {
 export function RelatedCoverage({ articles }: { articles: Article[] }) {
   return (
     <section className="fp-card" aria-labelledby="related-title">
-      <h2 id="related-title" className="fp-section-title" style={{ fontSize: 22, marginBottom: 12 }}>Related coverage</h2>
+      <h2 id="related-title" className="fp-section-title fp-section-title--sm">Related coverage</h2>
       {articles.length === 0 ? (
         <p className="fp-meta">No related stories yet.</p>
       ) : (

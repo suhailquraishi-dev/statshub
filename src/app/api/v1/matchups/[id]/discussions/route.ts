@@ -6,6 +6,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   return handle(async () => {
     const { id } = await params;
     const me = await currentUser();
-    return ok({ discussions: discussionCards({ gameId: id, viewerId: me?.id }).map((c) => ({ ...c.discussion, comments: c.comments, poll: c.poll })) });
+    return ok({ discussions: (await discussionCards({ gameId: id, viewerId: me?.id })).map((c) => ({ ...c.discussion, comments: c.comments, poll: c.poll })) });
   });
 }

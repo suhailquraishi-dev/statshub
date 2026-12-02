@@ -42,22 +42,23 @@ export interface DiscussionCard {
   game: Game;
 }
 
-export function discussionCards(opts: { gameId?: string; viewerId?: string | null } = {}): DiscussionCard[] {
+export async function discussionCards(opts: { gameId?: string; viewerId?: string | null } = {}): Promise<DiscussionCard[]> {
   const p = getProvider();
-  return listDiscussions({ gameId: opts.gameId }).map((d) => {
+  const list = await listDiscussions({ gameId: opts.gameId });
+  return Promise.all(list.map(async (d) => {
     const game = p.game(d.gameId)!;
-    return { discussion: d, comments: commentCount(d.id), poll: pollResults(d.id, opts.viewerId), game, home: p.team(game.homeTeamId)!, away: p.team(game.awayTeamId)! };
-  });
+    const [comments, poll] = await Promise.all([commentCount(d.id), pollResults(d.id, opts.viewerId)]);
+    return { discussion: d, comments, poll, game, home: p.team(game.homeTeamId)!, away: p.team(game.awayTeamId)! };
+  }));
 }
 
-export function rankedDiscussions(viewerId?: string | null): DiscussionCard[] {
-  return discussionCards({ viewerId })
-    .map((c) => {
-      const s = participationStats(c.discussion.id);
-      return { c, score: rankScore({ ...s, relevance: 0.5, significance: 0.5, createdAt: c.discussion.createdAt, featured: c.discussion.featured }) };
-    })
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.c);
+export async function rankedDiscussions(viewerId?: string | null): Promise<DiscussionCard[]> {
+  const cards = await discussionCards({ viewerId });
+  const scored = await Promise.all(cards.map(async (c) => {
+    const s = await participationStats(c.discussion.id);
+    return { c, score: rankScore({ ...s, relevance: 0.5, significance: 0.5, createdAt: c.discussion.createdAt, featured: c.discussion.featured }) };
+  }));
+  return scored.sort((a, b) => b.score - a.score).map((x) => x.c);
 }
 
 export function discussionPath(d: Pick<Discussion, "id" | "slug">) {

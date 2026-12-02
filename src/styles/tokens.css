@@ -113,21 +113,28 @@
   /* Motion */
   --es-ease: cubic-bezier(.22, .8, .24, 1);
   --es-dur: 160ms;
+  --es-dur-press: 140ms;
   --es-dur-fill: 200ms;
   --es-dur-progress: 420ms;
 
+  /* Text size: A / A+ / A++ (TextSize control) and couch mode multiply the
+     root font size; every font size below is in rem, so it all scales, and a
+     reader's own browser font setting is respected too. Spacing stays in px. */
+  --fp-text-scale: 1;
+  --fp-couch-scale: 1;
+
   /* Type scale (18px reading base for the 55+ audience) */
-  --fp-type-page-title: 40px;
-  --fp-type-page-title-phone: 32px;
-  --fp-type-section: 26px;
-  --fp-type-section-phone: 24px;
-  --fp-type-card-title: 22px;
-  --fp-type-number: 36px;
-  --fp-type-number-phone: 30px;
-  --fp-type-body: 18px;
-  --fp-type-control: 18px;
-  --fp-type-meta: 16px;
-  --fp-type-eyebrow: 14px;
+  --fp-type-page-title: 2.5rem;
+  --fp-type-page-title-phone: 2rem;
+  --fp-type-section: 1.625rem;
+  --fp-type-section-phone: 1.5rem;
+  --fp-type-card-title: 1.375rem;
+  --fp-type-number: 2.25rem;
+  --fp-type-number-phone: 1.875rem;
+  --fp-type-body: 1.125rem;
+  --fp-type-control: 1.125rem;
+  --fp-type-meta: 1rem;
+  --fp-type-eyebrow: 0.875rem;
   --fp-line-body: 1.6;
 
   /* AI-only gradient (reserved for future AI summaries, F10) */
@@ -166,3 +173,7 @@
   --es-shadow-float: 0 0 0 1px var(--es-slate-600), 0 12px 32px -12px rgb(0 0 0 / .6);
   --ais-gradient-soft: linear-gradient(120deg, rgb(10 125 250 / .18), rgb(84 164 251 / .14) 50%, rgb(0 179 230 / .16));
 }
+
+:root[data-text="lg"] { --fp-text-scale: 1.15; }
+:root[data-text="xl"] { --fp-text-scale: 1.3; }
+:root[data-couch="on"] { --fp-couch-scale: 1.3; }

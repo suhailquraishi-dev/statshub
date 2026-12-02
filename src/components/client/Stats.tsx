@@ -20,7 +20,7 @@ export function PeriodProvider({ gameId, children }: { gameId: string; children:
   return <PeriodCtx.Provider value={{ period, setPeriod, gameId }}>{children}</PeriodCtx.Provider>;
 }
 
-function usePeriod() {
+export function usePeriod() {
   const c = useContext(PeriodCtx);
   if (!c) throw new Error("usePeriod outside PeriodProvider");
   return c;
@@ -55,7 +55,7 @@ export function ComparisonTable({ c, home, away, caption }: { c: Comparison; hom
       <thead>
         <tr>
           <th scope="col" className="fp-compare__val fp-compare__val--home">{home.abbr}</th>
-          <th scope="col" style={{ textAlign: "center" }}>Stat</th>
+          <th scope="col" className="fp-compare__head-stat">Stat</th>
           <th scope="col" className="fp-compare__val fp-compare__val--away">{away.abbr}</th>
         </tr>
       </thead>
@@ -66,11 +66,18 @@ export function ComparisonTable({ c, home, away, caption }: { c: Comparison; hom
           return (
             <tr key={r.metric.code}>
               <td className="fp-compare__val fp-compare__val--home">
-                {r.homeText}
+                <span className="fp-compare__abbr" aria-hidden="true">{home.abbr}</span>
+                <span className="fp-compare__num">{r.homeText}</span>
                 {r.edge === "home" && <span className="fp-compare__edge">✓ Edge</span>}
               </td>
-              <th scope="row" className="fp-compare__metric" style={{ textAlign: "center" }}>
-                {r.metric.short}
+              <th scope="row" className="fp-compare__metric">
+                <details className="fp-explain">
+                  <summary>
+                    <span>{r.metric.short}</span>
+                    <span className="fp-explain__hint">What&apos;s this?</span>
+                  </summary>
+                  <p>{r.metric.meaning} <a href={`/fanpulse/glossary#${r.metric.code}`}>All stat definitions</a></p>
+                </details>
                 <small>{r.metric.higherIsBetter ? "Higher is better" : "Lower is better"}</small>
                 <div className="fp-bars" aria-hidden="true">
                   <div className="fp-bar fp-bar--home"><span style={{ width: w(r.home) }} /></div>
@@ -78,7 +85,8 @@ export function ComparisonTable({ c, home, away, caption }: { c: Comparison; hom
                 </div>
               </th>
               <td className="fp-compare__val fp-compare__val--away">
-                {r.awayText}
+                <span className="fp-compare__abbr" aria-hidden="true">{away.abbr}</span>
+                <span className="fp-compare__num">{r.awayText}</span>
                 {r.edge === "away" && <span className="fp-compare__edge">✓ Edge</span>}
               </td>
             </tr>

@@ -1,7 +1,12 @@
 import { getProvider } from "@/lib/data/provider";
 import { formatValue, PERIOD_LABEL, teamMetric } from "@/lib/data/metrics";
 import type { Period } from "@/lib/data/types";
-import type { Discussion } from "./types";
+import type { Discussion, User } from "./types";
+
+export const STAFF_USER: User = {
+  id: "u_es_editorial", email: "editorial@essentiallysports.com", displayName: "ES Editorial",
+  role: "editor", createdAt: "2026-11-01T00:00:00.000Z", suspended: false,
+};
 
 /**
  * Editorial starter questions. Context sentences are computed from provider

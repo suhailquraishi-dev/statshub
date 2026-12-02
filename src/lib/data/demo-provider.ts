@@ -12,6 +12,16 @@ import type { StatsProvider } from "./provider";
 const SEASON = 2026;
 const LOADED_AT = Date.now() - 95 * 60 * 1000; // pretend the last refresh was 95 min ago
 
+/** Demo kickoffs are relative to today so the prototype never shows a past game as "upcoming":
+ *  this week's games are next Sunday (US Eastern, as UTC), last week's final was last Sunday. */
+function sundayUtc(offsetWeeks: number, hourUtc: number, minute = 0): string {
+  const d = new Date(LOADED_AT);
+  d.setUTCHours(0, 0, 0, 0);
+  const daysToSunday = (7 - d.getUTCDay()) % 7 || 7;
+  d.setUTCDate(d.getUTCDate() + daysToSunday + offsetWeeks * 7);
+  return new Date(d.getTime() + (hourUtc * 60 + minute) * 60_000).toISOString();
+}
+
 const TEAMS: Team[] = [
   { id: "hcm", providerId: "demo-t-01", city: "Harbor City", name: "Mariners", abbr: "HCM", colors: ["#0B3D5C", "#E8B23A"], record: { w: 8, l: 3, t: 0 } },
   { id: "rvh", providerId: "demo-t-02", city: "Red Valley", name: "Hawks", abbr: "RVH", colors: ["#A3201E", "#1E1E1E"], record: { w: 7, l: 4, t: 0 } },
@@ -22,10 +32,10 @@ const TEAMS: Team[] = [
 ];
 
 const GAMES: Game[] = [
-  { id: "2026-w12-hcm-rvh", providerId: "demo-g-1201", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: "2026-11-22T18:00:00Z", venue: "Harbor City Stadium", homeTeamId: "hcm", awayTeamId: "rvh", status: "scheduled" },
-  { id: "2026-w12-mfb-lsp", providerId: "demo-g-1202", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: "2026-11-22T21:25:00Z", venue: "Mesa Flats Field", homeTeamId: "mfb", awayTeamId: "lsp", status: "scheduled" },
-  { id: "2026-w12-gcr-nps", providerId: "demo-g-1203", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: "2026-11-23T01:20:00Z", venue: "Gulf Coast Dome", homeTeamId: "gcr", awayTeamId: "nps", status: "scheduled" },
-  { id: "2026-w11-rvh-mfb", providerId: "demo-g-1104", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: "2026-11-15T18:00:00Z", venue: "Red Valley Park", homeTeamId: "rvh", awayTeamId: "mfb", status: "final", score: { home: 20, away: 24 } },
+  { id: "2026-w12-hcm-rvh", providerId: "demo-g-1201", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 18), venue: "Harbor City Stadium", homeTeamId: "hcm", awayTeamId: "rvh", status: "scheduled" },
+  { id: "2026-w12-mfb-lsp", providerId: "demo-g-1202", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 21, 25), venue: "Mesa Flats Field", homeTeamId: "mfb", awayTeamId: "lsp", status: "scheduled" },
+  { id: "2026-w12-gcr-nps", providerId: "demo-g-1203", competition: "NFL", season: SEASON, seasonType: "regular", week: 12, kickoff: sundayUtc(0, 25, 20), venue: "Gulf Coast Dome", homeTeamId: "gcr", awayTeamId: "nps", status: "scheduled" },
+  { id: "2026-w11-rvh-mfb", providerId: "demo-g-1104", competition: "NFL", season: SEASON, seasonType: "regular", week: 11, kickoff: sundayUtc(-1, 18), venue: "Red Valley Park", homeTeamId: "rvh", awayTeamId: "mfb", status: "final", score: { home: 20, away: 24 } },
 ];
 
 const PAST: PastMeeting[] = [

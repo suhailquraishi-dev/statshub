@@ -1,22 +1,31 @@
-// Visual QA: screenshots every page at 375/768/1024/1440 in light and dark,
-// flags horizontal overflow, clipped text and tap targets under 44px, then
-// runs the core participation flow end to end.
-// Usage: BASE=http://localhost:3100 node scripts/visual-qa.mjs
+// Visual QA: screenshots every page at 375/768/820/1024/1440 in light and dark,
+// flags horizontal overflow, clipped text, tap targets under 44px, console
+// errors and axe accessibility violations (serious/critical fail the run);
+// then text size A++, 200% zoom and couch mode passes; then the core
+// participation flow end to end. Baseline diffs warn on visual changes.
+// Usage: BASE=http://localhost:3100 OUT=qa-shots node scripts/visual-qa.mjs
+//        QA_APPROVE=1 ... saves the current shots as the baseline.
+// The server needs FANPULSE_QA_ROUTES=1 for the error-state check.
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(require.resolve("playwright", { paths: [process.env.NODE_PATH ?? "", "/usr/lib/node_modules", "/usr/local/lib/node_modules"] }))); }
-import { mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+const { AxeBuilder } = require("@axe-core/playwright");
+const { PNG } = require("pngjs");
+const pixelmatch = (await import("pixelmatch")).default;
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const OUT = process.env.OUT ?? "qa-shots";
 mkdirSync(OUT, { recursive: true });
-const WIDTHS = [375, 768, 1024, 1440];
+const WIDTHS = [375, 768, 820, 1024, 1440];
 const ALL_PAGES = [
   ["home", "/fanpulse"],
   ["matchup", "/fanpulse/nfl/matchups/2026-w12-hcm-rvh"],
   ["matchup-final", "/fanpulse/nfl/matchups/2026-w11-rvh-mfb"],
   ["discussion", "/fanpulse/nfl/discussions/d103-can-the-pioneers-defense-slow-down-the-bison"],
+  ["glossary", "/fanpulse/glossary"],
 ];
 const PAGES = process.env.ONLY ? ALL_PAGES.filter(([n]) => process.env.ONLY.split(",").includes(n)) : ALL_PAGES;
 // Animations are disabled through prefers-reduced-motion (the app honours it), not by injecting styles mid-hydration.
@@ -30,9 +39,11 @@ async function audit(page) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       const cs = getComputedStyle(el);
-      if (cs.visibility === "hidden" || el.closest(".sr-only, dialog:not([open]), .skip-link")) continue;
+      if (cs.visibility === "hidden" || el.closest(".sr-only, dialog:not([open]), .skip-link, details:not([open]) > :not(summary)")) continue;
+      // Visually hidden text (screen-reader only) is 1x1 and clipped on purpose.
+      if (r.width <= 1 && r.height <= 1) continue;
       if (r.right > doc.clientWidth + 1 && !el.closest(".fp-table-wrap, .fp-tabs")) issues.push(`off-screen right: <${el.tagName.toLowerCase()} class="${el.className}"> ${Math.round(r.right)}px`);
-      const interactive = el.matches("button, a.fp-btn, select, input:not([type=radio]):not([type=checkbox]), textarea, [role=tab], [role=radio]");
+      const interactive = el.matches("button, a.fp-btn, summary, select, input:not([type=radio]):not([type=checkbox]), textarea, [role=tab], [role=radio]");
       if (interactive && (r.height < 44 || (r.width < 44 && !el.matches("a:not(.fp-btn)")))) issues.push(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`);
       if ((cs.overflow === "hidden" || cs.textOverflow === "ellipsis") && el.scrollWidth > el.clientWidth + 1 && el.children.length === 0 && el.textContent.trim()) issues.push(`clipped text: "${el.textContent.trim().slice(0, 40)}"`);
     }
@@ -40,8 +51,19 @@ async function audit(page) {
   });
 }
 
+async function axe(page) {
+  const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  return res.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `axe ${v.impact}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target?.join(" ")}`);
+}
+
 const browser = await chromium.launch();
 let problems = 0;
+const report = (label, issues) => {
+  if (issues.length) { problems += issues.length; console.log(`✗ ${label}\n   ${issues.join("\n   ")}`); }
+  else console.log(`✓ ${label}`);
+};
 for (const theme of ["light", "dark"]) {
   for (const w of WIDTHS) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "reduce" });
@@ -59,17 +81,59 @@ for (const theme of ["light", "dark"]) {
         writeFileSync(`${OUT}/dump-server-${name}-${w}-${theme}.html`, docHtml);
         writeFileSync(`${OUT}/dump-client-${name}-${w}-${theme}.html`, await page.evaluate(() => document.documentElement.outerHTML));
       }
-      const issues = await audit(page);
+      const issues = [...(await audit(page)), ...(await axe(page))];
       if (errors.length) issues.push(...errors.splice(0).map((e) => `console: ${e.slice(0, 120)}`));
-      if (issues.length) { problems += issues.length; console.log(`✗ ${name} ${w} ${theme}\n   ${issues.join("\n   ")}`); }
-      else console.log(`✓ ${name} ${w} ${theme}`);
+      report(`${name} ${w} ${theme}`, issues);
       if (theme === "light" || w === 375 || w === 1440) await page.screenshot({ path: `${OUT}/${name}-${w}-${theme}.png`, fullPage: true });
     }
     await ctx.close();
   }
 }
 
-if (process.env.ONLY) { await browser.close(); console.log(problems + " issues"); process.exit(0); }
+// Extra passes for older readers: text size A++, 200% browser zoom (a 1440px
+// screen at 200% lays out like 720px at 2x), and couch mode on a tablet.
+const EXTRA = [
+  { label: "A++", w: 375, text: "xl" }, { label: "A++", w: 1440, text: "xl" },
+  { label: "zoom200", w: 720, h: 450, dsf: 2 },
+  { label: "couch", w: 820, couch: true },
+];
+for (const x of EXTRA) {
+  const ctx = await browser.newContext({ viewport: { width: x.w, height: x.h ?? 900 }, deviceScaleFactor: x.dsf ?? 1, reducedMotion: "reduce" });
+  if (x.text) await ctx.addInitScript((t) => { try { localStorage.setItem("fp-text", t); } catch {} }, x.text);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const [name, p] of PAGES.filter(([n]) => !x.couch || n.startsWith("matchup"))) {
+    await page.goto(BASE + p, { waitUntil: "networkidle" });
+    if (x.couch) {
+      await page.getByRole("button", { name: "Couch mode" }).click();
+      await page.waitForFunction(() => document.documentElement.dataset.couch === "on");
+    }
+    const issues = [...(await audit(page)), ...(await axe(page)), ...errors.splice(0).map((e) => `page error: ${e.slice(0, 120)}`)];
+    report(`${name} ${x.label} ${x.w}`, issues);
+    await page.screenshot({ path: `${OUT}/${name}-${x.label}-${x.w}.png`, fullPage: true });
+  }
+  await ctx.close();
+}
+
+// Baselines: warn (don't fail) on visual change; demo timestamps move.
+const BASE_DIR = path.join(OUT, "baseline");
+if (process.env.QA_APPROVE) {
+  mkdirSync(BASE_DIR, { recursive: true });
+  for (const f of readdirSync(OUT).filter((f) => f.endsWith(".png"))) copyFileSync(path.join(OUT, f), path.join(BASE_DIR, f));
+  console.log(`Saved ${readdirSync(BASE_DIR).length} baseline shots.`);
+} else if (existsSync(BASE_DIR)) {
+  for (const f of readdirSync(OUT).filter((f) => f.endsWith(".png") && existsSync(path.join(BASE_DIR, f)))) {
+    const a = PNG.sync.read(readFileSync(path.join(OUT, f)));
+    const b = PNG.sync.read(readFileSync(path.join(BASE_DIR, f)));
+    if (a.width !== b.width || a.height !== b.height) { console.log(`  ~ ${f}: size changed ${b.width}x${b.height} → ${a.width}x${a.height}`); continue; }
+    const diff = pixelmatch(a.data, b.data, null, a.width, a.height, { threshold: 0.1 });
+    const pct = (diff / (a.width * a.height)) * 100;
+    if (pct > 0.5) console.log(`  ~ ${f}: ${pct.toFixed(2)}% pixels changed vs baseline`);
+  }
+}
+
+if (process.env.ONLY) { await browser.close(); console.log(problems + " issues"); process.exit(problems ? 1 : 0); }
 // End-to-end flow at phone width (keyboard and touch sized)
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
 const page = await ctx.newPage();
@@ -77,7 +141,35 @@ const step = (s) => console.log(`  → ${s}`);
 const flowErrors = [];
 page.on("pageerror", (e) => flowErrors.push(e.message));
 try {
+  step("text size persists across pages");
+  await page.goto(BASE + "/fanpulse", { waitUntil: "networkidle" });
+  await page.locator(".fp-menu > summary").click();
+  await page.getByRole("radio", { name: /Extra large/ }).click();
+  await page.goto(BASE + "/fanpulse/glossary", { waitUntil: "networkidle" });
+  if ((await page.evaluate(() => document.documentElement.dataset.text)) !== "xl") throw new Error("text size did not persist");
+  await page.locator(".fp-menu > summary").click();
+  await page.getByRole("radio", { name: /Standard/ }).click();
+
+  step("error state renders with Try again");
+  await page.goto(BASE + "/fanpulse/qa-error", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Try again" }).waitFor({ timeout: 5000 });
+  flowErrors.length = 0; // the intentional error is expected here
+
   await page.goto(BASE + "/fanpulse/nfl/matchups/2026-w12-hcm-rvh", { waitUntil: "networkidle" });
+  step("one period control on the matchup page");
+  if ((await page.getByRole("radiogroup", { name: /Stats period/ }).count()) !== 1) throw new Error("expected exactly one period control");
+  step("What's this? explains a stat and links to the glossary");
+  await page.locator(".fp-explain summary").first().click();
+  await page.locator(".fp-explain[open] p").first().waitFor();
+  const href = await page.locator(".fp-explain[open] a").first().getAttribute("href");
+  if (!href?.startsWith("/fanpulse/glossary#")) throw new Error("glossary link missing");
+  step("couch mode toggles (tablet width; hidden on phones by design)");
+  if (await page.getByRole("button", { name: "Couch mode" }).isVisible()) throw new Error("couch mode should be hidden on phones");
+  await page.setViewportSize({ width: 820, height: 1000 });
+  await page.getByRole("button", { name: "Couch mode" }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.couch === "on");
+  await page.getByRole("button", { name: "Exit couch mode" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
   step("switch period to Last 5 games");
   const before = await page.locator(".fp-insights").first().innerText();
   await page.getByRole("radio", { name: "Last 5 games" }).first().click();

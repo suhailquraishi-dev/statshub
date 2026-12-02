@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
+import { Icon } from "../Icon";
 
 type Theme = "light" | "dark";
 
-export const THEME_BOOT = `(function(){try{var t=localStorage.getItem('fp-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();`;
+/** Runs before paint: applies the saved theme and text size so nothing jumps. */
+export const THEME_BOOT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem('fp-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t);var s=localStorage.getItem('fp-text');if(s==='lg'||s==='xl')d.setAttribute('data-text',s)}catch(e){d.setAttribute('data-theme','light')}})();`;
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null);
@@ -20,11 +23,7 @@ export function ThemeToggle() {
   const dark = theme === "dark";
   return (
     <button className="fp-btn fp-btn--ghost fp-icon-btn" onClick={flip} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}>
-      {dark ? (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      ) : (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      )}
+      <Icon icon={dark ? Sun : Moon} />
     </button>
   );
 }
