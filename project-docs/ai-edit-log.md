@@ -4,6 +4,16 @@ Newest first. See CLAUDE.md for the format.
 
 
 
+
+## 2026-12-03 — Suhail: stadium photo on the featured matchup card (branch suhail/fanpulse-stadium-card)
+Status: committed, not pushed.
+- Why: request for the upcoming matchup's main card to sit on a stadium photo with a faded black overlay.
+- `src/lib/stadiums.ts`: venue name to photo map (empty: no licensed photos yet, so the card stays plain
+  until photos are added to `public/stadiums/`). Home card gets `fp-feature__main--photo`: photo, 72-90%
+  black fade, colours re-pointed for the card, venue line, optional photo credit. Never on demo data.
+- Tests: checked on real data with a temporary test picture (removed): layout checks clean at six widths.
+- Unverified / open: real stadium photos and their licence.
+
 ## 2026-12-03 — Suhail: icon system (branch suhail/fanpulse-icons)
 Status: pushed in dc42b4d.
 - Why: iconography brief (one consistent Lucide icon system, less clutter). Audit and decisions:

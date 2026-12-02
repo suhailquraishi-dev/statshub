@@ -17,6 +17,7 @@ import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
 import { Leaders, MyTeamShortcut, Standings, TeamDirectory, type StandingRow } from "@/components/client/Home";
+import { stadiumPhoto } from "@/lib/stadiums";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +96,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const lv = leadGame ? matchupView(leadGame.id) : null;
   const leadCmp = lv ? (keyNumbers(lv.quick.last5).length >= 2 ? lv.quick.last5 : lv.quick.season) : null;
   const leadKeys = leadCmp ? keyNumbers(leadCmp) : [];
+  const photo = leadGame && !p.isDemo ? stadiumPhoto(leadGame.venue) : null;
   const rest = discussions.filter((c) => c !== lead).slice(0, 4);
   const weekHref = (w: number) => (w === week ? "/fanpulse#games" : `/fanpulse?week=${w}#games`);
 
@@ -106,11 +108,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
         <div className="fp-container fp-stack">
           {lv && leadGame ? (
             <div className="fp-feature">
-              <section className="fp-card fp-feature__main" aria-labelledby="lead-title">
+              <section className={`fp-card fp-feature__main${photo ? " fp-feature__main--photo" : ""}`} aria-labelledby="lead-title">
+                {photo && <img className="fp-feature__photo" src={photo.src} alt="" decoding="async" fetchPriority="high" />}
                 <p className="fp-feature__kicker">
                   <span className="fp-kicker">Featured matchup</span>
                   <span className="fp-badge fp-badge--brand">Upcoming</span>
                   <span className="fp-meta">Week {leadGame.week} · <time dateTime={leadGame.kickoff}>{kickoff(leadGame.kickoff)}</time></span>
+                  {photo && <span className="fp-meta fp-meta--icon"><Icon name="venue" size="sm" />{leadGame.venue}</span>}
                 </p>
                 <h1 id="lead-title" className="fp-feature__title">{lv.away.city} {lv.away.name} at {lv.home.city} {lv.home.name}</h1>
                 <ul className="fp-feature__teams" aria-label="Teams">
@@ -148,6 +152,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                   {lead && <Link href={discussionPath(lead.discussion)} className="fp-btn">Join discussion <Chevron /></Link>}
                 </div>
                 <Freshness explain={false} />
+                {photo?.credit && <p className="fp-feature__credit">{photo.credit}</p>}
               </section>
 
               <section className="fp-card fp-feature__talk" aria-labelledby="talk-title">

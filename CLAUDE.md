@@ -73,7 +73,7 @@ unverified.
   Fonts: Roboto for text; every heading is Acumin Pro Condensed Black in capitals (`public/fonts/`, a licensed
   Adobe face ES already uses; `--es-font-display`, also used for big numbers). No purple, 4px spacing scale,
   tokens over literals, one primary button per section, visible focus, labels and aria, light mode only
-  (no dark theme, no dark bands), team identity from logos only (no team-colour fills or stripes), the ES
+  (no dark theme, no dark bands; the one exception is the home featured matchup card, which sits on a stadium photo under a black fade of at least 72% when `src/lib/stadiums.ts` has a photo for the venue, never on demo data), team identity from logos only (no team-colour fills or stripes), the ES
   chevron (`src/components/Chevron.tsx`, same path as es-frontend) for every directional cue instead of
   arrows. Header (UI refresh, Dec 2026): logo, section links (Games, Fan discussions, Teams, Standings, and a
   "More" menu for Daily Huddle, Sunday Six, verdicts, glossary) from `src/components/client/SiteNav.tsx`, then
