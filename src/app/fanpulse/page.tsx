@@ -16,7 +16,6 @@ import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
 import { Leaders, MyTeamShortcut, Standings, type StandingRow } from "@/components/client/Home";
-import { stadiumPhoto } from "@/lib/stadiums";
 
 export const dynamic = "force-dynamic";
 
@@ -98,7 +97,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     code: r.metric.code, label: r.metric.label, awayText: r.awayText, homeText: r.homeText, edge: r.edge,
     note: r.metric.higherIsBetter ? leadCmp.periodLabel : `${leadCmp.periodLabel} · lower is better`,
   })) : [];
-  const photo = leadGame && !p.isDemo ? stadiumPhoto(leadGame.venue) : null;
   const rest = discussions.filter((c) => c !== lead).slice(0, 4);
   const weekHref = (w: number) => (w === week ? "/fanpulse#games" : `/fanpulse?week=${w}#games`);
 
@@ -110,7 +108,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
         <div className="fp-container fp-stack">
           {lv && leadGame ? (
             <div className={`fp-top${lead ? " fp-top--talk" : ""}`}>
-              <MatchHero game={leadGame} home={lv.home} away={lv.away} photo={photo} titleId="lead-title" tape={leadTape}>
+              <MatchHero game={leadGame} home={lv.home} away={lv.away} titleId="lead-title" tape={leadTape}>
                 <div className="fp-btn-row fp-mh__cta">
                   <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary">Compare matchup <Chevron /></Link>
                 </div>

@@ -71,9 +71,9 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
       <caption className="sr-only">{caption}. {c.periodLabel}. {away.name} {c.sample.away} games, {home.name} {c.sample.home} games.</caption>
       <thead>
         <tr>
-          <th scope="col" className="fp-compare__val fp-compare__val--l"><span className="fp-compare__team"><TeamLogo team={away} size="xs" />{away.name}</span></th>
+          <th scope="col" className="fp-compare__val fp-compare__val--l"><abbr title={away.name} className="fp-compare__team">{away.abbr}</abbr></th>
           <th scope="col" style={{ textAlign: "center" }}>Stat</th>
-          <th scope="col" className="fp-compare__val fp-compare__val--r"><span className="fp-compare__team"><TeamLogo team={home} size="xs" />{home.name}</span></th>
+          <th scope="col" className="fp-compare__val fp-compare__val--r"><abbr title={home.name} className="fp-compare__team">{home.abbr}</abbr></th>
         </tr>
       </thead>
       <tbody>

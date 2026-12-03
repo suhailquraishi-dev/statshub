@@ -2,6 +2,18 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-04 — Suhail: simplify pass, first slice: stadium photos removed, leaders and matchup headers text-only (branch suhail/fanpulse-simplify)
+Status: committed, not pushed.
+What and why: the simplify brief asked for decorative imagery to go. Only part of the brief is done in this commit.
+- Removed the stadium photo behind the scoreboard hero (home and matchup). `src/lib/stadiums.ts`, `public/stadiums/` (29 files, 5.5 MB) and `project-docs/stadium-photo-credits.md` are deleted; the hero is now the plain grey panel. Dead CSS for the featured photo card removed. CLAUDE.md updated (the photo exception is gone).
+- League leaders on the home page are text only: rank, name, team abbreviation, value. No headshots or logos.
+- Matchup comparison table header shows team abbreviations (full name in a title) instead of repeating logos under the hero.
+- Team page: a missing stat reads "Unavailable" instead of a dash.
+- Image requests and bytes (real data, 1440 / 768 / 390, `design-shots/simplify/`): home 34 -> 33 requests, 444,158 -> 190,409 bytes; upcoming matchup 36 -> 35, 207,650 -> 92,553 bytes; team page 36 -> 36 requests (97,836 -> 147,642 bytes at 1440, unchanged at 768 and 390); the other routes unchanged. The live data also refreshed between captures, so the home hero numbers differ.
+Tests: `npm run typecheck` clean; `npm test` 100 passed, 1 skipped; `qa.sh` (demo, full flow) "No issues found".
+Not done from the brief: Daily Huddle, Sunday Six, verdicts and glossary still use the older layout; no change to the schedule rows, standings logo sizes, type scale, or the global spacing/colour tokens; no Head-to-head or recent-form restyle; no mobile target audit beyond the QA script; the 246-byte image requests on most routes were not identified.
+Unverified: 200% zoom, screen readers, text-size preference at the largest setting after this change.
+
 ## 2026-12-04 — Suhail: ticker on every page; team, standings, discussion and picks pages recomposed (branch suhail/fanpulse-editorial-pages)
 Status: pushed in b7bd6b2.
 What and why: Suhail asked to bring the remaining pages to the home/matchup standard, improve the ticker and keep

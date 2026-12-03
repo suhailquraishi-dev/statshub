@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Game, Team } from "@/lib/data/types";
-import type { StadiumPhoto } from "@/lib/stadiums";
 import { Crest, record } from "./Team";
 import { Icon } from "./Icon";
 import { divisionLine } from "./GameHeader";
@@ -30,10 +29,10 @@ export function Tape({ row, away, home, children }: { row: TapeRow; away: Team; 
 
 /**
  * The scoreboard that opens the home page and every matchup page: away on the left, home on the right,
- * kickoff or final score between them. Sits on the stadium photo when there is one.
+ * kickoff or final score between them. No photo: the panel is a plain grey block.
  */
-export function MatchHero({ game, home, away, photo, titleId, heading: H = "h1", tape, children }: {
-  game: Game; home: Team; away: Team; photo?: StadiumPhoto | null; titleId: string; heading?: "h1" | "h2";
+export function MatchHero({ game, home, away, titleId, heading: H = "h1", tape, children }: {
+  game: Game; home: Team; away: Team; titleId: string; heading?: "h1" | "h2";
   tape?: TapeRow[]; children?: React.ReactNode;
 }) {
   const final = game.status === "final" && !!game.score;
@@ -51,9 +50,7 @@ export function MatchHero({ game, home, away, photo, titleId, heading: H = "h1",
     </div>
   );
   return (
-    <section id="overview" className={`fp-mh fp-anchor${photo ? " fp-mh--photo" : ""}`} aria-labelledby={titleId}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- local stadium photo behind the scoreboard, decorative */}
-      {photo && <img className="fp-mh__photo" src={photo.src} alt="" decoding="async" fetchPriority="high" />}
+    <section id="overview" className="fp-mh fp-anchor" aria-labelledby={titleId}>
       <H id={titleId} className="sr-only">{away.city} {away.name} at {home.city} {home.name}</H>
       {final && <p className="sr-only">Final score: {away.name} {game.score!.away}, {home.name} {game.score!.home}</p>}
       <p className="fp-mh__meta">
@@ -74,7 +71,6 @@ export function MatchHero({ game, home, away, photo, titleId, heading: H = "h1",
         <div className="fp-keys fp-mh__tape">{tape.map((r) => <Tape key={r.code} row={r} away={away} home={home} />)}</div>
       )}
       {children}
-      {photo?.credit && <p className="fp-mh__credit">{photo.href ? <a href={photo.href} rel="noreferrer">{photo.credit}</a> : photo.credit}</p>}
     </section>
   );
 }

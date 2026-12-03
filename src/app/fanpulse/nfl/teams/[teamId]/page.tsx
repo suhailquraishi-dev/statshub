@@ -29,6 +29,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: `${t.city} ${t.name}: stats, games and fan debate`, alternates: { canonical: `/fanpulse/nfl/teams/${t.id}` } };
 }
 
+/** A missing stat reads "Unavailable", not a dash (formatValue returns a dash for null). */
+const na = (text: string) => (text === "—" ? <span className="fp-meta">Unavailable</span> : text);
+
 export default async function TeamPage({ params }: Params) {
   await ensureStats({ teams: [(await params).teamId] });
   const { teamId } = await params;
@@ -115,10 +118,10 @@ export default async function TeamPage({ params }: Params) {
                       {stats.map((s) => (
                         <tr key={s.metric.code}>
                           <th scope="row" className="fp-team-stat">{s.metric.label}{!s.metric.higherIsBetter && <small>Lower is better</small>}</th>
-                          <td className="fp-teamstats__val">{s.value}</td>
-                          <td>{s.rank ? <><b>{ordinal(s.rank)}</b> <span className="fp-meta">of {s.of}</span></> : "—"}</td>
-                          <td>{s.league}</td>
-                          <td>{s.recent}</td>
+                          <td className="fp-teamstats__val">{na(s.value)}</td>
+                          <td>{s.rank ? <><b>{ordinal(s.rank)}</b> <span className="fp-meta">of {s.of}</span></> : na("—")}</td>
+                          <td>{na(s.league)}</td>
+                          <td>{na(s.recent)}</td>
                         </tr>
                       ))}
                     </tbody>

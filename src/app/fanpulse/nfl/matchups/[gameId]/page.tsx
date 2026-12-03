@@ -7,7 +7,6 @@ import { discussionCards, discussionPath, evidenceOptions, matchupPath, matchupV
 import { isFollowing, listComments } from "@/lib/store/store";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { MatchHero } from "@/components/MatchHero";
-import { stadiumPhoto } from "@/lib/stadiums";
 import { AdSlot, RelatedCoverage } from "@/components/Misc";
 import { Crest, day } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
@@ -91,7 +90,7 @@ export default async function MatchupPage({ params }: Params) {
         <PageView props={{ page: "matchup", matchup: gameId }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
-          <MatchHero game={game} home={home} away={away} photo={p.isDemo ? null : stadiumPhoto(game.venue)} titleId="game-title" />
+          <MatchHero game={game} home={home} away={away} titleId="game-title" />
           {reportCards && (
             <section className="fp-grid-2" aria-label="Report cards">
               {reportCards.map((c) => (

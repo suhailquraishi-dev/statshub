@@ -5,7 +5,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Leaderboard, Team, TeamResult } from "@/lib/data/types";
 import { TeamLogo } from "@/components/TeamLogo";
 import { Chevron } from "@/components/Chevron";
-import { PlayerAvatar } from "./PlayerAvatar";
 import { track } from "@/lib/analytics";
 import { Icon } from "../Icon";
 
@@ -274,8 +273,6 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
   const b = boards[Math.min(i, boards.length - 1)];
   const team = (tid: string) => teams.find((t) => t.id === tid);
   // "Passing yards" → "yds"; "Sacks" → "sacks".
-  // Headshots only when every player on the board has one, so a board never mixes photos and logos.
-  const photos = b.rows.every((r) => !!r.imageUrl);
   const unit = /yards/i.test(b.label) ? "yds" : b.label.toLowerCase();
   function onKey(e: React.KeyboardEvent, idx: number) {
     let n = idx;
@@ -306,8 +303,7 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
           return (
             <li key={`${r.rank}-${r.playerName}`}>
               <span className="fp-leaders__rank" aria-hidden="true">{r.rank}</span>
-              <PlayerAvatar name={r.playerName} imageUrl={r.imageUrl} team={t} size="sm" photo={photos} />
-              <span className="fp-leaders__who"><b>{r.playerName}</b><span className="fp-meta">{t ? `${t.city} ${t.name}` : r.teamId.toUpperCase()}</span></span>
+              <span className="fp-leaders__who"><b>{r.playerName}</b><span className="fp-meta">{t ? t.abbr : r.teamId.toUpperCase()}</span></span>
               <span className="fp-leaders__val">{r.value.toLocaleString()}<span className="fp-leaders__unit"> {unit}</span></span>
             </li>
           );
