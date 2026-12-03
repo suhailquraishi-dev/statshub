@@ -1,7 +1,27 @@
 /* Home masthead (Dec 2026), from the design team's Figma frame "1920w light".
    Wordmark label over a large title on a tinted block, then a cycling cluster of team logos. */
-.fp-masthead { background: var(--es-bg); padding: var(--es-space-12) 0 var(--es-space-6); }
-.fp-masthead__title { margin: 0; display: grid; justify-items: start; }
+.fp-masthead { --ring-size: 52px; --ring-step: 34px; background: var(--es-bg); padding: var(--es-space-4) 0 var(--es-space-6); }
+/* The title and the player art share a band. The art stands on the rule that closes the band;
+   the logo cluster sits on that same rule at the left, and the rule starts after it. */
+.fp-masthead__band { position: relative; overflow: hidden; padding: var(--es-space-12) 0; }
+.fp-masthead__art {
+  position: absolute;
+  top: 4px;
+  right: 4%;
+  width: min(39%, 510px);
+  height: auto;
+  pointer-events: none;
+}
+@media (max-width: 760px) { .fp-masthead__art { display: none; } }
+.fp-masthead__foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--es-space-6);
+  margin-top: calc(var(--ring-size) / -2);
+}
+.fp-masthead__rule { flex: 1; height: 1px; background: #dfe5eb; }
+.fp-masthead__title { position: relative; margin: 0; display: grid; justify-items: start; }
 .fp-masthead__es { display: block; width: clamp(150px, 20vw, 232px); height: auto; }
 .fp-masthead__name {
   display: block;
@@ -18,15 +38,14 @@
 }
 
 .fp-masthead__teams {
-  --ring-size: 60px;
-  --ring-step: 40px;
   display: inline-flex;
   align-items: center;
-  gap: var(--es-space-4);
-  margin-top: var(--es-space-8);
-  min-height: 44px;
+  gap: var(--es-space-3);
+  min-height: var(--ring-size);
+  padding-right: var(--es-space-1);
+  background: var(--es-bg);
   color: var(--es-ink-2);
-  font-size: var(--fp-text-md, 1.0625rem);
+  font-size: .9375rem;
   text-decoration: none;
   border-radius: 999px;
 }
@@ -72,8 +91,9 @@
 }
 
 @media (max-width: 640px) {
-  .fp-masthead { padding: var(--es-space-6) 0 var(--es-space-4); }
-  .fp-masthead__teams { --ring-size: 48px; --ring-step: 32px; gap: var(--es-space-3); margin-top: var(--es-space-5); }
+  .fp-masthead { --ring-size: 44px; --ring-step: 29px; padding: var(--es-space-2) 0 var(--es-space-4); }
+  .fp-masthead__band { padding: var(--es-space-6) 0 var(--es-space-10); }
+  .fp-masthead__foot { gap: var(--es-space-3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

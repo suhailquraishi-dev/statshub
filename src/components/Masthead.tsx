@@ -18,16 +18,23 @@ export function Masthead() {
   return (
     <div className="fp-masthead">
       <div className="fp-container">
-        <p className="fp-masthead__title">
-          {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
-          <img className="fp-masthead__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" />
-          <span className="fp-masthead__name">FanPulse</span>
-        </p>
+        <div className="fp-masthead__band">
+          <p className="fp-masthead__title">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
+            <img className="fp-masthead__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" />
+            <span className="fp-masthead__name">Fan Pulse</span>
+          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- local art from the design team's frame, decorative */}
+          <img className="fp-masthead__art" src="/brand/masthead-players.webp" width={1044} height={684} alt="" decoding="async" />
+        </div>
         {teams.length > 0 && (
-          <Link href="/fanpulse/nfl/teams" className="fp-masthead__teams">
-            <TeamCluster teams={teams} />
-            <span>{more > 0 ? `+${more} more NFL teams` : "All NFL teams"}</span>
-          </Link>
+          <div className="fp-masthead__foot">
+            <Link href="/fanpulse/nfl/teams" className="fp-masthead__teams">
+              <TeamCluster teams={teams} />
+              <span>{more > 0 ? `+${more} more NFL teams` : "All NFL teams"}</span>
+            </Link>
+            <span className="fp-masthead__rule" aria-hidden="true" />
+          </div>
         )}
       </div>
     </div>

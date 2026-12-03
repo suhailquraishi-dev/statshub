@@ -2,6 +2,17 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-04 — Suhail: home masthead from the design team's Figma frame (branch suhail/fanpulse-simplify)
+Status: committed, not pushed.
+What and why: the design team drew a masthead for the home page (Figma "1920w light", node 2726:7494); this builds it.
+- `components/Masthead.tsx`, `styles/masthead.css`: EssentiallySports wordmark over a large "Fan Pulse" title on a grey block, the three-player art on the right standing on a hairline, and a cluster of four team logos sitting on that line, linking to Teams. Home page only, above the site header.
+- `components/client/TeamCluster.tsx`: the cluster cycles through all 32 teams every 2.6s (row slides left, one logo leaves, one arrives, each ring takes its team colour). Still under the pointer, in a hidden tab and with reduced motion.
+- On the home page the header hides its own brand mark and draws nav links as grey chips.
+- Assets: `public/brand/es-wordmark.svg`, `public/brand/masthead-players.webp` (156 KB, from the Figma frame; hidden under 760px).
+Not from the frame: the link reads "+28 more NFL teams" (the frame says "NFL & CFB"; there are no college teams here). The frame omits the nav row and header tools; they are kept. The frame still shows the stadium photo in the scoreboard; it stays removed per the simplify brief.
+Open question: the source and licence of the player art are not recorded; this repo is public.
+Checks: typecheck clean, 100 tests pass, demo visual QA "No issues found", animation checked in Chrome with and without reduced motion, real-data screenshots at 1440, 1024 and 390.
+
 ## 2026-12-04 — Suhail: simplify pass, third slice: inner pages, final-game layout, phone targets, icons (branch suhail/fanpulse-simplify)
 Status: committed, not pushed.
 What and why: finishing the parts of the simplify brief that were skipped or partial.
