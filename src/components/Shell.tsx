@@ -6,7 +6,7 @@ import { SourceMark } from "./SourceMark";
 import { matchupPath, teamSummaries } from "@/lib/server/view";
 import { MyTeam } from "./client/Home";
 import { Crest, kickoffBrief, record } from "./Team";
-import { StripScroller } from "./client/StripScroller";
+import { TickerTrack } from "./client/TickerTrack";
 import { TextSize } from "./client/TextSize";
 import { OfflineNotice } from "./client/Offline";
 import { SiteNav } from "./client/SiteNav";
@@ -22,7 +22,9 @@ export function BrandMark() {
 
 export type NavKey = "home" | "editor" | "verdicts" | "daily" | "picks" | "account";
 
-export function SiteHeader({ user, current, gameId }: { user: User | null; current?: NavKey; gameId?: string }) {
+export function SiteHeader({ user, current, gameId, bare }: { user: User | null; current?: NavKey; gameId?: string; bare?: boolean }) {
+  // The home page carries the brand in its masthead and shows no navigation row: ticker only.
+  if (bare) return <ScoreStrip current={gameId} />;
   return (
     <>
     <header className="fp-header">
@@ -45,17 +47,17 @@ export function SiteHeader({ user, current, gameId }: { user: User | null; curre
 }
 
 /** Header plus the offline notice and demo banner: the standard top of every page. */
-export function SiteChrome({ user, current, gameId }: { user: User | null; current?: NavKey; gameId?: string }) {
+export function SiteChrome({ user, current, gameId, bare }: { user: User | null; current?: NavKey; gameId?: string; bare?: boolean }) {
   return (
     <>
-      <SiteHeader user={user} current={current} gameId={gameId} />
+      <SiteHeader user={user} current={current} gameId={gameId} bare={bare} />
       <OfflineNotice />
       <DemoBanner />
     </>
   );
 }
 
-/** Week ticker under the masthead on every page: each game with logos, kickoff time or final score. */
+/** Week ticker on every page: one moving line of this week's games, each a link to its matchup. */
 export function ScoreStrip({ current }: { current?: string }) {
   const p = getProvider();
   const all = p.games();
@@ -63,35 +65,34 @@ export function ScoreStrip({ current }: { current?: string }) {
   const week = Math.max(...all.map((g) => g.week));
   const games = all.filter((g) => g.week === week).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
   if (games.length === 0) return null;
-  const nextUp = games.find((g) => g.status !== "final")?.id;
   return (
-    <nav className="fp-strip" aria-label={`Week ${week} games`}>
-      <div className="fp-container fp-strip__row">
-        <p className="fp-strip__lead"><b>Week {week}</b><span><span className="fp-strip__wide">Times </span>Eastern</span></p>
-        <StripScroller>
+    <nav className="fp-tick" aria-label={`Week ${week} games`}>
+      <div className="fp-container fp-tick__row">
+        <p className="fp-tick__lead"><b>Week {week}</b><span><span className="fp-tick__wide">Times </span>Eastern</span></p>
+        <TickerTrack seconds={games.length * 6}>
           {games.map((g) => {
             const away = p.team(g.awayTeamId)!;
             const home = p.team(g.homeTeamId)!;
             const final = g.status === "final" && g.score ? g.score : null;
-            const row = (t: typeof away, score?: number, other?: number) => (
-              <span className={`fp-strip__team${final ? (score! >= other! ? " is-winner" : " is-loser") : ""}`}>
+            const side = (t: typeof away, score?: number, other?: number) => (
+              <span className={`fp-tick__team${final ? (score! >= other! ? " is-winner" : " is-loser") : ""}`}>
                 <Crest team={t} size="xs" />
                 <b><abbr title={`${t.city} ${t.name}`}>{t.abbr}</abbr></b>
-                <span className="fp-strip__val">{final ? score : record(t)}</span>
+                {final && <span className="fp-tick__score">{score}</span>}
               </span>
             );
             return (
-              <li key={g.id} data-next={g.id === nextUp ? "" : undefined}>
-                <Link href={matchupPath(g.id)} className="fp-strip__game" aria-current={current === g.id ? "page" : undefined}>
-                  <span className={`fp-strip__when${final ? " is-final" : ""}`}>{final ? "Final" : g.status === "postponed" ? "Postponed" : kickoffBrief(g.kickoff)}</span>
-                  {row(away, final?.away, final?.home)}
+              <li key={g.id}>
+                <Link href={matchupPath(g.id)} className="fp-tick__game" aria-current={current === g.id ? "page" : undefined}>
+                  {side(away, final?.away, final?.home)}
                   <span className="sr-only"> at </span>
-                  {row(home, final?.home, final?.away)}
+                  {side(home, final?.home, final?.away)}
+                  <span className="fp-tick__when">{final ? "Final" : g.status === "postponed" ? "Postponed" : kickoffBrief(g.kickoff)}</span>
                 </Link>
               </li>
             );
           })}
-        </StripScroller>
+        </TickerTrack>
       </div>
     </nav>
   );
@@ -113,28 +114,23 @@ export function SiteFooter({ user }: { user?: User | null }) {
   const demo = getProvider().isDemo;
   return (
     <footer className="fp-footer">
-      <div className="fp-container">
-        <div className="fp-footer__cols">
-          <nav aria-label="FanPulse sections">
-            <h2 className="fp-footer__h">FanPulse</h2>
-            <ul>
-              <li><Link href="/fanpulse">This week&apos;s games</Link></li>
+      <div className="fp-container fp-foot">
+        <div className="fp-foot__top">
+          <Link href="/fanpulse" className="fp-lockup fp-lockup--sm">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
+            <img className="fp-lockup__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" loading="lazy" />
+            <span className="fp-lockup__name">Fan Pulse</span>
+            <span className="sr-only"> home</span>
+          </Link>
+          <nav aria-label="Footer">
+            <ul className="fp-foot__links">
+              <li><Link href="/fanpulse">Games</Link></li>
               <li><Link href="/fanpulse/nfl/discussions">Fan discussions</Link></li>
               <li><Link href="/fanpulse/nfl/teams">Teams</Link></li>
-              <li><Link href="/fanpulse/nfl/standings">Standings and leaders</Link></li>
-            </ul>
-          </nav>
-          <nav aria-label="Activities">
-            <h2 className="fp-footer__h">Activities</h2>
-            <ul>
+              <li><Link href="/fanpulse/nfl/standings">Standings</Link></li>
               <li><Link href="/fanpulse/daily">Daily Huddle</Link></li>
-              <li><Link href="/fanpulse/picks">Sunday Six picks</Link></li>
+              <li><Link href="/fanpulse/picks">Sunday Six</Link></li>
               <li><Link href="/fanpulse/verdicts">Fan verdicts</Link></li>
-            </ul>
-          </nav>
-          <nav aria-label="About">
-            <h2 className="fp-footer__h">About</h2>
-            <ul>
               <li><Link href="/fanpulse/glossary">Stat glossary</Link></li>
               <li><Link href="/fanpulse/privacy">Your data</Link></li>
               {user && <li><Link href="/fanpulse/account">My account</Link></li>}
@@ -142,12 +138,9 @@ export function SiteFooter({ user }: { user?: User | null }) {
             </ul>
           </nav>
         </div>
-        <div className="fp-footer__legal">
-          <p className="fp-footer__brand"><BrandMark /> <span className="fp-brand__name">ES <span>FanPulse</span></span></p>
-          <p>ES FanPulse prototype · an EssentiallySports concept. Evidence cards show statistics; they are not editorial endorsements.</p>
-          <p>Stats come from {getProvider().freshness().source}{demo ? " (fictional sample data)" : ""} and are checked every 10 minutes. Explanations under the tables are written by software from those numbers only.</p>
-          <p>Not a betting, fantasy or gambling product.</p>
-        </div>
+        <p className="fp-foot__legal">
+          Stats come from {getProvider().freshness().source}{demo ? " (fictional sample data)" : ""} and are checked every 10 minutes. Stat explanations are written by software from those numbers only and are not editorial endorsements. A prototype from EssentiallySports. Not a betting, fantasy or gambling product.
+        </p>
       </div>
     </footer>
   );

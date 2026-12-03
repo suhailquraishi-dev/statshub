@@ -2,6 +2,16 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-04 — Suhail: moving ticker, simpler footer with the new lockup, no nav row on home (branch suhail/fanpulse-ticker-footer)
+Status: committed, not pushed.
+What and why: Suhail asked to remove the nav row from the home page, make the ticker move and be simpler, and rebuild the footer with the new logo.
+- Home page: `SiteChrome bare` renders the ticker only. No header row on home (no nav links, Text size, Pick your team or Sign in there); the footer links are the navigation on that page. Every other page keeps its header.
+- Ticker (`Shell.tsx` ScoreStrip, `client/TickerTrack.tsx`, replaces StripScroller): one line per game (logos, abbreviations, kickoff or final score), drifting left in a loop. Stops under the pointer, while a link in it has focus, and from a Pause button. With reduced motion it does not move and is a plain sideways list. Records are no longer shown in the ticker.
+- Footer: the EssentiallySports / Fan Pulse lockup, one row of links, one legal line (data source, software-written explanations, prototype, "Not a betting, fantasy or gambling product"). Old three-column footer and its CSS removed.
+- Old `.fp-strip*` and `.fp-footer*` rules removed from app.css; new styles are in `styles/masthead.css`.
+- `scripts/visual-qa.mjs`: the editor sign-in step starts from the standings page, since home has no Sign in button.
+Checks: typecheck clean, 100 tests pass, demo visual QA "No issues found", ticker checked in Chrome (moves, Pause holds it, still with reduced motion), real-data screenshots of home and standings at 1440 and 390.
+
 ## 2026-12-04 — Suhail: home masthead from the design team's Figma frame (branch suhail/fanpulse-simplify)
 Status: pushed in 67806bb.
 What and why: the design team drew a masthead for the home page (Figma "1920w light", node 2726:7494); this builds it.

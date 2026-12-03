@@ -364,9 +364,6 @@ table { border-collapse: collapse; }
 .fp-table th, .fp-table td { text-align: left; padding: var(--es-space-3); vertical-align: top; box-shadow: inset 0 -1px 0 var(--es-line); }
 .fp-table th { font-size: var(--fp-text-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--es-ink-3); font-weight: 600; }
 
-.fp-footer { background: var(--es-sunk); padding: var(--es-space-10) 0; color: var(--es-ink-3); font-size: var(--fp-type-meta); }
-.fp-footer__brand { display: flex; align-items: center; gap: var(--es-space-3); color: var(--es-ink); margin-bottom: var(--es-space-2); }
-.fp-footer .fp-container { display: grid; gap: var(--es-space-2); }
 
 .fp-toast {
   position: fixed; right: var(--es-space-4); bottom: var(--es-space-4); z-index: 50; max-width: min(420px, calc(100vw - 32px));
@@ -402,23 +399,6 @@ table { border-collapse: collapse; }
 .fp-logo-pair > :nth-child(2) { margin-left: -8px; }
 
 /* Week strip (inner pages): light chips, current game outlined in brand blue */
-.fp-strip { background: var(--es-bg); box-shadow: inset 0 -1px 0 var(--es-line); }
-.fp-strip__list {
-  list-style: none; margin: 0; padding: var(--es-space-2) 0;
-  display: flex; gap: var(--es-space-2); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
-}
-.fp-strip__list > li { flex: 0 0 168px; scroll-snap-align: start; }
-.fp-strip__game {
-  display: grid; gap: 2px; min-height: var(--es-tap); padding: var(--es-space-2) var(--es-space-3);
-  border-radius: var(--es-radius-control); color: var(--es-ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--es-line);
-}
-.fp-strip__game:hover { background: var(--es-sunk); }
-.fp-strip__game[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--es-brand-fill); background: var(--es-brand-soft); }
-.fp-strip__when { font-size: var(--fp-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--es-ink-3); }
-.fp-strip__team { display: flex; align-items: center; gap: var(--es-space-2); font-size: var(--fp-type-meta); line-height: 1.5; }
-.fp-strip__team b { font-weight: 700; }
-.fp-strip__val { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--es-ink-2); }
-.fp-strip__team.is-loser, .fp-strip__team.is-loser .fp-strip__val { color: var(--es-ink-3); }
 
 /* Home header */
 .fp-hero { display: grid; gap: var(--es-space-3); }
@@ -757,7 +737,6 @@ body { line-height: 1.556; } /* 18/28 */
 .fp-glossary > div:target { box-shadow: inset 0 0 0 2px var(--es-brand-fill); }
 .fp-glossary dt { font-weight: 600; font-size: var(--fp-type-card-title); }
 .fp-glossary dd { margin: var(--es-space-1) 0 0; color: var(--es-ink-2); }
-.fp-footer a { display: inline-flex; align-items: center; min-height: var(--es-tap); }
 
 /* A crest is a graphic: its lettering stays a fixed size at every text size. */
 .fp-crest { font-size: 18px; }
@@ -894,8 +873,6 @@ body:has(.fp-embed) { background: var(--es-surface); }
 .fp-table-wrap:focus-visible { outline: var(--es-focus-outline); outline-offset: var(--es-focus-offset); }
 
 /* Footer section links (the header stays free of navigation). */
-.fp-footer__nav { display: flex; flex-wrap: wrap; gap: 0 var(--es-space-5); margin-bottom: var(--es-space-3); }
-.fp-footer__nav a { color: var(--fp-action); font-weight: 500; }
 
 /* Find your team (links to team pages) */
 .fp-team-chips { display: flex; flex-wrap: wrap; gap: var(--es-space-2); }
@@ -1160,15 +1137,6 @@ a.fp-menu__item[aria-current="page"] { background: var(--es-brand-soft); color: 
 .fp-team-head__form { flex-basis: 100%; display: grid; gap: var(--es-space-2); padding-top: var(--es-space-4); border-top: 1px solid var(--es-line); }
 
 /* ───── Footer ───── */
-.fp-footer { padding: var(--es-space-12) 0; border-top: 1px solid var(--es-line); }
-.fp-footer .fp-container { gap: var(--es-space-8); }
-.fp-footer__cols { display: grid; gap: var(--es-space-6) var(--es-space-8); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
-.fp-footer__h { font-size: var(--fp-text-sm); font-weight: 700; color: var(--es-ink); margin-bottom: var(--es-space-1); }
-.fp-footer ul { list-style: none; margin: 0; padding: 0; }
-.fp-footer__cols a { color: var(--es-ink-2); font-weight: 500; text-decoration: none; }
-.fp-footer__cols a:hover { color: var(--es-brand-text); text-decoration: underline; }
-.fp-footer__legal { display: grid; gap: var(--es-space-2); padding-top: var(--es-space-6); border-top: 1px solid var(--es-line); max-width: 80ch; }
-.fp-footer__brand { margin-bottom: 0; }
 
 /* ───── Motion: state changes only; everything here is switched off by prefers-reduced-motion above ───── */
 @media (prefers-reduced-motion: no-preference) {
@@ -1190,7 +1158,6 @@ a.fp-menu__item[aria-current="page"] { background: var(--es-brand-soft); color: 
 @keyframes fpPulse { from { opacity: 1; } to { opacity: .55; } }
 /* Screen-reader-only text inside the scrolling week strip must stay inside its own link. */
 .fp-strip__game, .fp-game-row { position: relative; }
-.fp-strip abbr { text-decoration: none; }
 .fp-feature__talk .fp-poll { grid-template-columns: minmax(0, 1fr); }
 .fp-field--inline { flex-wrap: nowrap; }
 .fp-field--inline .fp-label { white-space: nowrap; }
@@ -1294,17 +1261,9 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-nav a[aria-current="page"]:not(.fp-menu__item) { font-weight: 600; }
 .fp-nav a:not(.fp-menu__item)::after, .fp-nav__more::after { left: 10px; right: 10px; height: 2px; }
 .fp-navm a, .fp-navm__out { font-size: var(--fp-text-base); font-weight: 500; }
-.fp-strip__list { padding: 6px 0; gap: 6px; }
-.fp-strip__list > li { flex-basis: 148px; }
-.fp-strip__game { padding: 6px 10px; gap: 1px; }
-.fp-strip__when { font-size: 0.75rem; }
-.fp-strip__team { font-size: var(--fp-text-sm); line-height: 1.45; }
 .fp-demo { font-size: var(--fp-text-xs); }
 .fp-demo .fp-container, .fp-offline .fp-container { padding-block: var(--es-space-2); }
 .fp-crumbs ol { font-size: var(--fp-text-xs); }
-.fp-footer { padding: var(--es-space-8) 0; font-size: var(--fp-text-xs); }
-.fp-footer .fp-container { gap: var(--es-space-6); }
-.fp-footer__cols a { font-size: var(--fp-text-sm); }
 @media (min-width: 1024px) { .fp-footer a, .fp-crumbs a { min-height: 32px; } }
 
 /* ───── Home ───── */
@@ -1645,41 +1604,6 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 /* ───── Inner pages pass (Dec 2026): ticker on every page; team, standings, discussion and picks pages
    recomposed to the editorial layout (open sections, rules, rail modules). ───── */
 
-/* Week ticker: a labelled row of games divided by hairlines, no chips */
-.fp-strip__row { display: flex; align-items: stretch; }
-.fp-strip__lead { flex: none; display: grid; align-content: center; gap: 1px; padding: var(--es-space-2) var(--es-space-4) var(--es-space-2) 0; line-height: 1.2; }
-.fp-strip__lead b { font-family: var(--es-font-display); font-weight: 800; text-transform: uppercase; font-size: var(--fp-text-md); letter-spacing: .02em; white-space: nowrap; }
-.fp-strip__lead span { font-size: var(--fp-text-xs); color: var(--es-ink-2); white-space: nowrap; }
-.fp-strip__scroll { position: relative; flex: 1; min-width: 0; display: flex; border-left: 1px solid var(--es-line); }
-.fp-strip__list { position: relative; flex: 1; min-width: 0; padding: 0; gap: 0; scrollbar-width: none; }
-.fp-strip__list::-webkit-scrollbar { display: none; }
-.fp-strip__list > li { flex: 0 0 132px; border-right: 1px solid var(--es-line); }
-.fp-strip__game { height: 100%; align-content: center; padding: var(--es-space-2) var(--es-space-3); gap: 1px; border-radius: 0; box-shadow: none; }
-.fp-strip__game:focus-visible { outline-offset: -3px; }
-.fp-strip__game[aria-current="page"] { background: var(--es-brand-soft); box-shadow: inset 0 -3px 0 var(--es-brand-fill); }
-.fp-strip .fp-logo--xs { width: 20px; height: 20px; }
-.fp-strip__when { color: var(--es-ink-2); letter-spacing: .03em; }
-.fp-strip__when.is-final { color: var(--es-ink); }
-.fp-strip__team.is-winner .fp-strip__val { color: var(--es-ink); font-weight: 700; }
-.fp-strip__nav { display: none; }
-@media (min-width: 1024px) and (hover: hover) {
-  .fp-strip__nav {
-    /* In the row, not over it: a game is never half hidden behind a button. */
-    display: grid; place-items: center; position: relative; flex: none; width: 40px; padding: 0;
-    border: 0; background: var(--es-bg); color: var(--es-ink); cursor: pointer;
-  }
-  .fp-strip__nav--prev { box-shadow: 1px 0 0 var(--es-line); }
-  .fp-strip__nav--next { box-shadow: -1px 0 0 var(--es-line); }
-  .fp-strip__nav:hover { background: var(--es-sunk); }
-  .fp-strip__nav:focus-visible { outline-offset: -3px; }
-  .fp-strip__nav:disabled { opacity: .35; cursor: default; }
-  .fp-strip__nav:disabled:hover { background: var(--es-bg); }
-  .fp-strip__nav .fp-chevron { width: 8px; height: 13px; }
-}
-@media (max-width: 480px) {
-  .fp-strip__lead { padding-right: var(--es-space-3); }
-  .fp-strip__list > li { flex-basis: 124px; }
-}
 
 /* A section heading on a 2px ink rule (open sections in the main column) */
 .fp-ruled { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--es-space-1) var(--es-space-4); padding-bottom: var(--es-space-2); border-bottom: 2px solid var(--es-ink); margin-bottom: 0; }
@@ -1743,7 +1667,6 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-pick__team { display: grid; line-height: 1.3; min-width: 0; }
 .fp-pick__opt .fp-badge { margin-left: auto; }
 .fp-pick:last-child { box-shadow: none; }
-@media (max-width: 480px) { .fp-strip__wide { display: none; } }
 /* Short pages: the footer sits at the bottom of the window, not mid-screen */
 body { min-height: 100dvh; display: flex; flex-direction: column; }
 body > .fp-footer { margin-top: auto; }
@@ -1758,10 +1681,8 @@ body > .fp-footer { margin-top: auto; }
 /* Phone: the team names in the scoreboard are 44px touch targets. */
 @media (max-width: 1023px) { .fp-mh__name { min-height: var(--es-tap); display: inline-flex; align-items: center; } }
 /* Phone: footer links are 44px tall and wide enough to tap. */
-@media (max-width: 1023px) { .fp-footer li > a { display: inline-flex; align-items: center; min-width: var(--es-tap); min-height: var(--es-tap); } }
 
 /* Type audit (Dec 2026, third slice): page titles 28-30px; secondary labels are regular or medium, not bold. */
 @media (min-width: 1024px) { .fp-teamtop__name { font-size: var(--fp-text-2xl); } }
 h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
-.fp-footer__h { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: var(--fp-text-md); }
 .fp-sched__day { font-weight: 600; }

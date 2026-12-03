@@ -50,7 +50,7 @@ async function audit(page) {
       if (!r.width || !r.height) continue;
       const cs = getComputedStyle(el);
       if (cs.visibility === "hidden" || el.closest(".sr-only, .fp-menu__label, dialog:not([open]), .skip-link")) continue;
-      if (r.right > doc.clientWidth + 1 && !el.closest(".fp-table-wrap, .fp-tabs, .fp-strip__list")) issues.push(`off-screen right: <${el.tagName.toLowerCase()} class="${el.className}"> ${Math.round(r.right)}px`);
+      if (r.right > doc.clientWidth + 1 && !el.closest(".fp-table-wrap, .fp-tabs, .fp-tick__view")) issues.push(`off-screen right: <${el.tagName.toLowerCase()} class="${el.className}"> ${Math.round(r.right)}px`);
       const interactive = el.matches("button, a.fp-btn, select, input:not([type=radio]):not([type=checkbox]), textarea, [role=tab], [role=radio]");
       // Touch layouts (under 1024px) need 44px targets; wide, mouse-first layouts use compact 36px controls.
       const min = innerWidth >= 1024 ? 36 : 44;
@@ -192,7 +192,7 @@ try {
   step("editor reviews the queue, approves a signal draft");
   const ctx3 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const p3 = await ctx3.newPage();
-  await p3.goto(BASE + "/fanpulse", { waitUntil: "networkidle" });
+  await p3.goto(BASE + "/fanpulse/nfl/standings", { waitUntil: "networkidle" });
   await p3.getByRole("button", { name: "Sign in", exact: true }).click();
   await p3.getByLabel("Email").fill("qa.editor@essentiallysports.com");
   await p3.getByLabel("Display name").fill("QA Editor");

@@ -103,7 +103,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   return (
     <>
       <Masthead />
-      <SiteChrome user={user} current="home" />
+      <SiteChrome user={user} current="home" bare />
       <main id="main" className="fp-main">
         <PageView props={{ page: "home" }} />
         <div className="fp-container fp-stack">
