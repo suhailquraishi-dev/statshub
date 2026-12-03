@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-04 — Suhail: home masthead from the design team's Figma frame (branch suhail/fanpulse-simplify)
-Status: committed, not pushed.
+Status: pushed in 67806bb.
 What and why: the design team drew a masthead for the home page (Figma "1920w light", node 2726:7494); this builds it.
 - `components/Masthead.tsx`, `styles/masthead.css`: EssentiallySports wordmark over a large "Fan Pulse" title on a grey block, the three-player art on the right standing on a hairline, and a cluster of four team logos sitting on that line, linking to Teams. Home page only, above the site header.
 - `components/client/TeamCluster.tsx`: the cluster cycles through all 32 teams every 2.6s (row slides left, one logo leaves, one arrives, each ring takes its team colour). Still under the pointer, in a hidden tab and with reduced motion.
@@ -14,7 +14,7 @@ Open question: the source and licence of the player art are not recorded; this r
 Checks: typecheck clean, 100 tests pass, demo visual QA "No issues found", animation checked in Chrome with and without reduced motion, real-data screenshots at 1440, 1024 and 390.
 
 ## 2026-12-04 — Suhail: simplify pass, third slice: inner pages, final-game layout, phone targets, icons (branch suhail/fanpulse-simplify)
-Status: committed, not pushed.
+Status: pushed in 67806bb.
 What and why: finishing the parts of the simplify brief that were skipped or partial.
 - Daily Huddle, verdicts, glossary, account: eyebrow and breadcrumb removed, headings on the ruled style, the empty verdicts state is one line, "How verdicts work" is an open rail module, the account and Daily Huddle containers use the narrow class. "No prizes, no betting" and the privacy lines are unchanged.
 - Final-game matchup: the report cards are one card below "This game's numbers", both teams inside it. "This game's numbers" is an open ruled section and the "Final · Week N" eyebrow is gone. Stat rows show "Lower is better" only where it applies.
@@ -28,7 +28,7 @@ Not done: the rail headings (18px) and the 22px section headings were kept as co
 Unverified: text size Extra large on every route, screen readers.
 
 ## 2026-12-04 — Suhail: simplify pass, second slice: logos on demand, matchup rows, ticker, hero, radii, Play rail (branch suhail/fanpulse-simplify)
-Status: committed, not pushed.
+Status: pushed in 67806bb.
 What and why: the rest of the simplify brief, in commits on the same branch.
 - Logos: the "Pick your team" dialog renders its 32 logos only when open; remote team logos are lazy. The ~30 image requests on a page are NFL club logo SVGs (schedule, ticker, standings, picker), not tiny files. Correction to the first slice: its 246-byte totals were a measurement bug (unawaited body reads). Re-measured with CDP transfer sizes, initial load, no scrolling: home 1440 458,117 -> 189,411 bytes; home 390 458,143 -> 184,746; upcoming matchup 390 161,524 -> 45,701 (before, after).
 - Matchup: recent meetings are compact text rows (date, abbreviated score, winner bold, result word), no logos. Player spotlight: headshot kept, team badge removed, label "PHI · QB" in normal case.
@@ -40,7 +40,7 @@ Not done: Daily Huddle, verdicts, glossary and account pages are not restyled to
 Unverified: 200% zoom, screen readers, text-size preference at Extra large.
 
 ## 2026-12-04 — Suhail: simplify pass, first slice: stadium photos removed, leaders and matchup headers text-only (branch suhail/fanpulse-simplify)
-Status: committed, not pushed.
+Status: pushed in 67806bb.
 What and why: the simplify brief asked for decorative imagery to go. Only part of the brief is done in this commit.
 - Removed the stadium photo behind the scoreboard hero (home and matchup). `src/lib/stadiums.ts`, `public/stadiums/` (29 files, 5.5 MB) and `project-docs/stadium-photo-credits.md` are deleted; the hero is now the plain grey panel. Dead CSS for the featured photo card removed. CLAUDE.md updated (the photo exception is gone).
 - League leaders on the home page are text only: rank, name, team abbreviation, value. No headshots or logos.
@@ -518,7 +518,7 @@ Unverified / known:
   real provider.
 
 ## 2026-12-02 — Suhail Quraishi: Phase 2 plan (branch suhail/fanpulse-mvp)
-Status: committed, not pushed.
+Status: pushed in 67806bb.
 
 What: added `project-docs/phase-2-plan.md`, an approved plan for the next phase. It covers UI polish for
 55+ readers, foundation (Postgres/Redis, ES SSO, real provider), new features (The Verdict, Sunday Six
