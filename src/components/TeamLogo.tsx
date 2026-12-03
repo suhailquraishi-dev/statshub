@@ -101,7 +101,7 @@ export function TeamLogo({ team, size = "md", className }: { team: Pick<Team, "i
   const cls = `fp-logo fp-logo--${size}${className ? ` ${className}` : ""}`;
   if (team.logoUrl) {
     // eslint-disable-next-line @next/next/no-img-element -- provider logos are remote, fixed-size and decorative
-    return <img className={cls} src={team.logoUrl} width={px} height={px} alt="" aria-hidden="true" />;
+    return <img className={cls} src={team.logoUrl} width={px} height={px} alt="" aria-hidden="true" loading="lazy" decoding="async" />;
   }
   const base = team.colors[0];
   const { ink, ring } = logoColors(team.colors);

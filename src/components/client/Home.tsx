@@ -44,12 +44,14 @@ export interface TeamSummary {
 export function MyTeam({ teams }: { teams: TeamSummary[] }) {
   const [myId, setMyId] = useMyTeam();
   const dialog = useRef<HTMLDialogElement>(null);
+  // The picker's 32 logos load only while the dialog is open.
+  const [pickerOpen, setPickerOpen] = useState(false);
   const titleId = useId();
   const abbr = Object.fromEntries(teams.map((s) => [s.team.id, s.team.abbr]));
   const mine = teams.find((s) => s.team.id === myId) ?? null;
   const sorted = [...teams].sort((a, b) => `${a.team.city} ${a.team.name}`.localeCompare(`${b.team.city} ${b.team.name}`));
 
-  const open = () => dialog.current?.showModal();
+  const open = () => { setPickerOpen(true); dialog.current?.showModal(); };
   const choose = (id: string) => {
     setMyId(id);
     track("my_team_selected", { team: id });
@@ -65,8 +67,8 @@ export function MyTeam({ teams }: { teams: TeamSummary[] }) {
         <Chevron direction="down" />
       </button>
 
-      <dialog ref={dialog} className="fp-dialog fp-dialog--wide" aria-labelledby={titleId}>
-        <div className="fp-dialog__body">
+      <dialog ref={dialog} className="fp-dialog fp-dialog--wide" aria-labelledby={titleId} onClose={() => setPickerOpen(false)}>
+        {pickerOpen && <div className="fp-dialog__body">
           <div className="fp-section-head" style={{ marginBottom: 0 }}>
             <h2 id={titleId} className="fp-card-title">{mine ? "My team" : "Pick your team"}</h2>
             <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => dialog.current?.close()}>Close</button>
@@ -100,7 +102,7 @@ export function MyTeam({ teams }: { teams: TeamSummary[] }) {
             ))}
           </ul>
           {mine && <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => { setMyId(null); dialog.current?.close(); }}>Clear my team</button>}
-        </div>
+        </div>}
       </dialog>
     </>
   );
