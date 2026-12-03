@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-04 — Suhail: ticker on every page; team, standings, discussion and picks pages recomposed (branch suhail/fanpulse-editorial-pages)
-Status: committed, not pushed.
+Status: pushed in b7bd6b2.
 What and why: Suhail asked to bring the remaining pages to the home/matchup standard, improve the ticker and keep
 it on every page, and check that team logos come from verified sources.
 - Ticker: now on the home page too. Week label with "Times Eastern" said once, games divided by hairlines instead
