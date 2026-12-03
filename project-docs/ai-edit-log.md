@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-04 — Suhail: moving ticker, simpler footer with the new lockup, no nav row on home (branch suhail/fanpulse-ticker-footer)
-Status: committed, not pushed.
+Status: pushed in f6b71f7.
 What and why: Suhail asked to remove the nav row from the home page, make the ticker move and be simpler, and rebuild the footer with the new logo.
 - Home page: `SiteChrome bare` renders the ticker only. No header row on home (no nav links, Text size, Pick your team or Sign in there); the footer links are the navigation on that page. Every other page keeps its header.
 - Ticker (`Shell.tsx` ScoreStrip, `client/TickerTrack.tsx`, replaces StripScroller): one line per game (logos, abbreviations, kickoff or final score), drifting left in a loop. Stops under the pointer, while a link in it has focus, and from a Pause button. With reduced motion it does not move and is a plain sideways list. Records are no longer shown in the ticker.
