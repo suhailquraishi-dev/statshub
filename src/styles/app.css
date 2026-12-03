@@ -1664,11 +1664,12 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-strip__nav { display: none; }
 @media (min-width: 1024px) and (hover: hover) {
   .fp-strip__nav {
-    display: grid; place-items: center; position: absolute; top: 0; bottom: 0; z-index: 1; width: 40px; padding: 0;
+    /* In the row, not over it: a game is never half hidden behind a button. */
+    display: grid; place-items: center; position: relative; flex: none; width: 40px; padding: 0;
     border: 0; background: var(--es-bg); color: var(--es-ink); cursor: pointer;
   }
-  .fp-strip__nav--prev { left: 0; box-shadow: 1px 0 0 var(--es-line); }
-  .fp-strip__nav--next { right: 0; box-shadow: -1px 0 0 var(--es-line); }
+  .fp-strip__nav--prev { box-shadow: 1px 0 0 var(--es-line); }
+  .fp-strip__nav--next { box-shadow: -1px 0 0 var(--es-line); }
   .fp-strip__nav:hover { background: var(--es-sunk); }
   .fp-strip__nav:focus-visible { outline-offset: -3px; }
   .fp-strip__nav:disabled { visibility: hidden; }
