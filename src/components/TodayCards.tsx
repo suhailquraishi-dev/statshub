@@ -6,7 +6,6 @@ import { getPuzzle, puzzleStats } from "@/lib/puzzle";
 import { lastFinalFor, nextGameFor, reportCardSummary, windowState } from "@/lib/reportcard";
 import { etDate } from "@/lib/time";
 import { Crest, kickoff } from "./Team";
-import { Icon } from "./Icon";
 
 const KICK = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
 
@@ -27,7 +26,6 @@ export async function TodayCards({ user }: { user: User | null }) {
       <h2 id="today-h" className="fp-section-title fp-section-title--sm">Play</h2>
       <ul className="fp-acts__list">
         <li className="fp-act">
-          <span className="fp-act__icon"><Icon name="puzzle" size="nav" /></span>
           <div className="fp-act__body">
             <h3 className="fp-act__title">Daily Huddle #{puzzle.number}</h3>
             <p className="fp-meta">
@@ -38,7 +36,6 @@ export async function TodayCards({ user }: { user: User | null }) {
           <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "See answers" : "Play"}</Link>
         </li>
         <li className="fp-act">
-          <span className="fp-act__icon"><Icon name="picks" size="nav" /></span>
           <div className="fp-act__body">
             <h3 className="fp-act__title">Sunday Six · Week {week.week}</h3>
             <p className="fp-meta">

@@ -1753,3 +1753,4 @@ body > .fp-footer { margin-top: auto; }
 .fp-btn { border-radius: 8px; }
 .fp-mh { padding: var(--es-space-4) var(--es-space-4) var(--es-space-5); gap: var(--es-space-4); border-radius: 12px; }
 @media (min-width: 1024px) { .fp-mh { padding: var(--es-space-5) var(--es-space-8) var(--es-space-6); } }
+.fp-acts__list > .fp-act, .fp-acts__list > .fp-act + .fp-act { grid-template-columns: minmax(0, 1fr) auto; }
