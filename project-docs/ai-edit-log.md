@@ -8,7 +8,7 @@ Newest first. See CLAUDE.md for the format.
 
 
 ## 2026-12-03 — Suhail: editorial pass on home and matchup pages (branch suhail/fanpulse-editorial-pass)
-Status: committed, not pushed.
+Status: pushed in 63664a5.
 What and why: design-director review of the live site. The remaining problem was composition: every section was a
 boxed widget on a grey page. Changes: white page; one scoreboard hero (`MatchHero`) on the stadium photo for the home
 page and every matchup page; key stats as tape rows (three, not two boxes); schedule as an open slate with kickoff
