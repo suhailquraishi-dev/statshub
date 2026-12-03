@@ -2,6 +2,20 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-04 — Suhail: simplify pass, third slice: inner pages, final-game layout, phone targets, icons (branch suhail/fanpulse-simplify)
+Status: committed, not pushed.
+What and why: finishing the parts of the simplify brief that were skipped or partial.
+- Daily Huddle, verdicts, glossary, account: eyebrow and breadcrumb removed, headings on the ruled style, the empty verdicts state is one line, "How verdicts work" is an open rail module, the account and Daily Huddle containers use the narrow class. "No prizes, no betting" and the privacy lines are unchanged.
+- Final-game matchup: the report cards are one card below "This game's numbers", both teams inside it. "This game's numbers" is an open ruled section and the "Final · Week N" eyebrow is gone. Stat rows show "Lower is better" only where it applies.
+- Ticker: the disabled Earlier games button dims instead of hiding, so no blank cell and no layout shift.
+- Type: team name 30px on desktop (was 40px), sign-in title 30px, footer headings and day labels medium weight, footer headings sentence case.
+- Icons removed from button labels, empty states and the data-sources summary; status, navigation, reaction and search icons kept.
+- Phone: scoreboard team names, the "All divisions" link and footer links are 44px tall on phones. Privacy breadcrumb removed.
+Checks: DOM audit at 1440 and 390 on 14 routes: no nested .fp-card. Remaining small targets at 390 are the picks options (inputs sit inside 44px labels) and sr-only inputs. Largest text setting at 390 (home, one matchup, picks): no overflow, no targets under 44px.
+Tests: typecheck clean; npm test 100 passed, 1 skipped; qa.sh (demo, full flow) "No issues found".
+Not done: the rail headings (18px) and the 22px section headings were kept as component and section levels; no rescale of body text; the sign-in page still has a card-title heading inside the form card; no 200% zoom or screen-reader check.
+Unverified: text size Extra large on every route, screen readers.
+
 ## 2026-12-04 — Suhail: simplify pass, second slice: logos on demand, matchup rows, ticker, hero, radii, Play rail (branch suhail/fanpulse-simplify)
 Status: committed, not pushed.
 What and why: the rest of the simplify brief, in commits on the same branch.
