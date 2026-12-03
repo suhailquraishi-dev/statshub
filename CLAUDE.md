@@ -73,7 +73,7 @@ unverified.
   Fonts: Roboto for text; every heading is Acumin Pro Condensed Black in capitals (`public/fonts/`, a licensed
   Adobe face ES already uses; `--es-font-display`, also used for big numbers). No purple, 4px spacing scale,
   tokens over literals, one primary button per section, visible focus, labels and aria, light mode only
-  (no dark theme, no dark bands; the scoreboard hero `MatchHero`, on the home page and every matchup page, is a plain light grey panel; there are no stadium photos, background logos, textures or illustrations (Dec 2026, simplify brief)), team identity from logos only (no team-colour fills or stripes), the ES
+  (no dark theme, no dark bands; the scoreboard hero `MatchHero`, on the home page and every matchup page, is a plain light grey panel; there are no stadium photos, background logos, textures or illustrations (Dec 2026, simplify brief); the one image exception is the home masthead `components/Masthead.tsx`, built from the design team's Figma frame: player art plus a cycling team-logo cluster, home page only), team identity from logos only (no team-colour fills or stripes), the ES
   chevron (`src/components/Chevron.tsx`, same path as es-frontend) for every directional cue instead of
   arrows. Header (UI refresh, Dec 2026): logo, section links (Games, Fan discussions, Teams, Standings, and a
   "More" menu for Daily Huddle, Sunday Six, verdicts, glossary) from `src/components/client/SiteNav.tsx`, then
