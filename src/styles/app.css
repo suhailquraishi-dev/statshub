@@ -1631,11 +1631,12 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-res { font-weight: 800; }
 .fp-res--w { color: var(--es-good); }
 .fp-res--l { color: var(--es-bad); }
-.fp-meet li { display: grid; gap: var(--es-space-1); }
-.fp-meet__score { display: grid; gap: 2px; }
-.fp-meet__score > span { display: flex; align-items: center; gap: var(--es-space-2); font-size: var(--fp-text-md); color: var(--es-ink-2); }
+/* Recent meetings: compact text rows, date over a line of score and result. No logos. */
+.fp-meet li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--es-space-3); align-items: baseline; padding: var(--es-space-2) 0; border-bottom: 1px solid var(--es-line); }
+.fp-meet li > .fp-meta { grid-column: 1 / -1; }
+.fp-meet__score { display: flex; flex-wrap: wrap; gap: 0 var(--es-space-4); font-size: var(--fp-text-md); color: var(--es-ink-2); font-variant-numeric: tabular-nums; }
 .fp-meet__score > span.is-win { color: var(--es-ink); font-weight: 700; }
-.fp-meet__score b { margin-left: auto; font-family: var(--es-font-display); font-size: var(--fp-text-lg); font-variant-numeric: tabular-nums; }
+.fp-meet__result { font-size: var(--fp-text-sm); color: var(--es-ink-2); }
 .fp-top { align-items: start; }
 @media (min-width: 641px) { .fp-keys--cols .fp-key__label { min-height: 2.6em; align-content: start; } }
 .fp-disc-card__kicker:empty { display: none; }

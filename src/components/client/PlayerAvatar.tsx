@@ -22,7 +22,6 @@ export function PlayerAvatar({ name, imageUrl, team, size = "md", photo = true }
         // eslint-disable-next-line @next/next/no-img-element -- remote provider headshot, fixed size, decorative
         <img className="fp-avatar__img" src={imageUrl} width={px} height={px} alt="" loading="lazy" onError={() => setFailed(true)} />
       ) : initials}
-      {team && <TeamLogo team={team} size="xs" className="fp-avatar__logo" />}
     </span>
   );
 }

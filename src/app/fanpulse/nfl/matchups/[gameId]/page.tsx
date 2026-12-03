@@ -206,11 +206,12 @@ export default async function MatchupPage({ params }: Params) {
                         const winner = m.score.home === m.score.away ? null : m.score.home > m.score.away ? mh : ma;
                         return (
                           <li key={m.gameId}>
-                            <span className="fp-meta">{day(m.date)}{m.seasonType === "postseason" ? " · Postseason" : ""} · at {mh.city}</span>
+                            <span className="fp-meta">{day(m.date)}{m.seasonType === "postseason" ? " · Postseason" : ""}</span>
                             <span className="fp-meet__score">
-                              <span className={winner === ma ? "is-win" : undefined}><Crest team={ma} size="xs" />{ma.name}<b>{m.score.away}</b></span>
-                              <span className={winner === mh ? "is-win" : undefined}><Crest team={mh} size="xs" />{mh.name}<b>{m.score.home}</b></span>
+                              <span className={winner === ma ? "is-win" : undefined}>{ma.abbr} {m.score.away}</span>
+                              <span className={winner === mh ? "is-win" : undefined}>{mh.abbr} {m.score.home}</span>
                             </span>
+                            <span className="fp-meet__result">{winner ? `${winner.abbr} won` : "Tie"}</span>
                           </li>
                         );
                       })}

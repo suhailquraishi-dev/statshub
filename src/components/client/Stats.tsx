@@ -316,7 +316,7 @@ export function PlayerSpotlight({ home, away, homePlayers, awayPlayers }: { home
             <div className="fp-player__head">
               <PlayerAvatar name={b?.player.name} imageUrl={b?.player.imageUrl} team={t} photo={photos} />
               <div>
-                <p className="fp-eyebrow">{t.city} {t.name} · {pos}</p>
+                <p className="fp-meta">{t.abbr} · {pos}</p>
                 <p className="fp-card-title">{b?.player.name ?? "No player listed"}</p>
               </div>
             </div>
