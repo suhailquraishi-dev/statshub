@@ -99,7 +99,7 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
                   <small>Unavailable</small>
                 ) : (
                   <>
-                    <small>{r.metric.higherIsBetter ? "Higher is better" : "Lower is better"}</small>
+                    {!r.metric.higherIsBetter && <small>Lower is better</small>}
                     <div className="fp-bars" aria-hidden="true">
                       <div className="fp-bar fp-bar--l"><span style={{ width: w(r.away) }} /></div>
                       <div className="fp-bar fp-bar--r"><span style={{ width: w(r.home) }} /></div>

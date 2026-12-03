@@ -17,7 +17,7 @@ export default async function AccountPage() {
     <>
       <SiteChrome user={user} current="account" />
       <main id="main" className="fp-main">
-        <div className="fp-container fp-stack" style={{ maxWidth: 820 }}>
+        <div className="fp-container fp-stack fp-narrow">
           <div className="fp-hero">
             <h1 className="fp-page-title">My account</h1>
             {user && <p className="fp-lede">Signed in as {user.displayName}. Your email is never shown to other fans.</p>}

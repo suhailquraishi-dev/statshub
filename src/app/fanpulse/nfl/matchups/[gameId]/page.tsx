@@ -91,21 +91,11 @@ export default async function MatchupPage({ params }: Params) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
           <MatchHero game={game} home={home} away={away} titleId="game-title" />
-          {reportCards && (
-            <section className="fp-grid-2" aria-label="Report cards">
-              {reportCards.map((c) => (
-                <div key={c.team.id} className="fp-card">
-                  <ReportCardBlock initial={c.summary} teamName={c.team.name} gameLabel={`Week ${game.week} final, ${away.name} ${game.score?.away}–${game.score?.home} ${home.name}`} />
-                </div>
-              ))}
-            </section>
-          )}
           <PeriodProvider gameId={gameId}>
             <div className="fp-layout">
               <div className="fp-stack">
                 {final && (
                   <section className="fp-card fp-card--accent fp-stack-sm" aria-labelledby="postgame">
-                    <p className="fp-eyebrow">Final · Week {game.week}</p>
                     <h2 id="postgame" className="fp-lead-title">{resultLine}</h2>
                     {featured && (
                       <div className="fp-stack-sm fp-postq">
@@ -121,8 +111,24 @@ export default async function MatchupPage({ params }: Params) {
                         <ShareButtons path={discussionPath(featured.discussion)} title={featured.discussion.question} id={featured.discussion.id} />
                       </div>
                     )}
-                    <h3 className="fp-eyebrow">This game&apos;s numbers</h3>
+                  </section>
+                )}
+                {final && (
+                  <section className="fp-stack-sm" aria-labelledby="game-numbers">
+                    <h2 id="game-numbers" className="fp-section-title fp-ruled">This game&apos;s numbers</h2>
                     {gameCmp ? <GameStats c={gameCmp} home={home} away={away} /> : <p className="fp-meta">Game stats are unavailable for this game.</p>}
+                  </section>
+                )}
+                {final && reportCards && (
+                  <section className="fp-card fp-stack-sm" aria-labelledby="report-h">
+                    <h2 id="report-h" className="fp-section-title fp-ruled">Report cards</h2>
+                    <div className="fp-grid-2">
+                      {reportCards.map((c) => (
+                        <div key={c.team.id}>
+                          <ReportCardBlock initial={c.summary} teamName={c.team.name} gameLabel={`Week ${game.week} final, ${away.name} ${game.score?.away}–${game.score?.home} ${home.name}`} />
+                        </div>
+                      ))}
+                    </div>
                   </section>
                 )}
 

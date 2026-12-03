@@ -33,10 +33,9 @@ export default async function DailyPage() {
       <SiteChrome user={user} current="daily" />
       <main id="main" className="fp-main">
         <PageView props={{ page: "daily" }} />
-        <div className="fp-container fp-stack" style={{ maxWidth: 820 }}>
+        <div className="fp-container fp-stack fp-narrow">
           <div className="fp-hero">
-            <p className="fp-eyebrow">Daily Huddle #{p.number}</p>
-            <h1 className="fp-page-title">Higher or lower?</h1>
+            <h1 className="fp-page-title">Daily Huddle #{p.number}</h1>
             <p className="fp-lede">Five rounds. Pick the team with the higher number.</p>
           </div>
           <DailyHuddle date={today} number={p.number} rounds={publicRounds(p)} initialStats={stats} played={played} />
