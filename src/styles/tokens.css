@@ -96,7 +96,7 @@
 
   /* Radius: chips · controls · containers · pills */
   --es-radius-chip: 8px;
-  --es-radius-control: 8px;
+  --es-radius-control: 6px;
   --es-radius-container: 10px;
   --es-radius-feature: 12px;
   --es-radius-pill: 999px;

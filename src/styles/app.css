@@ -1746,3 +1746,10 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 /* Short pages: the footer sits at the bottom of the window, not mid-screen */
 body { min-height: 100dvh; display: flex; flex-direction: column; }
 body > .fp-footer { margin-top: auto; }
+
+/* ───── Simplify pass, second slice (Dec 2026) ─────
+   Radii: controls 6px (token), buttons 8px, cards 10px, feature panels 12px. Cards and the hero are flat
+   (no drop shadow). The scoreboard hero is a plain grey panel with tighter padding. */
+.fp-btn { border-radius: 8px; }
+.fp-mh { padding: var(--es-space-4) var(--es-space-4) var(--es-space-5); gap: var(--es-space-4); border-radius: 12px; }
+@media (min-width: 1024px) { .fp-mh { padding: var(--es-space-5) var(--es-space-8) var(--es-space-6); } }
