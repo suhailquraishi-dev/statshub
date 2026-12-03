@@ -23,11 +23,11 @@ export async function TodayCards({ user }: { user: User | null }) {
   const canGrade = rc && last && windowState(last, new Date()) === "open" && !rc.mine;
   const opp = (g: NonNullable<typeof next>) => p.team(g.homeTeamId === team!.id ? g.awayTeamId : g.homeTeamId)!;
   return (
-    <section aria-labelledby="today-h" className="fp-open fp-acts">
+    <section aria-labelledby="today-h" className="fp-rail fp-acts">
       <h2 id="today-h" className="fp-section-title fp-section-title--sm">Play</h2>
       <ul className="fp-acts__list">
         <li className="fp-act">
-          <span className="fp-act__icon"><Icon name="puzzle" size="lg" /></span>
+          <span className="fp-act__icon"><Icon name="puzzle" size="nav" /></span>
           <div className="fp-act__body">
             <h3 className="fp-act__title">Daily Huddle #{puzzle.number}</h3>
             <p className="fp-meta">
@@ -38,12 +38,12 @@ export async function TodayCards({ user }: { user: User | null }) {
           <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "See answers" : "Play"}</Link>
         </li>
         <li className="fp-act">
-          <span className="fp-act__icon"><Icon name="picks" size="lg" /></span>
+          <span className="fp-act__icon"><Icon name="picks" size="nav" /></span>
           <div className="fp-act__body">
             <h3 className="fp-act__title">Sunday Six · Week {week.week}</h3>
             <p className="fp-meta">
               {user ? `${week.picked} of ${week.games.length} games picked. ` : "Pick this week's winners. "}
-              {week.nextLock ? `Next pick locks ${KICK.format(new Date(week.nextLock))}.` : "This week's games have started."} No prizes, no betting.
+              {week.nextLock ? `Locks ${KICK.format(new Date(week.nextLock))}.` : "This week's games have started."}
             </p>
           </div>
           <Link href="/fanpulse/picks" className="fp-btn fp-btn--sm">{user && week.picked === week.games.length ? "See pick standings" : "Make picks"}</Link>

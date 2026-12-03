@@ -101,7 +101,7 @@ export default async function DiscussionPage({ params }: Params) {
 
                 <section className="fp-card" aria-labelledby="stats-h">
                   <div className="fp-section-head">
-                    <h2 id="stats-h" className="fp-section-title">The numbers</h2>
+                    <h2 id="stats-h" className="fp-section-title">Key stats</h2>
                     <PeriodToggle />
                   </div>
                   <div className="fp-stack-sm">

@@ -7,7 +7,7 @@ import { formatValue, PERIOD_LABEL, PLAYER_METRICS } from "@/lib/data/metrics";
 import { track } from "@/lib/analytics";
 import { TeamLogo } from "@/components/TeamLogo";
 import { PlayerAvatar } from "./PlayerAvatar";
-import { Icon } from "../Icon";
+import { Tape } from "../MatchHero";
 
 /* One period for the whole matchup page, so every comparison and its
    explanation switch together (PRD F02). */
@@ -199,46 +199,37 @@ export function KeyNumbers({ data, home, away, homeForm, awayForm, abbr, canRepl
   const { period, gameId } = usePeriod();
   const [open, setOpen] = useState<string | null>(null);
   const c = data[period];
-  const rows = keyNumbers(c);
+  const rows = keyNumbers(c, 3);
   // Only the sample-size caution is shown: the cards already show who leads.
   const lines = c.insights.filter((s) => s.startsWith("Small sample"));
   return (
     <div className="fp-stack-sm" aria-live="polite">
       {rows.length > 0 && (
-        <div className="fp-keys">
-          {rows.map((r) => {
-            const canExplore = period === "last5" && r.metric.code in GAME_VALUE;
-            const isOpen = open === r.metric.code;
-            return (
-              <div className="fp-key" key={r.metric.code}>
-                <p className="fp-eyebrow">{r.metric.label} · {r.metric.higherIsBetter ? "higher is better" : "lower is better"}</p>
-                <div className="fp-key__vals">
-                  {[{ t: away, text: r.awayText, lead: r.edge === "away" }, { t: home, text: r.homeText, lead: r.edge === "home" }].map(({ t, text, lead }) => (
-                    <p key={t.id} className={`fp-key__side${lead ? " is-lead" : ""}`}>
-                      <span className="fp-key__team"><TeamLogo team={t} size="xs" />{t.name}</span>
-                      <span className="fp-key__num">{text}</span>
-                      {lead && <span className="sr-only"> (better)</span>}
-                    </p>
-                  ))}
-                </div>
-                <p className="fp-meta">{r.metric.meaning}</p>
-                {(canExplore || canReply) && (
-                  <div className="fp-btn-row">
-                    {canExplore && (
-                      <button type="button" className="fp-btn fp-btn--sm" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : r.metric.code); if (!isOpen) track("stat_explored", { matchup: gameId, metric: r.metric.code }); }}>
-                        {isOpen ? "Hide games" : "Show games"}
-                      </button>
-                    )}
-                    {canReply && <button type="button" className="fp-btn fp-btn--sm" onClick={() => useStat(r.metric.code, period, gameId)}>Use in reply</button>}
-                  </div>
-                )}
-                {canExplore && isOpen && (
-                  <GamesBehind code={r.metric.code} abbr={abbr} teams={[{ team: away, form: awayForm, text: r.awayText }, { team: home, form: homeForm, text: r.homeText }]} />
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <>
+          <div className="fp-keys fp-keys--cols">
+            {rows.map((r) => {
+              const canExplore = period === "last5" && r.metric.code in GAME_VALUE;
+              const isOpen = open === r.metric.code;
+              return (
+                <Tape key={r.metric.code} away={away} home={home} row={{ code: r.metric.code, label: r.metric.label, note: r.metric.higherIsBetter ? "" : "Lower is better", awayText: r.awayText, homeText: r.homeText, edge: r.edge }}>
+                  {(canExplore || canReply) && (
+                    <div className="fp-btn-row fp-key__more">
+                      {canExplore && (
+                        <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : r.metric.code); if (!isOpen) track("stat_explored", { matchup: gameId, metric: r.metric.code }); }}>
+                          {isOpen ? "Hide games" : "Show games"}
+                        </button>
+                      )}
+                      {canReply && <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={() => useStat(r.metric.code, period, gameId)}>Use in reply<span className="sr-only">: {r.metric.label}</span></button>}
+                    </div>
+                  )}
+                  {canExplore && isOpen && (
+                    <GamesBehind code={r.metric.code} abbr={abbr} teams={[{ team: away, form: awayForm, text: r.awayText }, { team: home, form: homeForm, text: r.homeText }]} />
+                  )}
+                </Tape>
+              );
+            })}
+          </div>
+        </>
       )}
       {lines.length > 0 && <ul className="fp-insights">{lines.map((s) => <li key={s}>{s}</li>)}</ul>}
     </div>
@@ -310,9 +301,11 @@ export function PlayerSpotlight({ home, away, homePlayers, awayPlayers }: { home
   const [pos, setPos] = useState<(typeof positions)[number]>("QB");
   const NAMES = { QB: "Quarterbacks", RB: "Running backs", WR: "Receivers" };
   const pick = (list: PlayerBundle[]) => list.find((b) => b.player.position === pos);
+  // Headshots only when both players have one, so the pair always looks the same.
+  const photos = !!pick(awayPlayers)?.player.imageUrl && !!pick(homePlayers)?.player.imageUrl;
   return (
     <div className="fp-stack-sm">
-      <div className="fp-seg fp-seg--full" role="group" aria-label="Position" style={{ maxWidth: 560 }}>
+      <div className="fp-seg" role="group" aria-label="Position">
         {positions.map((p) => (
           <button key={p} type="button" className="fp-seg__item" aria-pressed={pos === p} onClick={() => setPos(p)}>{NAMES[p]}</button>
         ))}
@@ -321,7 +314,7 @@ export function PlayerSpotlight({ home, away, homePlayers, awayPlayers }: { home
         {[{ t: away, b: pick(awayPlayers) }, { t: home, b: pick(homePlayers) }].map(({ t, b }) => (
           <div className="fp-player" key={t.id}>
             <div className="fp-player__head">
-              <PlayerAvatar name={b?.player.name} imageUrl={b?.player.imageUrl} team={t} />
+              <PlayerAvatar name={b?.player.name} imageUrl={b?.player.imageUrl} team={t} photo={photos} />
               <div>
                 <p className="fp-eyebrow">{t.city} {t.name} · {pos}</p>
                 <p className="fp-card-title">{b?.player.name ?? "No player listed"}</p>

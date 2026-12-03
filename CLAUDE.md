@@ -73,7 +73,7 @@ unverified.
   Fonts: Roboto for text; every heading is Acumin Pro Condensed Black in capitals (`public/fonts/`, a licensed
   Adobe face ES already uses; `--es-font-display`, also used for big numbers). No purple, 4px spacing scale,
   tokens over literals, one primary button per section, visible focus, labels and aria, light mode only
-  (no dark theme, no dark bands; the one exception is the home featured matchup card, which sits on a stadium photo under a black fade of at least 72% when `src/lib/stadiums.ts` has a photo for the venue, never on demo data), team identity from logos only (no team-colour fills or stripes), the ES
+  (no dark theme, no dark bands; the one exception is the scoreboard hero `MatchHero`, on the home page and every matchup page, which sits on a stadium photo under a black fade of at least 72% when `src/lib/stadiums.ts` has a photo for the venue, never on demo data; without a photo it is a light grey panel), team identity from logos only (no team-colour fills or stripes), the ES
   chevron (`src/components/Chevron.tsx`, same path as es-frontend) for every directional cue instead of
   arrows. Header (UI refresh, Dec 2026): logo, section links (Games, Fan discussions, Teams, Standings, and a
   "More" menu for Daily Huddle, Sunday Six, verdicts, glossary) from `src/components/client/SiteNav.tsx`, then
@@ -107,17 +107,25 @@ unverified.
   are sentence case (`.fp-kicker`). Large and Extra large text multiply the root size (1.15 / 1.3).
   Buttons: one primary per section, secondary = outlined, tertiary (`fp-btn--ghost`) = blue text. Motion: state
   changes only (120-220ms, bars 400ms once), all off under `prefers-reduced-motion`.
-  Home order: featured matchup + fan discussion, games (week links), discussions, activities, teams. Scoreboard entries stack the two teams with scores in one right-aligned column,
+  Home order: scoreboard hero (with the open question beside it only when one exists), then games and discussions in the main column with Play, standings and leaders in the rail. No team directory on the home page. Scoreboard entries stack the two teams with scores in one right-aligned column,
   full team names, winner bold, whole entry one link.
 - Comparisons: away team on the left, home on the right, everywhere. Rows keep their order across periods;
   a stat missing for a period says "Unavailable" (never dropped). The leading value is shown by weight and ink (`is-lead`), with "(better)" for screen readers; no "Edge" label. Summaries come from
-  `tallySentence()` and count only available rows. Pages lead with `keyNumbers()` (two widest gaps); full
-  tables sit under "Explore all stats". One period switch per page.
+  `tallySentence()` and count only available rows. Pages lead with `keyNumbers(c, 3)` (three widest gaps); full
+  tables sit under "All stats". One period switch per page.
 - Empty modules are hidden, not shown with "nothing yet" text (e.g. related coverage).
 - Copy: follow `UX-COPY-GUIDELINES.md` (voice, length, sports terms, empty/error states, generated stat
   text, words to avoid). Short, factual, American English. Do not explain the interface, do not repeat in a
   sentence what a number already shows, no internal feature names. Design and copy audit with open items:
   `project-docs/design-audit-2026-12.md`.
+- Editorial pass (Dec 2026, fifth brief): the page is white (`--es-canvas`). Sections are open, divided by rules;
+  a card (`fp-card`) is only for something the reader acts on (a poll, a form, a comment box). Rail modules use
+  `fp-rail` (2px ink rule, no box). One scoreboard hero, `src/components/MatchHero.tsx`, opens the home page and
+  every matchup page; `--fp-text-3xl` exists only for its team names, kickoff time and score on wide screens.
+  Key stats are "tape" rows (`Tape` in the same file): away number, label, home number, the better one in ink
+  with a rule under it; `keyNumbers(c, 3)`. "Lower is better" is shown only when it applies. Player pictures:
+  a list shows headshots only when every player in it has one, otherwise team logos (`PlayerAvatar photo`).
+  `AdSlot` renders only with `FANPULSE_AD_SLOTS=1`. Do not repeat a section's name as a kicker on each item in it.
 - Team colour: logos, plus the 3px band on a team page header (`--team`). Nowhere else.
 
 ## Checks before asking to push

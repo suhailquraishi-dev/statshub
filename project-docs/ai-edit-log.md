@@ -7,8 +7,23 @@ Newest first. See CLAUDE.md for the format.
 
 
 
-## 2026-12-03 — Suhail: stadium photos from Wikimedia Commons (branch suhail/fanpulse-stadium-photos)
+## 2026-12-03 — Suhail: editorial pass on home and matchup pages (branch suhail/fanpulse-editorial-pass)
 Status: committed, not pushed.
+What and why: design-director review of the live site. The remaining problem was composition: every section was a
+boxed widget on a grey page. Changes: white page; one scoreboard hero (`MatchHero`) on the stadium photo for the home
+page and every matchup page; key stats as tape rows (three, not two boxes); schedule as an open slate with kickoff
+time in its own column; Play, standings and leaders as open rail modules; matchup page gets a real right column
+(last 5 games, recent meetings); removed from home: 32-team strip, empty "no open question" card, ad placeholder
+(now behind `FANPULSE_AD_SLOTS=1`), disabled week buttons; removed from matchup: breadcrumb, anchor links, sticky
+bar, share row on the question card, empty recent-meetings module; discussion rows lose the repeated "Fan
+discussion" kicker and boxed button; player lists never mix headshots and initials.
+Tests: typecheck, `npm test`, demo visual QA (all pages, six widths, lg/xl text, axe, full flow), real-data
+screenshots of home and matchup at 1440 and 390.
+Unverified: 200% browser zoom, screen readers, Core Web Vitals, `npm run test:pg`. Team, standings, discussion,
+picks and Daily Huddle pages inherit the white page and shared parts but were not recomposed.
+
+## 2026-12-03 — Suhail: stadium photos from Wikimedia Commons (branch suhail/fanpulse-stadium-photos)
+Status: pushed in 8c950f8.
 - Why: Suhail chose Wikimedia as the photo source for the featured matchup card.
 - 29 stadium photos in `public/stadiums/` (1400px wide, 5.5 MB in total, largest 347 KB), each the lead
   image of the stadium's English Wikipedia article, all under CC BY, CC BY-SA, CC0 or public domain.

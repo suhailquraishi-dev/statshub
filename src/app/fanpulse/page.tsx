@@ -7,36 +7,34 @@ import { VerdictCardView } from "@/components/VerdictCard";
 import { TodayCards } from "@/components/TodayCards";
 import { keyNumbers } from "@/lib/stats/compare";
 import { Poll } from "@/components/client/Poll";
-import { ShareButtons } from "@/components/client/Share";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
-import { Crest, kickoff, record } from "@/components/Team";
+import { Crest, record } from "@/components/Team";
 import { Chevron } from "@/components/Chevron";
 import { Icon } from "@/components/Icon";
-import { divisionLine } from "@/components/GameHeader";
+import { MatchHero, type TapeRow } from "@/components/MatchHero";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
 import { Leaders, MyTeamShortcut, Standings, type StandingRow } from "@/components/client/Home";
 import { stadiumPhoto } from "@/lib/stadiums";
-import { TeamLogo } from "@/components/TeamLogo";
 
 export const dynamic = "force-dynamic";
 
 const TZ = "America/New_York";
 const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: TZ });
-const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ, timeZoneName: "short" });
+const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 
 /** One scoreboard entry: teams stacked, scores in one right-aligned column. The whole entry is one link. */
 function GameRow({ g, home, away }: { g: Game; home: Team; away: Team }) {
   const final = g.status === "final" && g.score;
   const tie = final && g.score!.home === g.score!.away;
   const state = final ? "Final" : g.status === "postponed" ? "Postponed" : TIME.format(new Date(g.kickoff));
-  const side = (t: Team, where: "away" | "home", score?: number) => {
+  const side = (t: Team, score?: number) => {
     const win = !!final && !tie && score === Math.max(g.score!.home, g.score!.away);
     return (
       <span className={`fp-game-row__team${win ? " is-win" : ""}`}>
         <Crest team={t} size="sm" />
-        <span className="fp-game-row__name">{t.city} {t.name} <span className="fp-meta fp-nowrap">{record(t)}{where === "home" ? " · home" : ""}</span></span>
+        <span className="fp-game-row__name">{t.city} {t.name} <span className="fp-meta fp-nowrap">{record(t)}</span></span>
         <span className="fp-game-row__score">{final ? <><span className="sr-only">, </span>{score}</> : ""}</span>
       </span>
     );
@@ -46,9 +44,9 @@ function GameRow({ g, home, away }: { g: Game; home: Team; away: Team }) {
       <Link href={matchupPath(g.id)} className="fp-game-row">
         <span className={`fp-game-row__state${final ? " is-final" : g.status === "postponed" ? " is-postponed" : ""}`}>{state}<span className="sr-only">: </span></span>
         <span className="fp-game-row__teams">
-          {side(away, "away", g.score?.away)}
+          {side(away, g.score?.away)}
           <span className="sr-only"> at </span>
-          {side(home, "home", g.score?.home)}
+          {side(home, g.score?.home)}
         </span>
         <Chevron className="fp-game-row__chev" />
       </Link>
@@ -96,7 +94,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const leadGame = lead?.game ?? [...upcoming].sort((a, b) => pct(team(b.homeTeamId)) + pct(team(b.awayTeamId)) - pct(team(a.homeTeamId)) - pct(team(a.awayTeamId)))[0] ?? null;
   const lv = leadGame ? matchupView(leadGame.id) : null;
   const leadCmp = lv ? (keyNumbers(lv.quick.last5).length >= 2 ? lv.quick.last5 : lv.quick.season) : null;
-  const leadKeys = leadCmp ? keyNumbers(leadCmp) : [];
+  const leadTape: TapeRow[] = leadCmp ? keyNumbers(leadCmp, 3).map((r) => ({
+    code: r.metric.code, label: r.metric.label, awayText: r.awayText, homeText: r.homeText, edge: r.edge,
+    note: r.metric.higherIsBetter ? leadCmp.periodLabel : `${leadCmp.periodLabel} · lower is better`,
+  })) : [];
   const photo = leadGame && !p.isDemo ? stadiumPhoto(leadGame.venue) : null;
   const rest = discussions.filter((c) => c !== lead).slice(0, 4);
   const weekHref = (w: number) => (w === week ? "/fanpulse#games" : `/fanpulse?week=${w}#games`);
@@ -108,71 +109,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
         <PageView props={{ page: "home" }} />
         <div className="fp-container fp-stack">
           {lv && leadGame ? (
-            <div className="fp-feature">
-              <section className={`fp-card fp-feature__main${photo ? " fp-feature__main--photo" : ""}`} aria-labelledby="lead-title">
-                {photo && <img className="fp-feature__photo" src={photo.src} alt="" decoding="async" fetchPriority="high" />}
-                <p className="fp-feature__kicker">
-                  <span className="fp-kicker">Featured matchup</span>
-                  <span className="fp-badge fp-badge--brand">Upcoming</span>
-                  <span className="fp-meta">Week {leadGame.week} · <time dateTime={leadGame.kickoff}>{kickoff(leadGame.kickoff)}</time></span>
-                  {photo && <span className="fp-meta fp-meta--icon"><Icon name="venue" size="sm" />{leadGame.venue}</span>}
-                </p>
-                <h1 id="lead-title" className="fp-feature__title">{lv.away.city} {lv.away.name} at {lv.home.city} {lv.home.name}</h1>
-                <ul className="fp-feature__teams" aria-label="Teams">
-                  {[{ t: lv.away, where: "Away" }, { t: lv.home, where: "Home" }].map(({ t, where }) => (
-                    <li key={t.id}>
-                      <Crest team={t} size="md" />
-                      <span><b>{t.name}</b><span className="fp-meta">{where} · {record(t)}{divisionLine(t) ? ` · ${divisionLine(t)}` : ""}</span></span>
-                    </li>
-                  ))}
-                </ul>
-                {leadKeys.length > 0 && leadCmp && (
-                  <>
-                    <h2 className="sr-only">Key comparison</h2>
-                    <div className="fp-keys">
-                      {leadKeys.map((r) => (
-                        <div className="fp-key" key={r.metric.code}>
-                          <p className="fp-key__label">{r.metric.label} <span className="fp-meta">· {leadCmp.periodLabel.toLowerCase()} · {r.metric.higherIsBetter ? "higher is better" : "lower is better"}</span></p>
-                          <div className="fp-key__vals">
-                            {[{ t: lv.away, text: r.awayText, win: r.edge === "away" }, { t: lv.home, text: r.homeText, win: r.edge === "home" }].map(({ t, text, win }) => (
-                              <p key={t.id} className={`fp-key__side${win ? " is-lead" : ""}`}>
-                                <span className="fp-key__team"><Crest team={t} size="xs" />{t.name}</span>
-                                <span className="fp-key__num">{text}</span>
-                                {win && <span className="sr-only"> (better)</span>}
-                              </p>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-                <div className="fp-btn-row">
+            <div className={`fp-top${lead ? " fp-top--talk" : ""}`}>
+              <MatchHero game={leadGame} home={lv.home} away={lv.away} photo={photo} titleId="lead-title" tape={leadTape}>
+                <div className="fp-btn-row fp-mh__cta">
                   <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary">Compare matchup <Chevron /></Link>
-                  {lead && <Link href={discussionPath(lead.discussion)} className="fp-btn">Join discussion <Chevron /></Link>}
                 </div>
-                <Freshness explain={false} />
-                {photo?.credit && <p className="fp-feature__credit">{photo.href ? <a href={photo.href} rel="noreferrer">{photo.credit}</a> : photo.credit}</p>}
-              </section>
-
-              <section className="fp-card fp-feature__talk" aria-labelledby="talk-title">
-                <p className="fp-kicker">Fan discussion</p>
-                {lead ? (
-                  <>
-                    <h2 id="talk-title" className="fp-card-title fp-card-title--lg">{lead.discussion.question}</h2>
-                    <p className="fp-meta">Question from ES Editorial · {lead.comments.toLocaleString()} comment{lead.comments === 1 ? "" : "s"}</p>
-                    <Poll discussionId={lead.discussion.id} question={lead.discussion.question} initial={lead.poll} gameId={leadGame.id} />
-                    <Link href={discussionPath(lead.discussion)} className="fp-link-chev fp-link-chev--tap">{lead.comments > 0 ? "Read the discussion" : "Add a comment"} <Chevron /></Link>
-                    <ShareButtons path={discussionPath(lead.discussion)} title={lead.discussion.question} id={lead.discussion.id} />
-                  </>
-                ) : (
-                  <>
-                    <h2 id="talk-title" className="fp-card-title fp-card-title--lg">No open question for this game</h2>
-                    <p className="fp-disc-card__ctx">Editors post one before kickoff.</p>
-                    <Link href={matchupPath(leadGame.id)} className="fp-link-chev fp-link-chev--tap">Matchup stats <Chevron /></Link>
-                  </>
-                )}
-              </section>
+              </MatchHero>
+              {lead && (
+                <section className="fp-card fp-top__talk" aria-labelledby="talk-title">
+                  <p className="fp-kicker">Fan discussion</p>
+                  <h2 id="talk-title" className="fp-card-title fp-card-title--lg">{lead.discussion.question}</h2>
+                  <Poll discussionId={lead.discussion.id} question={lead.discussion.question} initial={lead.poll} gameId={leadGame.id} />
+                  <Link href={discussionPath(lead.discussion)} className="fp-link-chev fp-link-chev--tap">{lead.comments > 0 ? `Read ${lead.comments.toLocaleString()} comment${lead.comments === 1 ? "" : "s"}` : "Add a comment"} <Chevron /></Link>
+                </section>
+              )}
             </div>
           ) : (
             <header className="fp-hero">
@@ -192,12 +142,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                   </div>
                   {(prevWeek !== null || nextWeek !== null) && (
                     <nav className="fp-weeknav" aria-label="Choose a week">
-                      {prevWeek !== null
-                        ? <Link href={weekHref(prevWeek)} className="fp-btn fp-btn--sm"><Chevron direction="left" /> Week {prevWeek}</Link>
-                        : <span className="fp-btn fp-btn--sm" aria-disabled="true">No earlier weeks</span>}
-                      {nextWeek !== null
-                        ? <Link href={weekHref(nextWeek)} className="fp-btn fp-btn--sm">Week {nextWeek}{nextWeek === week ? " (current)" : ""} <Chevron /></Link>
-                        : <span className="fp-btn fp-btn--sm" aria-disabled="true">Current week</span>}
+                      {prevWeek !== null && <Link href={weekHref(prevWeek)} className="fp-link-chev fp-link-chev--tap"><Chevron direction="left" /> Week {prevWeek}</Link>}
+                      {nextWeek !== null && <Link href={weekHref(nextWeek)} className="fp-link-chev fp-link-chev--tap">Week {nextWeek} <Chevron /></Link>}
                     </nav>
                   )}
                 </div>
@@ -205,7 +151,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 {shownGames.length === 0 ? (
                   <div className="fp-card fp-empty"><Icon name="schedule" size="empty" /><p className="fp-empty__title">No games this week</p></div>
                 ) : (
-                  <div className="fp-card fp-card--flush">
+                  <div className="fp-slate">
                     {[...byDay.entries()].map(([d, list]) => (
                       <div key={d} className="fp-sched">
                         <h3 className="fp-sched__day">{d}</h3>
@@ -216,6 +162,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                     ))}
                   </div>
                 )}
+                <Freshness explain={false} />
               </section>
 
               {rest.length > 0 && (
@@ -240,32 +187,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 </section>
               )}
 
-              {/* Daily Huddle, Sunday Six and the reader's team: lighter than the games and discussions above. */}
-              <TodayCards user={user} />
             </div>
 
-            <aside className="fp-aside" aria-label="Standings and leaders">
+            <aside className="fp-aside" aria-label="Play, standings and leaders">
+              <TodayCards user={user} />
               <Standings divisions={divisions} fallback={Object.keys(divisions).sort()[0] ?? ""} />
               <Leaders boards={p.leaders()} teams={teams} />
               <AdSlot />
             </aside>
           </div>
-
-          <section className="fp-open" aria-labelledby="teams-title">
-            <div className="fp-section-head fp-section-head--tight">
-              <h2 id="teams-title" className="fp-section-title">Teams</h2>
-              <Link href="/fanpulse/nfl/teams" className="fp-link-chev fp-link-chev--tap">All teams <Chevron /></Link>
-            </div>
-            <ul className="fp-teamlogos">
-              {[...teams].sort((a, b) => a.abbr.localeCompare(b.abbr)).map((t) => (
-                <li key={t.id}>
-                  <Link href={`/fanpulse/nfl/teams/${t.id}`} title={`${t.city} ${t.name}`}>
-                    <TeamLogo team={t} size="sm" /><span aria-hidden="true">{t.abbr}</span><span className="sr-only">{t.city} {t.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
       </main>
       <SiteFooter user={user} />

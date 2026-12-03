@@ -130,7 +130,7 @@ export default async function TeamPage({ params }: Params) {
               <ul className="fp-list">
                 {players.map(({ pl, line }) => (
                   <li key={pl.id} className="fp-player-row">
-                    <PlayerAvatar name={pl.name} imageUrl={pl.imageUrl} size="sm" />
+                    <PlayerAvatar name={pl.name} imageUrl={pl.imageUrl} team={team} size="sm" photo={players.every((x) => !!x.pl.imageUrl)} />
                     <div><strong>{pl.name}</strong> <span className="fp-meta">{pl.position}</span>
                     <div className="fp-meta">{PLAYER_METRICS.filter((m) => line.values[m.code] !== null).slice(0, 3).map((m) => `${m.short} ${formatValue(m, line.values[m.code])}`).join(" · ")}</div></div>
                   </li>

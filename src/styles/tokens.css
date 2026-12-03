@@ -44,7 +44,7 @@
   --fp-action: #1746a2;
 
   /* Neutral roles */
-  --es-canvas: #f5f6f8;
+  --es-canvas: #ffffff;
   --es-bg: #ffffff;
   --es-surface: #ffffff;
   --es-sunk: #eef1f5;
@@ -158,6 +158,7 @@
   --fp-text-lg: 1.125rem;
   --fp-text-xl: 1.375rem;
   --fp-text-2xl: 1.875rem;
+  --fp-text-3xl: 2.5rem; /* scoreboard hero only: team names, kickoff time, final score (wide screens) */
   /* Roles */
   --fp-type-page-title: var(--fp-text-2xl);
   --fp-type-page-title-phone: 1.75rem;

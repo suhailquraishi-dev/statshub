@@ -18,8 +18,10 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
   );
 }
 
-/** Reserved-height ad slot so ads never shift the layout (PRD §13, §17). */
+/** Reserved-height ad slot so ads never shift the layout (PRD §13, §17). Renders only when ads are switched on
+    (`FANPULSE_AD_SLOTS=1`): an empty placeholder box is noise. */
 export function AdSlot({ wide }: { wide?: boolean }) {
+  if (process.env.FANPULSE_AD_SLOTS !== "1") return null;
   return <aside className={`fp-ad${wide ? " fp-ad--wide" : ""}`} aria-label="Advertisement">Advertisement</aside>;
 }
 
@@ -27,7 +29,7 @@ export function RelatedCoverage({ articles, sample = true }: { articles: Article
   // An empty module is noise: show related coverage only when there is some.
   if (articles.length === 0) return null;
   return (
-    <section className="fp-card" aria-labelledby="related-title">
+    <section className="fp-rail" aria-labelledby="related-title">
       <h2 id="related-title" className="fp-section-title fp-section-title--sm">Related coverage</h2>
       {articles.length === 0 ? (
         <p className="fp-meta">No related stories yet.</p>

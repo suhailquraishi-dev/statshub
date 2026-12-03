@@ -6,11 +6,12 @@ import { currentUser } from "@/lib/server/session";
 import { discussionCards, discussionPath, evidenceOptions, matchupPath, matchupView, playerBundles } from "@/lib/server/view";
 import { isFollowing, listComments } from "@/lib/store/store";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
-import { GameHeader } from "@/components/GameHeader";
-import { AdSlot, Breadcrumbs, RelatedCoverage } from "@/components/Misc";
+import { MatchHero } from "@/components/MatchHero";
+import { stadiumPhoto } from "@/lib/stadiums";
+import { AdSlot, RelatedCoverage } from "@/components/Misc";
 import { Crest, day } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
-import { AllStats, GameStats, KeyNumbers, PeriodNote, PeriodProvider, PlayerSpotlight } from "@/components/client/Stats";
+import { AllStats, GameStats, KeyNumbers, PeriodProvider, PlayerSpotlight } from "@/components/client/Stats";
 import { StatsBar } from "@/components/client/StatsBar";
 import { ReportCardBlock } from "@/components/client/ReportCard";
 import { reportCardSummary } from "@/lib/reportcard";
@@ -90,9 +91,7 @@ export default async function MatchupPage({ params }: Params) {
         <PageView props={{ page: "matchup", matchup: gameId }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
-          <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: `Week ${game.week}: ${away.name} at ${home.name}` }]} />
-          <h1 className="sr-only">{away.city} {away.name} at {home.city} {home.name}</h1>
-          <GameHeader game={game} home={home} away={away} homeForm={homeForm} awayForm={awayForm} abbrOf={(id) => abbr[id] ?? id.toUpperCase()} />
+          <MatchHero game={game} home={home} away={away} photo={p.isDemo ? null : stadiumPhoto(game.venue)} titleId="game-title" />
           {reportCards && (
             <section className="fp-grid-2" aria-label="Report cards">
               {reportCards.map((c) => (
@@ -102,13 +101,7 @@ export default async function MatchupPage({ params }: Params) {
               ))}
             </section>
           )}
-          <nav className="fp-anchors" aria-label="On this page">
-            <a href="#overview">Overview</a>
-            <a href="#key-stats">Stats</a>
-            {featured && <a href="#conversation">Fan discussion{featured.comments > 0 ? ` (${featured.comments})` : ""}</a>}
-          </nav>
           <PeriodProvider gameId={gameId}>
-            <StatsBar samples={{ season: v.quick.season.sample, last5: v.quick.last5.sample }} homeAbbr={home.abbr} awayAbbr={away.abbr} />
             <div className="fp-layout">
               <div className="fp-stack">
                 {final && (
@@ -144,58 +137,27 @@ export default async function MatchupPage({ params }: Params) {
                       <Link href={discussionPath(featured.discussion)} className="fp-btn fp-btn--sm fp-btn--ghost">Read the discussion ({featured.comments}) <Chevron /></Link>
                       <FollowButton discussionId={featured.discussion.id} initial={featuredFollowing} postgame />
                     </div>
-                    <ShareButtons path={discussionPath(featured.discussion)} title={featured.discussion.question} id={featured.discussion.id} />
                   </section>
                 )}
 
-                <section className="fp-card fp-stack-sm fp-anchor" aria-labelledby="key-stats">
-                  <div className="fp-section-head" style={{ marginBottom: 0 }}>
+                <section className="fp-stack-sm fp-anchor" aria-labelledby="key-stats">
+                  <StatsBar samples={{ season: v.quick.season.sample, last5: v.quick.last5.sample }} homeAbbr={home.abbr} awayAbbr={away.abbr}>
                     <h2 id="key-stats" className="fp-section-title">{final ? "Team stats" : "Key stats"}</h2>
-                  </div>
+                  </StatsBar>
                   {final && <p className="fp-meta">Current season numbers, not from this game.</p>}
                   <KeyNumbers data={v.quick} home={home} away={away} homeForm={homeForm} awayForm={awayForm} abbr={abbr} canReply={canReply} />
-                  <Freshness />
                   <details className="fp-details">
                     <summary>All stats <Chevron direction="down" /></summary>
                     <AllStats quick={v.quick} categories={v.categories} home={home} away={away} canReply={canReply} />
                   </details>
+                  <Freshness />
                 </section>
 
-                <section className="fp-card" aria-labelledby="players">
+                <section className="fp-open" aria-labelledby="players">
                   <div className="fp-section-head">
                     <h2 id="players" className="fp-section-title">Player spotlight</h2>
                   </div>
                   <PlayerSpotlight home={home} away={away} homePlayers={playerBundles(home.id, game.season)} awayPlayers={playerBundles(away.id, game.season)} />
-                </section>
-
-                <section className="fp-card" aria-labelledby="h2h">
-                  <div className="fp-section-head fp-section-head--tight">
-                    <h2 id="h2h" className="fp-section-title">Head-to-head</h2>
-                    <span className="fp-meta">Recent meetings</span>
-                  </div>
-                  {h2h.length === 0 ? (
-                    <p className="fp-meta">No recent meetings on record.</p>
-                  ) : (
-                    <ul className="fp-list">
-                      {h2h.map((m) => {
-                        const mh = p.team(m.homeTeamId)!;
-                        const ma = p.team(m.awayTeamId)!;
-                        const winner = m.score.home === m.score.away ? null : m.score.home > m.score.away ? mh : ma;
-                        return (
-                          <li key={m.gameId} className="fp-h2h">
-                            <span className="fp-h2h__score">
-                              <span className={winner === ma ? "is-win" : undefined}><Crest team={ma} size="xs" />{ma.name} <b>{m.score.away}</b></span>
-                              <span className={winner === mh ? "is-win" : undefined}><Crest team={mh} size="xs" />{mh.name} <b>{m.score.home}</b></span>
-                            </span>
-                            <span className="fp-h2h__info">
-                              <span className={`fp-badge${winner ? " fp-badge--solid" : ""}`}>{winner ? `${winner.name} won` : "Tie"}</span>
-                              <span className="fp-meta">{day(m.date)} · {m.seasonType === "postseason" ? "Postseason" : "Regular season"} · at {mh.city}</span>
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
                 </section>
 
                 {featured && (
@@ -212,7 +174,50 @@ export default async function MatchupPage({ params }: Params) {
                   </section>
                 )}
               </div>
-              <aside className="fp-aside" aria-label="Related">
+              <aside className="fp-aside" aria-label="Recent form and past meetings">
+                <section className="fp-rail" aria-labelledby="form-h">
+                  <h2 id="form-h" className="fp-section-title fp-section-title--sm">Last 5 games</h2>
+                  <div className="fp-formcols">
+                    {[{ t: away, f: awayForm }, { t: home, f: homeForm }].map(({ t, f }) => (
+                      <div key={t.id}>
+                        <h3 className="fp-formcols__team"><Crest team={t} size="xs" />{t.name}</h3>
+                        {f.length === 0 ? <p className="fp-meta">No finished games yet.</p> : (
+                          <ol className="fp-formcols__list">
+                            {f.map((r) => (
+                              <li key={r.gameId}>
+                                <b className={`fp-res fp-res--${r.result.toLowerCase()}`}>{r.result}</b>
+                                <span className="fp-formcols__score">{r.pf}–{r.pa}</span>
+                                <span className="fp-meta">{r.home ? "vs" : "at"} {abbr[r.opponentId] ?? r.opponentId.toUpperCase()}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {h2h.length > 0 && (
+                <section className="fp-rail" aria-labelledby="h2h">
+                  <h2 id="h2h" className="fp-section-title fp-section-title--sm">Recent meetings</h2>
+                    <ul className="fp-list fp-meet">
+                      {h2h.map((m) => {
+                        const mh = p.team(m.homeTeamId)!;
+                        const ma = p.team(m.awayTeamId)!;
+                        const winner = m.score.home === m.score.away ? null : m.score.home > m.score.away ? mh : ma;
+                        return (
+                          <li key={m.gameId}>
+                            <span className="fp-meta">{day(m.date)}{m.seasonType === "postseason" ? " · Postseason" : ""} · at {mh.city}</span>
+                            <span className="fp-meet__score">
+                              <span className={winner === ma ? "is-win" : undefined}><Crest team={ma} size="xs" />{ma.name}<b>{m.score.away}</b></span>
+                              <span className={winner === mh ? "is-win" : undefined}><Crest team={mh} size="xs" />{mh.name}<b>{m.score.home}</b></span>
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                </section>
+                )}
                 <RelatedCoverage articles={p.relatedArticles([home.id, away.id])} sample={p.isDemo} />
                 <AdSlot />
               </aside>

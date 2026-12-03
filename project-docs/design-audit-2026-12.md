@@ -65,3 +65,16 @@ small-sample caution.
 
 Items 17 to 19 and 21 to 23 above; a formal 200% browser-zoom pass (Extra large text at 320px is checked
 instead); Core Web Vitals on the live site; screen-reader testing.
+
+## Fifth brief: editorial pass (3 Dec 2026)
+
+Deployment check: the wording reported as still visible (Couch mode, Two numbers to know, Edge labels, footer and
+glossary names, repeated stat explanations) was gone from every route of the live site once commit be1d9de was
+deployed; those reports matched the build before it. Still true at the time: the 32-team strip on the home page,
+an empty discussion card beside the featured game, and player lists mixing headshots with initials. All three
+are fixed here.
+
+Resolved in this pass: items 17 (matchup right column), 18 (head-to-head, now "Recent meetings" in the rail),
+19 (no empty discussion card; the question sits beside the hero only when one exists), 23 (hero and question card
+no longer forced to one height). Open: 21 (Sunday Six layout), 22 (Daily Huddle logos), and recomposing the team,
+standings and discussion pages to the same standard.

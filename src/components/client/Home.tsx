@@ -115,7 +115,7 @@ export function MyTeamShortcut({ teams }: { teams: TeamSummary[] }) {
   return (
     <Link href={mine.next.href} className="fp-myshort">
       <TeamLogo team={mine.team} size="sm" />
-      <span><b>Your team&apos;s next game:</b> {mine.team.name} {mine.next.label} <span className="fp-meta">· {mine.next.when}</span></span>
+      <span><span className="fp-kicker">Your team</span><b>{mine.team.name} {mine.next.label}</b> <span className="fp-meta">{mine.next.when}</span></span>
       <Chevron />
     </Link>
   );
@@ -172,7 +172,7 @@ export function Standings({ divisions, fallback }: { divisions: Record<string, S
   const id = useId();
   if (names.length === 0) return null;
   return (
-    <section className="fp-card" aria-labelledby={`${id}-t`}>
+    <section className="fp-rail" aria-labelledby={`${id}-t`}>
       <div className="fp-section-head fp-section-head--tight">
         <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">Standings</h2>
         <Link href="/fanpulse/nfl/standings" className="fp-link-chev">All divisions <Chevron /></Link>
@@ -267,6 +267,8 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
   const b = boards[Math.min(i, boards.length - 1)];
   const team = (tid: string) => teams.find((t) => t.id === tid);
   // "Passing yards" → "yds"; "Sacks" → "sacks".
+  // Headshots only when every player on the board has one, so a board never mixes photos and logos.
+  const photos = b.rows.every((r) => !!r.imageUrl);
   const unit = /yards/i.test(b.label) ? "yds" : b.label.toLowerCase();
   function onKey(e: React.KeyboardEvent, idx: number) {
     let n = idx;
@@ -278,9 +280,11 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
     document.getElementById(`${id}-tab-${n}`)?.focus();
   }
   return (
-    <section className="fp-card" aria-labelledby={`${id}-t`}>
-      <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">League leaders</h2>
-      <p className="fp-meta">Season totals.</p>
+    <section className="fp-rail" aria-labelledby={`${id}-t`}>
+      <div className="fp-section-head fp-section-head--tight">
+        <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">League leaders</h2>
+        <span className="fp-meta">Season totals</span>
+      </div>
       <div className="fp-tabs fp-tabs--wrap" role="tablist" aria-label="Stat">
         {boards.map((x, idx) => (
           <button key={x.code} id={`${id}-tab-${idx}`} type="button" role="tab" className="fp-tab" aria-selected={idx === i} aria-controls={`${id}-panel`} tabIndex={idx === i ? 0 : -1} onClick={() => setI(idx)} onKeyDown={(e) => onKey(e, idx)}>
@@ -295,7 +299,7 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
           return (
             <li key={`${r.rank}-${r.playerName}`}>
               <span className="fp-leaders__rank" aria-hidden="true">{r.rank}</span>
-              <PlayerAvatar name={r.playerName} imageUrl={r.imageUrl} team={t} size="sm" />
+              <PlayerAvatar name={r.playerName} imageUrl={r.imageUrl} team={t} size="sm" photo={photos} />
               <span className="fp-leaders__who"><b>{r.playerName}</b><span className="fp-meta">{t ? `${t.city} ${t.name}` : r.teamId.toUpperCase()}</span></span>
               <span className="fp-leaders__val">{r.value.toLocaleString()}<span className="fp-leaders__unit"> {unit}</span></span>
             </li>

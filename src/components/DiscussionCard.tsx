@@ -12,7 +12,6 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
   return (
     <article className="fp-card fp-disc-card">
       <div className="fp-disc-card__kicker">
-        <span className="fp-kicker">Fan discussion</span>
         {showMatchup && (
           <Link href={matchupPath(card.game.id)} className="fp-disc-card__game">
             <span className="fp-logo-pair" aria-hidden="true">
@@ -38,7 +37,7 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
             ? "No votes yet"
             : `${votes.toLocaleString()} vote${votes === 1 ? "" : "s"} · ${card.comments.toLocaleString()} comment${card.comments === 1 ? "" : "s"}`}
         </p>
-        <Link href={discussionPath(d)} className="fp-btn fp-btn--sm">
+        <Link href={discussionPath(d)} className="fp-link-chev fp-link-chev--tap">
           {d.status === "locked" ? "Read discussion" : "Join discussion"}<span className="sr-only">: {d.question}</span> <Chevron />
         </Link>
       </div>
