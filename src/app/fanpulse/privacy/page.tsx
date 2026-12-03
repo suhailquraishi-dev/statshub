@@ -14,7 +14,6 @@ export default async function PrivacyPage() {
       <SiteChrome user={user} />
       <main id="main" className="fp-main">
         <div className="fp-container fp-stack" style={{ maxWidth: 820 }}>
-          <nav aria-label="Breadcrumb" className="fp-meta"><Link href="/fanpulse">NFL matchups</Link> / Your data</nav>
           <h1 className="fp-page-title">Your data on FanPulse</h1>
           <div className="fp-card fp-stack-sm">
             <p><strong>Reading is free and needs no account.</strong> You only sign in to vote, comment or follow a discussion.</p>

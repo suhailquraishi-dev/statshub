@@ -1672,7 +1672,8 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
   .fp-strip__nav--next { box-shadow: -1px 0 0 var(--es-line); }
   .fp-strip__nav:hover { background: var(--es-sunk); }
   .fp-strip__nav:focus-visible { outline-offset: -3px; }
-  .fp-strip__nav:disabled { visibility: hidden; }
+  .fp-strip__nav:disabled { opacity: .35; cursor: default; }
+  .fp-strip__nav:disabled:hover { background: var(--es-bg); }
   .fp-strip__nav .fp-chevron { width: 8px; height: 13px; }
 }
 @media (max-width: 480px) {
@@ -1754,3 +1755,7 @@ body > .fp-footer { margin-top: auto; }
 .fp-mh { padding: var(--es-space-4) var(--es-space-4) var(--es-space-5); gap: var(--es-space-4); border-radius: 12px; }
 @media (min-width: 1024px) { .fp-mh { padding: var(--es-space-5) var(--es-space-8) var(--es-space-6); } }
 .fp-acts__list > .fp-act, .fp-acts__list > .fp-act + .fp-act { grid-template-columns: minmax(0, 1fr) auto; }
+/* Phone: the team names in the scoreboard are 44px touch targets. */
+@media (max-width: 1023px) { .fp-mh__name { min-height: var(--es-tap); display: inline-flex; align-items: center; } }
+/* Phone: footer links are 44px tall and wide enough to tap. */
+@media (max-width: 1023px) { .fp-footer li > a { display: inline-flex; align-items: center; min-width: var(--es-tap); min-height: var(--es-tap); } }

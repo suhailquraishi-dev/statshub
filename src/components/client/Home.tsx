@@ -176,7 +176,7 @@ export function Standings({ divisions, fallback }: { divisions: Record<string, S
     <section className="fp-rail" aria-labelledby={`${id}-t`}>
       <div className="fp-section-head fp-section-head--tight">
         <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">Standings</h2>
-        <Link href="/fanpulse/nfl/standings" className="fp-link-chev">All divisions <Chevron /></Link>
+        <Link href="/fanpulse/nfl/standings" className="fp-link-chev fp-link-chev--tap">All divisions <Chevron /></Link>
       </div>
       <div className="fp-field fp-field--inline">
         <label className="fp-label" htmlFor={`${id}-d`}>Division</label>
