@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ensureStats } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
-import { Breadcrumbs } from "@/components/Misc";
 import { AllStandings, Leaders, type StandingRow } from "@/components/client/Home";
 import { PageView } from "@/components/client/PageView";
 
@@ -25,7 +24,6 @@ export default async function StandingsPage() {
       <main id="main" className="fp-main">
         <PageView props={{ page: "standings" }} />
         <div className="fp-container fp-stack">
-          <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Standings" }]} />
           <header className="fp-hero">
             <h1 className="fp-page-title">Standings</h1>
             <Freshness explain={false} />

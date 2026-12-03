@@ -26,3 +26,9 @@ export function kickoffShort(iso: string) {
   const d = new Date(iso);
   return `${WEEKDAY_FMT.format(d)} · ${TIME_FMT.format(d)}`;
 }
+
+const BRIEF_FMT = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+/** Kickoff for the ticker, where the time zone is named once beside it: "Sun 1:00 PM". */
+export function kickoffBrief(iso: string) {
+  return BRIEF_FMT.format(new Date(iso)).replace(",", "");
+}

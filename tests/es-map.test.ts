@@ -29,9 +29,13 @@ describe("ES Stats mapping: seasons, teams, games", () => {
   });
 
   it("uses the provider logo and falls back on bad colours", () => {
-    const t = mapTeam({ team_id: 76, abbr: "ARI", city: "Arizona", name: "Cardinals", colors: ["#97233f", "nope"], logo: "https://x/ARI.svg" }, { w: 1, l: 2, t: 0 });
+    const t = mapTeam({ team_id: 76, abbr: "ARI", city: "Arizona", name: "Cardinals", colors: ["#97233f", "nope"], logo: "https://static.www.nfl.com/league/api/clubs/logos/ARI.svg" }, { w: 1, l: 2, t: 0 });
     expect(t.id).toBe("ari");
-    expect(t.logoUrl).toBe("https://x/ARI.svg");
+    expect(t.logoUrl).toBe("https://static.www.nfl.com/league/api/clubs/logos/ARI.svg");
+    // Logos from any other host are dropped (the page draws a monogram instead).
+    for (const logo of ["https://x/ARI.svg", "http://static.www.nfl.com/a.svg", "https://static.www.nfl.com.evil.io/a.svg", "nope", null]) {
+      expect(mapTeam({ team_id: 76, abbr: "ARI", city: "Arizona", name: "Cardinals", logo }, { w: 0, l: 0, t: 0 }).logoUrl).toBeUndefined();
+    }
     expect(t.colors).toEqual(["#97233f", "#ffffff"]);
   });
 

@@ -131,14 +131,14 @@ const pct = (r: StandingRow) => {
 };
 
 /** One division's table. The ties column shows only when a team in it has a tie. */
-export function DivisionTable({ division, rows, myId }: { division: string; rows: StandingRow[]; myId?: string | null }) {
+export function DivisionTable({ division, rows, myId, head = "Team" }: { division: string; rows: StandingRow[]; myId?: string | null; head?: string }) {
   const ties = rows.some((r) => r.t > 0);
   return (
     <table className="fp-standings">
       <caption className="sr-only">{division} standings</caption>
       <thead>
         <tr>
-          <th scope="col">Team</th>
+          <th scope="col">{head}</th>
           <th scope="col"><abbr title="Wins">W</abbr></th>
           <th scope="col"><abbr title="Losses">L</abbr></th>
           {ties && <th scope="col"><abbr title="Ties">T</abbr></th>}
@@ -188,17 +188,24 @@ export function Standings({ divisions, fallback }: { divisions: Record<string, S
   );
 }
 
-/** Every division at once (standings page). */
+/** Every division at once (standings page), grouped by conference. Open tables, no boxes. */
 export function AllStandings({ divisions }: { divisions: Record<string, StandingRow[]> }) {
   const [myId] = useMyTeam();
   const names = Object.keys(divisions).sort();
   if (names.length === 0) return <p className="fp-meta">Standings aren&apos;t available right now.</p>;
+  const groups = new Map<string, string[]>();
+  for (const n of names) {
+    const conf = /^(AFC|NFC)\b/.exec(n)?.[1] ?? "";
+    groups.set(conf, [...(groups.get(conf) ?? []), n]);
+  }
   return (
-    <div className="fp-divisions">
-      {names.map((n) => (
-        <section key={n} className="fp-card" aria-label={n}>
-          <h2 className="fp-section-title fp-section-title--sm">{n}</h2>
-          <DivisionTable division={n} rows={divisions[n]} myId={myId} />
+    <div className="fp-stack">
+      {[...groups.entries()].map(([conf, list]) => (
+        <section key={conf || "all"} className="fp-conf" aria-label={conf || "Divisions"}>
+          {conf && <h2 className="fp-section-title fp-ruled">{conf}</h2>}
+          <div className="fp-divisions">
+            {list.map((n) => <DivisionTable key={n} division={n} rows={divisions[n]} myId={myId} head={conf ? n.replace(`${conf} `, "") : n} />)}
+          </div>
         </section>
       ))}
     </div>

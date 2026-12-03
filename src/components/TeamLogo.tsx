@@ -96,7 +96,7 @@ function Emblem({ id, ink, base }: { id: string; ink: string; base: string }) {
   }
 }
 
-export function TeamLogo({ team, size = "md", className }: { team: Team; size?: LogoSize; className?: string }) {
+export function TeamLogo({ team, size = "md", className }: { team: Pick<Team, "id" | "abbr" | "colors" | "logoUrl">; size?: LogoSize; className?: string }) {
   const px = PX[size];
   const cls = `fp-logo fp-logo--${size}${className ? ` ${className}` : ""}`;
   if (team.logoUrl) {

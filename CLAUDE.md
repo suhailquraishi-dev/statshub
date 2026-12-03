@@ -126,6 +126,15 @@ unverified.
   with a rule under it; `keyNumbers(c, 3)`. "Lower is better" is shown only when it applies. Player pictures:
   a list shows headshots only when every player in it has one, otherwise team logos (`PlayerAvatar photo`).
   `AdSlot` renders only with `FANPULSE_AD_SLOTS=1`. Do not repeat a section's name as a kicker on each item in it.
+- Inner pages pass (Dec 2026): the week ticker (`ScoreStrip` + `client/StripScroller`) shows under the header on
+  every page, home included: a "Week N / Times Eastern" label, then games divided by hairlines (no chips), final
+  scores with the winner in bold, the game being read highlighted, chevron buttons for mouse users. Team, standings,
+  discussion and Sunday Six pages use the same open layout as home: headings on a 2px ink rule (`fp-ruled`), rail
+  modules (`fp-rail`), no breadcrumbs, a card only for the vote, a form or the report card. Empty modules are left
+  out; a page-level empty state is one line and one link (`fp-quiet`).
+- Team logos come from the stats provider and are shown only when the address is on the league's own image host
+  (`trustedLogo` in `src/lib/data/es/map.ts`, currently `static.www.nfl.com`). Anything else falls back to the
+  drawn monogram. Add a host there only after checking who runs it.
 - Team colour: logos, plus the 3px band on a team page header (`--team`). Nowhere else.
 
 ## Checks before asking to push

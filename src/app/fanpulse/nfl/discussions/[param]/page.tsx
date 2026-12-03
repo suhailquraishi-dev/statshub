@@ -6,10 +6,11 @@ import { currentUser } from "@/lib/server/session";
 import { discussionPath, evidenceOptions, matchupPath, matchupView, parseDiscussionParam, verdictPath } from "@/lib/server/view";
 import { commentCount, getDiscussion, isFollowing, listComments, pollResults } from "@/lib/store/store";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
-import { AdSlot, Breadcrumbs, RelatedCoverage } from "@/components/Misc";
+import { AdSlot, RelatedCoverage } from "@/components/Misc";
 import { Crest } from "@/components/Team";
 import { Chevron } from "@/components/Chevron";
-import { AllStats, KeyNumbers, PeriodProvider, PeriodToggle } from "@/components/client/Stats";
+import { AllStats, KeyNumbers, PeriodProvider } from "@/components/client/Stats";
+import { StatsBar } from "@/components/client/StatsBar";
 import { ShareButtons } from "@/components/client/Share";
 import { Poll } from "@/components/client/Poll";
 import { Conversation, FollowButton } from "@/components/client/Conversation";
@@ -75,47 +76,47 @@ export default async function DiscussionPage({ params }: Params) {
         <PageView event="discussion_viewed" props={{ matchup: gameId, discussion: d.id }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
-          <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: `${v.away.name} at ${v.home.name}`, href: matchupPath(gameId) }, { label: "Discussion" }]} />
           <PeriodProvider gameId={gameId}>
             <div className="fp-layout">
               <div className="fp-stack">
-                <section className="fp-card fp-stack-sm" aria-labelledby="q">
-                  <div className="fp-matchup-row">
-                    <span className="fp-logo-pair" aria-hidden="true"><Crest team={v.away} size="sm" /><Crest team={v.home} size="sm" /></span>
-                    <span className="fp-meta">{v.away.city} {v.away.name} at {v.home.city} {v.home.name} · Week {v.game.week}</span>
+                <header className="fp-qhead">
+                  <p className="fp-qhead__game">
+                    <Link href={matchupPath(gameId)} className="fp-disc-card__game">
+                      <span className="fp-logo-pair" aria-hidden="true"><Crest team={v.away} size="xs" /><Crest team={v.home} size="xs" /></span>
+                      {v.away.name} at {v.home.name} · Week {v.game.week}
+                    </Link>
                     {locked && <span className="fp-badge">Closed</span>}
-                  </div>
+                  </p>
                   <h1 id="q" className="fp-page-title">{d.question}</h1>
                   <p className="fp-lede">{d.context}</p>
-                  <p className="fp-hint">Question by ES Editorial, based on the stats below. Results reflect FanPulse voters, not all fans.</p>
+                </header>
+
+                <section className="fp-card fp-stack-sm" aria-label="Vote">
                   <Poll discussionId={d.id} question={d.question} initial={poll} locked={locked} gameId={gameId} />
-                  <div className="fp-btn-row"><FollowButton discussionId={d.id} initial={following} postgame={v.game.status === "scheduled"} /></div>
+                  <p className="fp-hint">Question by ES Editorial. Results reflect FanPulse voters, not all fans.</p>
+                  <div className="fp-qhead__tools">
+                    <FollowButton discussionId={d.id} initial={following} postgame={v.game.status === "scheduled"} />
+                    <ShareButtons path={discussionPath(d)} title={d.question} id={d.id} />
+                  </div>
                   {d.verdict && (
                     <div className="fp-verdict">
                       <p className="fp-eyebrow">Editor&apos;s verdict · {d.verdict.by}</p>
                       <p>{d.verdict.text}</p>
                     </div>
                   )}
-                  <ShareButtons path={discussionPath(d)} title={d.question} id={d.id} />
                 </section>
 
-                <section className="fp-card" aria-labelledby="stats-h">
-                  <div className="fp-section-head">
-                    <h2 id="stats-h" className="fp-section-title">Key stats</h2>
-                    <PeriodToggle />
-                  </div>
-                  <div className="fp-stack-sm">
-                    <KeyNumbers data={v.quick} home={v.home} away={v.away} homeForm={p.recentResults(v.home.id, 5)} awayForm={p.recentResults(v.away.id, 5)} abbr={Object.fromEntries(p.teams().map((t) => [t.id, t.abbr]))} canReply={!locked} />
-                    <Freshness />
-                    <details className="fp-details">
-                      <summary>All stats <Chevron direction="down" /></summary>
-                      <AllStats quick={v.quick} categories={v.categories} home={v.home} away={v.away} canReply={!locked} />
-                    </details>
-                    <Link href={matchupPath(gameId)} className="fp-link-chev">Full matchup <Chevron /></Link>
-                  </div>
+                <section className="fp-stack-sm" aria-labelledby="stats-h">
+                  <StatsBar samples={{ season: v.quick.season.sample, last5: v.quick.last5.sample }} homeAbbr={v.home.abbr} awayAbbr={v.away.abbr}><h2 id="stats-h" className="fp-section-title">Key stats</h2></StatsBar>
+                  <KeyNumbers data={v.quick} home={v.home} away={v.away} homeForm={p.recentResults(v.home.id, 5)} awayForm={p.recentResults(v.away.id, 5)} abbr={Object.fromEntries(p.teams().map((t) => [t.id, t.abbr]))} canReply={!locked} />
+                  <details className="fp-details">
+                    <summary>All stats <Chevron direction="down" /></summary>
+                    <AllStats quick={v.quick} categories={v.categories} home={v.home} away={v.away} canReply={!locked} />
+                  </details>
+                  <Freshness />
                 </section>
 
-                <section className="fp-card">
+                <section className="fp-open">
                   <Conversation discussionId={d.id} gameId={gameId} initial={comments} locked={locked} evidenceOpts={evidenceOptions(gameId)} />
                 </section>
               </div>

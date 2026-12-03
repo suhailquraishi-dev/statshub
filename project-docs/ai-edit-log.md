@@ -2,10 +2,28 @@
 
 Newest first. See CLAUDE.md for the format.
 
-
-
-
-
+## 2026-12-04 — Suhail: ticker on every page; team, standings, discussion and picks pages recomposed (branch suhail/fanpulse-editorial-pages)
+Status: committed, not pushed.
+What and why: Suhail asked to bring the remaining pages to the home/matchup standard, improve the ticker and keep
+it on every page, and check that team logos come from verified sources.
+- Ticker: now on the home page too. Week label with "Times Eastern" said once, games divided by hairlines instead
+  of boxed chips, winner's score in bold on finals, opens on the game being read (or the next kickoff), chevron
+  buttons for mouse users (`client/StripScroller.tsx`).
+- Team page: open header (logo, name, record, division place) on the 3px team band; next and last game side by
+  side with opponent logos; season stats table shows NFL rank ("3rd of 32") instead of a "Better than avg" badge
+  on every row, and "Lower is better" only where it applies; last 5 games, key players and discussions in the
+  rail; empty modules (closed report card with no grades, no discussions) are left out; breadcrumb removed.
+- Standings: grouped under AFC and NFC, eight open tables with the division name as the first column heading.
+- Discussions: list empty state is one line and a link; discussion page leads with the question, the vote is the
+  one card, key stats use the same heading and period switch as the matchup page, breadcrumb removed.
+- Sunday Six: team logos and records on both choices; sections open, leagues in the rail.
+- Logos: all 32 load from `static.www.nfl.com` (the NFL's own image host), passed through by the stats API.
+  `trustedLogo` now drops a logo address on any other host. Showing league marks still needs the business's
+  licence; this only confirms where the files come from.
+- Short pages: footer sits at the bottom of the window.
+Tests: typecheck, `npm test` (100 pass), demo visual QA with the full flow, real-data screenshots at 1440 and 390.
+Unverified: 200% browser zoom, screen readers, Core Web Vitals, `npm run test:pg`. Daily Huddle, verdicts, glossary,
+account and editor pages were not recomposed.
 
 ## 2026-12-03 — Suhail: editorial pass on home and matchup pages (branch suhail/fanpulse-editorial-pass)
 Status: pushed in 63664a5.

@@ -9,8 +9,8 @@ import { teamVsLeague } from "@/lib/server/team-view";
 import { listDiscussions } from "@/lib/store/store";
 import { lastFinalFor, nextGameFor, reportCardSummary } from "@/lib/reportcard";
 import { SiteChrome, SiteFooter } from "@/components/Shell";
-import { Breadcrumbs } from "@/components/Misc";
-import { divisionLine, FormChips } from "@/components/GameHeader";
+import { divisionLine, ordinal } from "@/components/GameHeader";
+import { Chevron } from "@/components/Chevron";
 import { Crest, kickoff, record } from "@/components/Team";
 import { Freshness } from "@/components/Shell";
 import { FavoriteTeamButton, ReportCardBlock } from "@/components/client/ReportCard";
@@ -52,97 +52,123 @@ export default async function TeamPage({ params }: Params) {
     return `${mine > theirs ? "Won" : mine < theirs ? "Lost" : "Tied"} ${mine}–${theirs}`;
   };
 
+  const showRc = last && rc && !(rc.state === "closed" && rc.count === 0);
+  const photos = players.every((x) => !!x.pl.imageUrl);
+
   return (
     <>
       <SiteChrome user={user} />
       <main id="main" className="fp-main">
         <PageView props={{ page: "team", team: team.id }} />
         <div className="fp-container fp-stack">
-          <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Teams", href: "/fanpulse/nfl/teams" }, { label: team.name }]} />
-          <section className="fp-card fp-team-head" style={{ "--team": team.colors[0] } as React.CSSProperties}>
+          <header className="fp-teamtop" style={{ "--team": team.colors[0] } as React.CSSProperties}>
             <Crest team={team} size="lg" />
-            <div className="fp-team-head__id">
-              <h1 className="fp-page-title">{team.city} {team.name}</h1>
-              <p className="fp-team-head__rec"><b>{record(team)}</b>{divisionLine(team) ? ` · ${divisionLine(team)}` : ""} · {season} regular season</p>
+            <div className="fp-teamtop__id">
+              <p className="fp-teamtop__city">{team.city}</p>
+              <h1 className="fp-teamtop__name"><span className="sr-only">{team.city} </span>{team.name}</h1>
+              <p className="fp-teamtop__rec"><b>{record(team)}</b>{divisionLine(team) ? <span>{divisionLine(team)}</span> : null}</p>
             </div>
-            <div className="fp-team-head__fav"><FavoriteTeamButton teamId={team.id} teamName={team.name} isFavorite={user?.favoriteTeamId === team.id} /></div>
-            <div className="fp-team-head__form">
-              <h2 className="fp-board__formh">Last {form.length} {form.length === 1 ? "game" : "games"}</h2>
-              <FormChips results={form} abbrOf={(id) => p.team(id)?.abbr ?? id.toUpperCase()} />
-            </div>
-          </section>
+            <div className="fp-teamtop__fav"><FavoriteTeamButton teamId={team.id} teamName={team.name} isFavorite={user?.favoriteTeamId === team.id} /></div>
+          </header>
 
-          <div className="fp-grid-2">
-            <section className="fp-card fp-stack-sm" aria-labelledby="next-h">
-              <h2 id="next-h" className="fp-section-title fp-section-title--sm">Next game</h2>
-              {next ? (
-                <>
-                  <p className="fp-card-title">{next.homeTeamId === team.id ? "vs" : "at"} {opp(next).city} {opp(next).name}</p>
-                  <p className="fp-meta">{kickoff(next.kickoff)} · Week {next.week}</p>
-                  <div><Link className="fp-btn fp-btn--sm fp-btn--primary" href={matchupPath(next.id)}>Compare matchup</Link></div>
-                </>
-              ) : <p className="fp-meta">No upcoming game on the schedule.</p>}
-            </section>
-            <section className="fp-card fp-stack-sm" aria-labelledby="last-h">
-              <h2 id="last-h" className="fp-section-title fp-section-title--sm">Last game</h2>
-              {last ? (
-                <>
-                  <p className="fp-card-title">{resultText(last)} {last.homeTeamId === team.id ? "vs" : "at"} the {opp(last).name}</p>
-                  <p className="fp-meta">Week {last.week} · Final</p>
-                  <div><Link className="fp-btn fp-btn--sm" href={matchupPath(last.id)}>Game page</Link></div>
-                </>
-              ) : <p className="fp-meta">No completed games yet.</p>}
-            </section>
-          </div>
+          <div className="fp-layout">
+            <div className="fp-stack">
+              <div className="fp-fixtures">
+                <section aria-labelledby="next-h">
+                  <h2 id="next-h" className="fp-fixtures__h">Next game</h2>
+                  {next ? (
+                    <>
+                      <p className="fp-fixtures__opp"><Crest team={opp(next)} size="sm" /><span><span className="fp-meta">{next.homeTeamId === team.id ? "vs" : "at"}</span> {opp(next).city} {opp(next).name}</span></p>
+                      <p className="fp-meta">{kickoff(next.kickoff)} · Week {next.week}</p>
+                      <div><Link className="fp-btn fp-btn--sm fp-btn--primary" href={matchupPath(next.id)}>Compare matchup</Link></div>
+                    </>
+                  ) : <p className="fp-meta">No upcoming game on the schedule.</p>}
+                </section>
+                <section aria-labelledby="last-h">
+                  <h2 id="last-h" className="fp-fixtures__h">Last game</h2>
+                  {last ? (
+                    <>
+                      <p className="fp-fixtures__opp"><Crest team={opp(last)} size="sm" /><span>{resultText(last)} <span className="fp-meta">{last.homeTeamId === team.id ? "vs" : "at"}</span> {opp(last).name}</span></p>
+                      <p className="fp-meta">Week {last.week} · Final</p>
+                      <div><Link className="fp-link-chev fp-link-chev--tap" href={matchupPath(last.id)}>Game page <Chevron /></Link></div>
+                    </>
+                  ) : <p className="fp-meta">No completed games yet.</p>}
+                </section>
+              </div>
 
-          {last && rc && (
-            <section className="fp-card" aria-label="Report card">
-              <ReportCardBlock initial={rc} teamName={team.name} gameLabel={`${resultText(last)} vs the ${opp(last).name}`} />
-            </section>
-          )}
-
-          <section className="fp-card fp-stack-sm" aria-labelledby="stats-h">
-            <h2 id="stats-h" className="fp-section-title">Season stats</h2>
-            <p className="fp-meta">Per game unless noted</p>
-            <div className="fp-table-wrap" tabIndex={0} role="region" aria-label="Season stats table (scrolls sideways)">
-              <table className="fp-table">
-                <caption className="sr-only">{team.name} season stats compared with league average</caption>
-                <thead><tr><th scope="col">Stat</th><th scope="col">{team.abbr}</th><th scope="col">League avg</th><th scope="col">Rank</th><th scope="col">Last 5 games</th></tr></thead>
-                <tbody>
-                  {stats.map((s) => (
-                    <tr key={s.metric.code}>
-                      <th scope="row" className="fp-team-stat">{s.metric.label}<small>{s.metric.higherIsBetter ? "Higher is better" : "Lower is better"}</small></th>
-                      <td><strong>{s.value}</strong>{s.better !== null && <span className={`fp-badge ${s.better ? "fp-badge--good" : ""}`} style={{ marginLeft: 6 }}>{s.better ? "Better than avg" : "Below avg"}</span>}</td>
-                      <td>{s.league}</td>
-                      <td>{s.rank ? `${s.rank} of ${s.of}` : "—"}</td>
-                      <td>{s.recent}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Freshness explain={false} />
-          </section>
-
-          <div className="fp-grid-2">
-            <section className="fp-card fp-stack-sm" aria-labelledby="pl-h">
-              <h2 id="pl-h" className="fp-section-title fp-section-title--sm">Key players</h2>
-              <ul className="fp-list">
-                {players.map(({ pl, line }) => (
-                  <li key={pl.id} className="fp-player-row">
-                    <PlayerAvatar name={pl.name} imageUrl={pl.imageUrl} team={team} size="sm" photo={players.every((x) => !!x.pl.imageUrl)} />
-                    <div><strong>{pl.name}</strong> <span className="fp-meta">{pl.position}</span>
-                    <div className="fp-meta">{PLAYER_METRICS.filter((m) => line.values[m.code] !== null).slice(0, 3).map((m) => `${m.short} ${formatValue(m, line.values[m.code])}`).join(" · ")}</div></div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="fp-card fp-stack-sm" aria-labelledby="talk-h">
-              <h2 id="talk-h" className="fp-section-title fp-section-title--sm">Fan discussions</h2>
-              {talk.length === 0 ? <p className="fp-meta">No open questions.</p> : (
-                <ul className="fp-list">{talk.map((d) => <li key={d.id}><Link href={pathFor(d)}>{d.question}</Link>{d.kind === "verdict" && <span className="fp-badge" style={{ marginLeft: 6 }}>Verdict</span>}</li>)}</ul>
+              {showRc && (
+                <section className="fp-card" aria-label="Report card">
+                  <ReportCardBlock initial={rc} teamName={team.name} gameLabel={`${resultText(last)} vs the ${opp(last).name}`} />
+                </section>
               )}
-            </section>
+
+              <section className="fp-stack-sm" aria-labelledby="stats-h">
+                <div className="fp-ruled">
+                  <h2 id="stats-h" className="fp-section-title">Season stats</h2>
+                  <span className="fp-meta">{season} regular season</span>
+                </div>
+                <div className="fp-table-wrap" tabIndex={0} role="region" aria-label="Season stats table (scrolls sideways)">
+                  <table className="fp-table fp-teamstats">
+                    <caption className="sr-only">{team.name} season stats with league rank and league average</caption>
+                    <thead><tr><th scope="col">Stat</th><th scope="col">{team.abbr}</th><th scope="col">NFL rank</th><th scope="col">League avg</th><th scope="col">Last 5 games</th></tr></thead>
+                    <tbody>
+                      {stats.map((s) => (
+                        <tr key={s.metric.code}>
+                          <th scope="row" className="fp-team-stat">{s.metric.label}{!s.metric.higherIsBetter && <small>Lower is better</small>}</th>
+                          <td className="fp-teamstats__val">{s.value}</td>
+                          <td>{s.rank ? <><b>{ordinal(s.rank)}</b> <span className="fp-meta">of {s.of}</span></> : "—"}</td>
+                          <td>{s.league}</td>
+                          <td>{s.recent}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Freshness explain={false} />
+              </section>
+            </div>
+
+            <aside className="fp-aside" aria-label={`${team.name} form, players and discussions`}>
+              <section className="fp-rail" aria-labelledby="form-h">
+                <h2 id="form-h" className="fp-section-title fp-section-title--sm">Last {form.length === 1 ? "game" : `${form.length || 5} games`}</h2>
+                {form.length === 0 ? <p className="fp-meta">No finished games yet.</p> : (
+                  <ol className="fp-formcols__list fp-formcols__list--logos">
+                    {form.map((r) => {
+                      const o = p.team(r.opponentId);
+                      return (
+                        <li key={r.gameId}>
+                          <b className={`fp-res fp-res--${r.result.toLowerCase()}`}>{r.result}<span className="sr-only">{r.result === "W" ? "on" : r.result === "L" ? "ost" : "ied"}</span></b>
+                          <span className="fp-formcols__score">{r.pf}–{r.pa}</span>
+                          <span className="fp-formcols__opp"><span className="fp-meta">{r.home ? "vs" : "at"}</span>{o && <Crest team={o} size="xs" />}{o?.name ?? r.opponentId.toUpperCase()}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </section>
+
+              {players.length > 0 && (
+                <section className="fp-rail" aria-labelledby="pl-h">
+                  <h2 id="pl-h" className="fp-section-title fp-section-title--sm">Key players</h2>
+                  <ul className="fp-list">
+                    {players.map(({ pl, line }) => (
+                      <li key={pl.id} className="fp-player-row">
+                        {photos && <PlayerAvatar name={pl.name} imageUrl={pl.imageUrl} size="sm" />}
+                        <div><strong>{pl.name}</strong> <span className="fp-meta">{pl.position}</span>
+                        <div className="fp-meta">{PLAYER_METRICS.filter((m) => line.values[m.code] !== null).slice(0, 3).map((m) => `${m.short} ${formatValue(m, line.values[m.code])}`).join(" · ")}</div></div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {talk.length > 0 && (
+                <section className="fp-rail" aria-labelledby="talk-h">
+                  <h2 id="talk-h" className="fp-section-title fp-section-title--sm">Fan discussions</h2>
+                  <ul className="fp-list">{talk.map((d) => <li key={d.id}><Link href={pathFor(d)}>{d.question}</Link>{d.kind === "verdict" && <span className="fp-badge" style={{ marginLeft: 6 }}>Verdict</span>}</li>)}</ul>
+                </section>
+              )}
+            </aside>
           </div>
         </div>
       </main>

@@ -78,3 +78,9 @@ Resolved in this pass: items 17 (matchup right column), 18 (head-to-head, now "R
 19 (no empty discussion card; the question sits beside the hero only when one exists), 23 (hero and question card
 no longer forced to one height). Open: 21 (Sunday Six layout), 22 (Daily Huddle logos), and recomposing the team,
 standings and discussion pages to the same standard.
+
+## Inner pages pass (4 Dec 2026)
+
+Team, standings, discussion list, discussion and Sunday Six pages recomposed to the editorial layout; the week
+ticker redesigned and shown on every page. Item 21 (Sunday Six choices without logos) is resolved. Item 22
+(Daily Huddle without logos) is still open. Team logos checked: all 32 are served from the NFL's own image host.

@@ -4,11 +4,9 @@ import { ensureStats } from "@/lib/data/provider";
 import { currentUser } from "@/lib/server/session";
 import { rankedDiscussions, verdictCards } from "@/lib/server/view";
 import { SiteChrome, SiteFooter } from "@/components/Shell";
-import { Breadcrumbs } from "@/components/Misc";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { VerdictCardView } from "@/components/VerdictCard";
 import { Chevron } from "@/components/Chevron";
-import { Icon } from "@/components/Icon";
 import { PageView } from "@/components/client/PageView";
 
 export const dynamic = "force-dynamic";
@@ -26,19 +24,16 @@ export default async function DiscussionsPage() {
       <main id="main" className="fp-main">
         <PageView props={{ page: "discussions" }} />
         <div className="fp-container fp-stack fp-narrow">
-          <Breadcrumbs items={[{ label: "NFL home", href: "/fanpulse" }, { label: "Fan discussions" }]} />
           <header className="fp-hero">
             <h1 className="fp-page-title">Fan discussions</h1>
             <p className="fp-lede">One question per game from ES editors. Vote, then make your case.</p>
           </header>
           <section aria-labelledby="open-h" className="fp-stack-sm">
-            <h2 id="open-h" className="fp-section-title">Open questions</h2>
+            <h2 id="open-h" className="fp-section-title fp-ruled">Open questions</h2>
             {open.length === 0 ? (
-              <div className="fp-card fp-empty">
-                <Icon name="discussions" size="empty" />
-                <p className="fp-empty__title">No open questions</p>
-                <p>Editors post a new question before each game.</p>
-                <Link href="/fanpulse" className="fp-btn fp-btn--sm">This week&apos;s games <Chevron /></Link>
+              <div className="fp-quiet">
+                <p><b>No open questions.</b> Editors post one before each game.</p>
+                <Link href="/fanpulse" className="fp-link-chev fp-link-chev--tap">This week&apos;s games <Chevron /></Link>
               </div>
             ) : (
               <div className="fp-disc-list">{open.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
@@ -55,7 +50,7 @@ export default async function DiscussionsPage() {
           )}
           {closed.length > 0 && (
             <section aria-labelledby="closed-h" className="fp-stack-sm">
-              <h2 id="closed-h" className="fp-section-title">Closed to new comments</h2>
+              <h2 id="closed-h" className="fp-section-title fp-ruled">Closed to new comments</h2>
               <div className="fp-disc-list">{closed.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
             </section>
           )}

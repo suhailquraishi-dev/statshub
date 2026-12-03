@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "../Icon";
+import { Chevron } from "../Chevron";
+import { TeamLogo } from "../TeamLogo";
+import type { Team } from "@/lib/data/types";
 import { api, ApiError } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
 import { useAuth } from "./AuthProvider";
 
-interface TeamLite { id: string; city: string; name: string; abbr: string }
+type TeamLite = Pick<Team, "id" | "city" | "name" | "abbr" | "colors" | "logoUrl" | "record">;
 export interface PickGame {
   id: string; kickoffText: string; locked: boolean; home: TeamLite; away: TeamLite;
   myPick: string | null; result: string | null; correct: boolean | null; matchupHref: string;
@@ -63,14 +66,15 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
                   return (
                     <label key={t.id} className={`fp-poll__opt fp-pick__opt${chosen ? " is-chosen" : ""}`}>
                       <input type="radio" name={`pick-${g.id}`} value={t.id} checked={chosen} onChange={() => { setPicks((p) => ({ ...p, [g.id]: t.id })); setMsg(""); }} />
-                      <span><strong>{t.name}</strong> <span className="fp-meta">{k === 0 ? "away" : "home"}</span></span>
+                      <TeamLogo team={t} size="sm" />
+                      <span className="fp-pick__team"><strong>{t.name}</strong><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""} · {k === 0 ? "away" : "home"}</span></span>
                       {res && <span className="fp-badge fp-badge--good">{res}</span>}
                     </label>
                   );
                 })}
               </div>
               {g.correct !== null && <p className={`fp-meta ${g.correct ? "fp-good" : ""}`}>{g.correct ? "Correct pick" : "Missed"}</p>}
-              <a className="fp-pick__case" href={g.matchupHref}>Compare the stats</a>
+              <a className="fp-link-chev fp-link-chev--tap" href={g.matchupHref}>Compare matchup<span className="sr-only">: {g.away.name} at {g.home.name}</span> <Chevron /></a>
             </fieldset>
           </li>
         ))}

@@ -5,7 +5,8 @@ import { AuthButton } from "./client/AuthProvider";
 import { SourceMark } from "./SourceMark";
 import { matchupPath, teamSummaries } from "@/lib/server/view";
 import { MyTeam } from "./client/Home";
-import { Crest, kickoffShort, record } from "./Team";
+import { Crest, kickoffBrief, record } from "./Team";
+import { StripScroller } from "./client/StripScroller";
 import { TextSize } from "./client/TextSize";
 import { OfflineNotice } from "./client/Offline";
 import { SiteNav } from "./client/SiteNav";
@@ -39,8 +40,7 @@ export function SiteHeader({ user, current, gameId }: { user: User | null; curre
         </div>
       </div>
     </header>
-    {/* Home has the full schedule list, so the strip shows on inner pages only. */}
-    {current !== "home" && <ScoreStrip current={gameId} />}
+    <ScoreStrip current={gameId} />
     </>
   );
 }
@@ -56,7 +56,7 @@ export function SiteChrome({ user, current, gameId }: { user: User | null; curre
   );
 }
 
-/** Week scoreboard under the masthead: every game with logos, kickoff or final score. */
+/** Week ticker under the masthead on every page: each game with logos, kickoff time or final score. */
 export function ScoreStrip({ current }: { current?: string }) {
   const p = getProvider();
   const all = p.games();
@@ -64,33 +64,35 @@ export function ScoreStrip({ current }: { current?: string }) {
   const week = Math.max(...all.map((g) => g.week));
   const games = all.filter((g) => g.week === week).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
   if (games.length === 0) return null;
+  const nextUp = games.find((g) => g.status !== "final")?.id;
   return (
-    <nav className="fp-strip" aria-label="Games this week">
-      <div className="fp-container">
-        <ul className="fp-strip__list">
+    <nav className="fp-strip" aria-label={`Week ${week} games`}>
+      <div className="fp-container fp-strip__row">
+        <p className="fp-strip__lead"><b>Week {week}</b><span><span className="fp-strip__wide">Times </span>Eastern</span></p>
+        <StripScroller>
           {games.map((g) => {
             const away = p.team(g.awayTeamId)!;
             const home = p.team(g.homeTeamId)!;
-            const final = g.status === "final" && g.score;
-            const row = (t: typeof away, score?: number, win?: boolean) => (
-              <span className={`fp-strip__team${final && !win ? " is-loser" : ""}`}>
+            const final = g.status === "final" && g.score ? g.score : null;
+            const row = (t: typeof away, score?: number, other?: number) => (
+              <span className={`fp-strip__team${final ? (score! >= other! ? " is-winner" : " is-loser") : ""}`}>
                 <Crest team={t} size="xs" />
                 <b><abbr title={`${t.city} ${t.name}`}>{t.abbr}</abbr></b>
                 <span className="fp-strip__val">{final ? score : record(t)}</span>
               </span>
             );
             return (
-              <li key={g.id}>
+              <li key={g.id} data-next={g.id === nextUp ? "" : undefined}>
                 <Link href={matchupPath(g.id)} className="fp-strip__game" aria-current={current === g.id ? "page" : undefined}>
-                  <span className="fp-strip__when">{final ? "Final" : g.status === "postponed" ? "Postponed" : kickoffShort(g.kickoff)}</span>
-                  {row(away, g.score?.away, !!final && g.score!.away >= g.score!.home)}
+                  <span className={`fp-strip__when${final ? " is-final" : ""}`}>{final ? "Final" : g.status === "postponed" ? "Postponed" : kickoffBrief(g.kickoff)}</span>
+                  {row(away, final?.away, final?.home)}
                   <span className="sr-only"> at </span>
-                  {row(home, g.score?.home, !!final && g.score!.home >= g.score!.away)}
+                  {row(home, final?.home, final?.away)}
                 </Link>
               </li>
             );
           })}
-        </ul>
+        </StripScroller>
       </div>
     </nav>
   );

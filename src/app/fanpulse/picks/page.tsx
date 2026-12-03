@@ -32,15 +32,15 @@ export default async function PicksPage() {
             <p className="fp-lede">Picks lock at kickoff. No prizes, no betting.</p>
           </div>
           <div className="fp-layout">
-            <section className="fp-card" aria-labelledby="slate-h">
-              <div className="fp-section-head">
+            <section className="fp-stack-sm" aria-labelledby="slate-h">
+              <div className="fp-ruled">
                 <h2 id="slate-h" className="fp-section-title">This week&apos;s games</h2>
                 {user && <span className="fp-meta">{w.points} correct so far</span>}
               </div>
               <PicksForm games={toPickGames(w)} weekLabel={`week ${w.week}`} tiebreak={{ ...w.tiebreak, label: tiebreakLabel(w) }} />
             </section>
             <aside className="fp-aside" aria-label="Leagues">
-              <section className="fp-card fp-stack-sm" aria-labelledby="lg-h">
+              <section className="fp-rail fp-stack-sm" aria-labelledby="lg-h">
                 <h2 id="lg-h" className="fp-section-title fp-section-title--sm">Your leagues</h2>
                 <p className="fp-meta">Play with family and friends. Share a 6-letter code.</p>
                 <LeagueTools leagues={leagues.map((l) => ({ name: l.league.name, code: l.league.code, members: l.members }))} />
@@ -48,11 +48,11 @@ export default async function PicksPage() {
             </aside>
           </div>
           <div className="fp-grid-2">
-            <section className="fp-card fp-stack-sm" aria-labelledby="wk-h">
+            <section className="fp-rail fp-stack-sm" aria-labelledby="wk-h">
               <h2 id="wk-h" className="fp-section-title fp-section-title--sm">Week {w.week} standings</h2>
               <StandingsTable rows={week.slice(0, 20)} caption={`Week ${w.week} standings`} viewerId={user?.id} showTiebreak />
             </section>
-            <section className="fp-card fp-stack-sm" aria-labelledby="ss-h">
+            <section className="fp-rail fp-stack-sm" aria-labelledby="ss-h">
               <h2 id="ss-h" className="fp-section-title fp-section-title--sm">Season standings</h2>
               <StandingsTable rows={season.slice(0, 20)} caption="Season standings" viewerId={user?.id} />
             </section>

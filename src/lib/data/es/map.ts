@@ -104,6 +104,18 @@ export function gameId(g: Pick<RawGame, "season" | "week" | "home" | "away">): s
 
 /* ───── Teams and games ───── */
 
+/** Team logos are shown only from the league's own image host. Any other address falls back to the drawn monogram. */
+const LOGO_HOSTS = new Set(["static.www.nfl.com"]);
+export function trustedLogo(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && LOGO_HOSTS.has(u.hostname) ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function mapTeam(t: RawTeam, record: { w: number; l: number; t: number }): Team {
   const colors = (t.colors ?? []).filter((c) => /^#[0-9a-f]{6}$/i.test(c));
   return {
@@ -113,7 +125,7 @@ export function mapTeam(t: RawTeam, record: { w: number; l: number; t: number })
     name: t.name,
     abbr: t.abbr,
     colors: [colors[0] ?? "#1f2126", colors[1] ?? "#ffffff"],
-    logoUrl: t.logo ?? undefined,
+    logoUrl: trustedLogo(t.logo),
     record,
   };
 }
