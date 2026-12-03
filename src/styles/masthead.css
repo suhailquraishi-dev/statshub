@@ -1,0 +1,81 @@
+/* Home masthead (Dec 2026), from the design team's Figma frame "1920w light".
+   Wordmark label over a large title on a tinted block, then a cycling cluster of team logos. */
+.fp-masthead { background: var(--es-bg); padding: var(--es-space-12) 0 var(--es-space-6); }
+.fp-masthead__title { margin: 0; display: grid; justify-items: start; }
+.fp-masthead__es { display: block; width: clamp(150px, 20vw, 232px); height: auto; }
+.fp-masthead__name {
+  display: block;
+  background: #dfe5eb;
+  color: var(--es-ink);
+  font-family: var(--es-font-display);
+  font-weight: 900;
+  font-size: clamp(60px, 9.4vw, 112px);
+  line-height: .78;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  padding: .16em .1em .04em;
+  white-space: nowrap;
+}
+
+.fp-masthead__teams {
+  --ring-size: 60px;
+  --ring-step: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--es-space-4);
+  margin-top: var(--es-space-8);
+  min-height: 44px;
+  color: var(--es-ink-2);
+  font-size: var(--fp-text-md, 1.0625rem);
+  text-decoration: none;
+  border-radius: 999px;
+}
+.fp-masthead__teams:hover { color: var(--es-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.fp-cluster {
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(var(--ring-size) + 3 * var(--ring-step));
+  height: var(--ring-size);
+}
+.fp-cluster__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  display: grid;
+  place-items: center;
+  background: var(--es-bg);
+  border: 1px solid color-mix(in srgb, var(--ring) 35%, transparent);
+  border-radius: 50%;
+  transform: translateX(calc(var(--slot) * var(--ring-step)));
+  transition: transform 520ms var(--es-ease), opacity 360ms ease, border-color 520ms ease;
+}
+.fp-cluster__item.is-off { opacity: 0; transform: translateX(calc(var(--slot) * var(--ring-step))) scale(.6); }
+.fp-cluster__item .fp-logo { width: 68%; height: 68%; object-fit: contain; }
+
+/* On the home page the masthead carries the brand, so the header shows navigation only,
+   drawn as quiet chips as in the Figma frame. */
+.fp-masthead ~ .fp-header .fp-brand { display: none; }
+.fp-masthead ~ .fp-header .fp-nav { margin-left: 0; }
+@media (min-width: 1024px) {
+  .fp-masthead ~ .fp-header .fp-nav ul { gap: var(--es-space-2); }
+  .fp-masthead ~ .fp-header .fp-nav a:not(.fp-menu__item),
+  .fp-masthead ~ .fp-header .fp-nav__more { background: var(--es-sunk); border-radius: 8px; min-height: 40px; }
+  .fp-masthead ~ .fp-header .fp-nav a:not(.fp-menu__item):hover,
+  .fp-masthead ~ .fp-header .fp-nav__more:hover { background: #dfe5eb; }
+  .fp-masthead ~ .fp-header .fp-nav a:not(.fp-menu__item)::after,
+  .fp-masthead ~ .fp-header .fp-nav__more::after { display: none; }
+  .fp-masthead ~ .fp-header .fp-nav a[aria-current="page"]:not(.fp-menu__item) { background: var(--es-ink); color: #fff; }
+}
+
+@media (max-width: 640px) {
+  .fp-masthead { padding: var(--es-space-6) 0 var(--es-space-4); }
+  .fp-masthead__teams { --ring-size: 48px; --ring-step: 32px; gap: var(--es-space-3); margin-top: var(--es-space-5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-cluster__item { transition: none; }
+}

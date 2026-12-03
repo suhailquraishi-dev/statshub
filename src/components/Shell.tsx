@@ -10,7 +10,6 @@ import { StripScroller } from "./client/StripScroller";
 import { TextSize } from "./client/TextSize";
 import { OfflineNotice } from "./client/Offline";
 import { SiteNav } from "./client/SiteNav";
-import { Icon } from "./Icon";
 
 export function BrandMark() {
   return (
@@ -186,7 +185,7 @@ export function Freshness({ period, explain = true }: { period?: string; explain
     <div className="fp-stack-sm" style={{ gap: 4 }}>
       {line}
       <details className="fp-trust">
-        <summary><Icon name="info" size="sm" /> Data sources</summary>
+        <summary>Data sources</summary>
         <div className="fp-trust__body">
           <ul>
             <li><strong>Source:</strong> {f.source}{getProvider().isDemo ? " (sample data with fictional teams for this prototype)" : ""}.</li>

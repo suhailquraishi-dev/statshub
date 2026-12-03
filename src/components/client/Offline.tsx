@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "../Icon";
 
 /** A calm notice when the connection drops; votes and comments need it. */
 export function OfflineNotice() {
@@ -16,7 +15,7 @@ export function OfflineNotice() {
   if (!offline) return null;
   return (
     <div className="fp-offline" role="status">
-      <div className="fp-container"><Icon name="offline" /> You&apos;re offline. You can keep reading; voting and comments will work again when you reconnect.</div>
+      <div className="fp-container">You&apos;re offline. You can keep reading; voting and comments will work again when you reconnect.</div>
     </div>
   );
 }

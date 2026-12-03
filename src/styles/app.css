@@ -1759,3 +1759,9 @@ body > .fp-footer { margin-top: auto; }
 @media (max-width: 1023px) { .fp-mh__name { min-height: var(--es-tap); display: inline-flex; align-items: center; } }
 /* Phone: footer links are 44px tall and wide enough to tap. */
 @media (max-width: 1023px) { .fp-footer li > a { display: inline-flex; align-items: center; min-width: var(--es-tap); min-height: var(--es-tap); } }
+
+/* Type audit (Dec 2026, third slice): page titles 28-30px; secondary labels are regular or medium, not bold. */
+@media (min-width: 1024px) { .fp-teamtop__name { font-size: var(--fp-text-2xl); } }
+h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
+.fp-footer__h { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: var(--fp-text-md); }
+.fp-sched__day { font-weight: 600; }

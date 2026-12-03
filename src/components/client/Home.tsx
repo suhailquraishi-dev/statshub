@@ -63,7 +63,7 @@ export function MyTeam({ teams }: { teams: TeamSummary[] }) {
       <button type="button" className="fp-btn fp-btn--sm fp-myteam-btn" onClick={open} aria-haspopup="dialog">
         {mine ? (
           <><TeamLogo team={mine.team} size="xs" /><span className="sr-only">My team: </span>{mine.team.name}</>
-        ) : <><Icon name="myTeam" />Pick your team</>}
+        ) : <>Pick your team</>}
         <Chevron direction="down" />
       </button>
 
@@ -237,7 +237,6 @@ export function TeamDirectory({ teams, headingLevel = 3 }: { teams: Team[]; head
       <p className="sr-only" role="status">{needle ? `${shown.length} team${shown.length === 1 ? "" : "s"} found` : ""}</p>
       {shown.length === 0 ? (
         <div className="fp-empty">
-          <Icon name="search" size="empty" />
           <p className="fp-empty__title">No team matches &ldquo;{q.trim()}&rdquo;</p>
           <p>Check the spelling, or search by city.</p>
           <button type="button" className="fp-btn fp-btn--sm" onClick={() => setQ("")}>Show all teams</button>

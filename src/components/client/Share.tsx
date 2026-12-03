@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { track } from "@/lib/analytics";
-import { Icon } from "../Icon";
 
 /**
  * User-initiated sharing only: nothing is posted automatically. Copy the link or
@@ -32,11 +31,9 @@ export function ShareButtons({ path, title, what = "debate", id }: { path: strin
   return (
     <div className="fp-btn-row fp-share" role="group" aria-label={`Share this ${what}`}>
       <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={copy}>
-        <Icon name="copyLink" />
         Copy link
       </button>
       <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={email}>
-        <Icon name="email" />
         Email this {what}
       </button>
       <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={() => open("facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url())}`)}>Facebook</button>

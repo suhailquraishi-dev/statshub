@@ -10,8 +10,8 @@ import { Poll } from "@/components/client/Poll";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { Crest, record } from "@/components/Team";
 import { Chevron } from "@/components/Chevron";
-import { Icon } from "@/components/Icon";
 import { MatchHero, type TapeRow } from "@/components/MatchHero";
+import { Masthead } from "@/components/Masthead";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
@@ -102,6 +102,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
 
   return (
     <>
+      <Masthead />
       <SiteChrome user={user} current="home" />
       <main id="main" className="fp-main">
         <PageView props={{ page: "home" }} />
@@ -147,7 +148,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 </div>
                 {shownWeek === week && <MyTeamShortcut teams={summaries} />}
                 {shownGames.length === 0 ? (
-                  <div className="fp-card fp-empty"><Icon name="schedule" size="empty" /><p className="fp-empty__title">No games this week</p></div>
+                  <div className="fp-quiet"><p><b>No games this week.</b></p></div>
                 ) : (
                   <div className="fp-slate">
                     {[...byDay.entries()].map(([d, list]) => (

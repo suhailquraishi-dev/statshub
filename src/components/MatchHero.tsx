@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Game, Team } from "@/lib/data/types";
 import { Crest, record } from "./Team";
-import { Icon } from "./Icon";
 import { divisionLine } from "./GameHeader";
 
 const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
@@ -56,7 +55,7 @@ export function MatchHero({ game, home, away, titleId, heading: H = "h1", tape, 
       <p className="fp-mh__meta">
         <span>Week {game.week}</span>
         <time dateTime={game.kickoff}>{DAY.format(when)}</time>
-        {game.venue && <span className="fp-mh__venue"><Icon name="venue" size="sm" />{game.venue}</span>}
+        {game.venue && <span className="fp-mh__venue">{game.venue}</span>}
       </p>
       <div className="fp-mh__board">
         {side(away, "away")}

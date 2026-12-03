@@ -9,6 +9,7 @@ import "@fontsource/roboto-condensed/latin-700.css";
 import "@fontsource/roboto-condensed/latin-800.css";
 import "@/styles/tokens.css";
 import "@/styles/app.css";
+import "@/styles/masthead.css";
 import { AuthProvider } from "@/components/client/AuthProvider";
 import { PrefsKeeper } from "@/components/client/PrefsKeeper";
 import { currentUser } from "@/lib/server/session";

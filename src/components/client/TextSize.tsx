@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "../Icon";
 import { track } from "@/lib/analytics";
 
 /** Text size control (NN/g: let readers enlarge text). Scales every rem-based font. */
@@ -46,7 +45,6 @@ export function TextSize() {
   return (
     <details className="fp-menu" ref={ref}>
       <summary className="fp-btn fp-btn--ghost fp-btn--sm" aria-label={`Text size: ${TEXT_SIZES.find((s) => s.id === size)!.label}`}>
-        <Icon name="textSize" />
         <span className="fp-menu__label">Text size</span>
       </summary>
       <div className="fp-menu__panel" role="radiogroup" aria-label="Text size">

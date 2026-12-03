@@ -115,7 +115,6 @@ function Composer({
         <button type="submit" className="fp-btn" disabled={busy}>{busy ? "Posting…" : parentId ? "Post reply" : "Post comment"}</button>
         {!evidence && !building && (
           <button type="button" className="fp-btn" onClick={() => setBuilding(true)}>
-            <Icon name="stats" />
             Add a stat
           </button>
         )}
@@ -298,7 +297,6 @@ export function Conversation({
       )}
       {loading ? null : top.length === 0 ? (
         <div className="fp-empty">
-          <Icon name="discussion" size="empty" />
           <p className="fp-empty__title">No comments yet</p>
           <p>{locked ? "This discussion closed before anyone commented." : "Add a stat to back up your take."}</p>
         </div>
@@ -331,7 +329,7 @@ export function FollowButton({ discussionId, initial, postgame }: { discussionId
   }
   return (
     <span className="fp-btn-row">
-      <button type="button" className="fp-btn fp-btn--sm" aria-pressed={following} onClick={toggle}><Icon name="notifications" />{following ? "Following" : postgame ? "Follow for the postgame answer" : "Follow discussion"}</button>
+      <button type="button" className="fp-btn fp-btn--sm" aria-pressed={following} onClick={toggle}>{following ? "Following" : postgame ? "Follow for the postgame answer" : "Follow discussion"}</button>
       <span className="fp-meta" role="status">{msg}</span>
     </span>
   );
