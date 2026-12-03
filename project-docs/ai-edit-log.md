@@ -2,6 +2,18 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-04 — Suhail: simplify pass, second slice: logos on demand, matchup rows, ticker, hero, radii, Play rail (branch suhail/fanpulse-simplify)
+Status: committed, not pushed.
+What and why: the rest of the simplify brief, in commits on the same branch.
+- Logos: the "Pick your team" dialog renders its 32 logos only when open; remote team logos are lazy. The ~30 image requests on a page are NFL club logo SVGs (schedule, ticker, standings, picker), not tiny files. Correction to the first slice: its 246-byte totals were a measurement bug (unawaited body reads). Re-measured with CDP transfer sizes, initial load, no scrolling: home 1440 458,117 -> 189,411 bytes; home 390 458,143 -> 184,746; upcoming matchup 390 161,524 -> 45,701 (before, after).
+- Matchup: recent meetings are compact text rows (date, abbreviated score, winner bold, result word), no logos. Player spotlight: headshot kept, team badge removed, label "PHI · QB" in normal case.
+- Ticker: Earlier/Later buttons sit beside the list on desktop instead of over it; no game is hidden behind a button.
+- Hero: tighter padding, 12px radius, flat. Control radius token 6px; buttons 8px; cards 10px; feature 12px. Card drop shadows were already overridden by the flat-card rule.
+- Home Play rail: decorative icons removed from Daily Huddle and Sunday Six.
+Tests: typecheck clean; npm test 100 passed, 1 skipped; qa.sh (demo, full flow) "No issues found". Phone check: no horizontal page overflow on any route at 390 (scrollWidth equals viewport width).
+Not done: Daily Huddle, verdicts, glossary and account pages are not restyled to the ruled layout; no nested-card audit; no type-scale pass; no text-size-at-largest check; the ticker leaves a blank 40px cell at the left when the back button is disabled.
+Unverified: 200% zoom, screen readers, text-size preference at Extra large.
+
 ## 2026-12-04 — Suhail: simplify pass, first slice: stadium photos removed, leaders and matchup headers text-only (branch suhail/fanpulse-simplify)
 Status: committed, not pushed.
 What and why: the simplify brief asked for decorative imagery to go. Only part of the brief is done in this commit.
