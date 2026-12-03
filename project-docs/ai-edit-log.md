@@ -518,7 +518,7 @@ Unverified / known:
   real provider.
 
 ## 2026-12-02 — Suhail Quraishi: Phase 2 plan (branch suhail/fanpulse-mvp)
-Status: pushed in 67806bb.
+Status: committed, not pushed.
 
 What: added `project-docs/phase-2-plan.md`, an approved plan for the next phase. It covers UI polish for
 55+ readers, foundation (Postgres/Redis, ES SSO, real provider), new features (The Verdict, Sunday Six
