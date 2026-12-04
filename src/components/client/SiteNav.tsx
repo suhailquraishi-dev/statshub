@@ -85,8 +85,8 @@ export function SiteNav() {
         </ul>
       </nav>
 
-      <button ref={button} type="button" className="fp-btn fp-btn--sm fp-navm__btn" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
-        <Icon name={open ? "close" : "menu"} /> {open ? "Close" : "Menu"}
+      <button ref={button} type="button" className="fp-btn fp-btn--sm fp-navm__btn" aria-label={open ? "Close menu" : "Menu"} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
+        <Icon name={open ? "close" : "menu"} /> <span className="fp-navm__word">{open ? "Close" : "Menu"}</span>
       </button>
       <nav id={panelId} className="fp-navm" aria-label="Main menu" hidden={!open}>
         <ul>

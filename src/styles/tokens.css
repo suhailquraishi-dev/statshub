@@ -37,8 +37,8 @@
   --es-slate-100: #bfc8d9;
 
   /* Font families */
-  /* Display face (Acumin Pro Condensed Black): the hero headline, page headlines and large stats only.
-     Everything else, section headings included, is the UI face. */
+  /* Display face (Acumin Pro Condensed Black): the home hero headline, team names, scores and large stats only.
+     Every heading, page titles included, is the UI face. */
   --es-font-display: "Acumin Pro Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   --es-font-ui: "Roboto", sans-serif;
 

@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York" });
 const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
   const p = await ensureStats();
   const user = await currentUser();
   const games = p.games();
@@ -49,9 +49,11 @@ export default async function Home() {
   // best records and its key numbers, from the same comparison the matchup page shows (hero "matchup").
   const upcoming = thisWeek.filter((g) => g.status === "scheduled");
   const open = discussions.filter((c) => c.discussion.status === "published");
-  const lead = open.find((c) => c.game.status === "scheduled") ?? open[0] ?? null;
+  // QA only (never in production unless FANPULSE_QA_ROUTES=1): ?hero=matchup|question|none shows the other hero variants.
+  const force = process.env.NODE_ENV !== "production" || process.env.FANPULSE_QA_ROUTES === "1" ? (await searchParams).hero : undefined;
+  const lead = force === "matchup" || force === "none" ? null : (force === "question" ? undefined : open.find((c) => c.game.status === "scheduled")) ?? open[0] ?? null;
   const pct = (t: Team) => (t.record.w + t.record.t / 2) / Math.max(1, t.record.w + t.record.l + t.record.t);
-  const leadGame = lead ? null : [...upcoming].sort((a, b) => pct(team(b.homeTeamId)) + pct(team(b.awayTeamId)) - pct(team(a.homeTeamId)) - pct(team(a.awayTeamId)))[0] ?? null;
+  const leadGame = lead || force === "none" ? null : [...upcoming].sort((a, b) => pct(team(b.homeTeamId)) + pct(team(b.awayTeamId)) - pct(team(a.homeTeamId)) - pct(team(a.awayTeamId)))[0] ?? null;
   const lv = leadGame ? matchupView(leadGame.id) : null;
   const leadCmp = lv ? (keyNumbers(lv.quick.last5).length >= 2 ? lv.quick.last5 : lv.quick.season) : null;
   const leadTape: HeroNumber[] = leadCmp ? keyNumbers(leadCmp, 2).map((r) => ({
@@ -78,7 +80,7 @@ export default async function Home() {
         <div className="fp-container fp-stack">
           {lead ? (
             <Hero
-              variant={lead.game.status === "scheduled" ? "debate" : "question"}
+              variant={lead.game.status === "scheduled" && force !== "question" ? "debate" : "question"}
               titleId="lead-title"
               kicker={<>
                 <span className="fp-spot__label">{lead.game.status === "scheduled" ? "Today\u2019s debate" : "Fan question"}</span>

@@ -1680,18 +1680,15 @@ h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
 
 /* ═════════ Visual refinement (5 Dec 2026): project-docs/visual-refinement-spec-2026-12.md ═════════
    A sports publication with a fan community, not a dashboard. Grey canvas, white surfaces, navy for the home
-   hero, blue for actions only. Headings are the UI face in sentence case; the display face is kept for the
-   hero headline, page headlines and large stats. Shadows only on menus and dialogs. */
+   hero, blue for actions only. Every heading (h1 to h4) is the UI face in sentence case; the display face is kept for the
+   home hero headline, team names, scores and large stats. Shadows only on menus and dialogs. */
 
 /* ───── Type ───── */
 h1, h2, h3, h4,
-.fp-section-title, .fp-card-title, .fp-lead-title, .fp-feature__title, .fp-sched__day, .fp-empty__title, .fp-embed__q, .fp-daily__q, .fp-glossary dt {
+.fp-page-title, .fp-section-title, .fp-card-title, .fp-lead-title, .fp-feature__title, .fp-sched__day, .fp-empty__title, .fp-embed__q, .fp-daily__q, .fp-glossary dt {
   font-family: var(--es-font-ui); font-weight: 700; text-transform: none; letter-spacing: -.005em; line-height: 1.25;
 }
-.fp-page-title {
-  font-family: var(--es-font-display); font-weight: 900; text-transform: none; letter-spacing: 0; line-height: 1.05;
-  font-size: var(--fp-type-page-title); text-wrap: balance;
-}
+.fp-page-title { font-size: var(--fp-type-page-title); letter-spacing: -.015em; line-height: 1.15; text-wrap: balance; }
 @media (max-width: 640px) { .fp-page-title { font-size: var(--fp-type-page-title-phone); } }
 .fp-section-title { font-size: var(--fp-type-section); letter-spacing: -.01em; }
 .fp-section-title--sm, .fp-card-title, .fp-act__title, .fp-empty__title, .fp-embed__q, .fp-daily__q, .fp-glossary dt { font-size: var(--fp-type-card-title); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
@@ -1751,6 +1748,7 @@ h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
 .fp-nav a[aria-current="page"]:not(.fp-menu__item)::after, .fp-nav__more.is-current::after { transform: scaleX(1); background: var(--es-ink); }
 .fp-nav .fp-menu__panel { top: calc(100% - 6px); }
 .fp-nav .fp-menu__item .fp-icon { display: none; } /* no icons beside desktop labels */
+.fp-nav a.fp-menu__item[aria-current="page"] { box-shadow: none; }
 .fp-header__tools { gap: var(--es-space-2); margin-left: 0; }
 .fp-header__tools .fp-btn--ghost { color: var(--es-ink-2); }
 .fp-header__tools .fp-btn--ghost:hover { color: var(--es-ink); }
@@ -1777,6 +1775,9 @@ h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
   .fp-tool--auth { order: 2; margin-left: auto; }
   .fp-tool--text { margin-left: auto; }
   .fp-navm__btn { margin-left: 0; }
+  /* Narrowest phones at the larger text sizes: the menu button keeps its icon and its accessible name, not the word. */
+  :root:is([data-text="lg"], [data-text="xl"]) .fp-navm__word { display: none; }
+  :root:is([data-text="lg"], [data-text="xl"]) .fp-navm__btn { min-width: var(--es-tap); padding-inline: var(--es-space-2); }
 }
 
 /* ───── Fan question as an editorial row (components/DiscussionCard.tsx): home, discussions index, matchup ───── */
@@ -1818,3 +1819,5 @@ h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
 .fp-leaders__rank, .fp-standings__rank { font-variant-numeric: tabular-nums; }
 .fp-standings tr.is-mine { background: var(--es-brand-soft); box-shadow: inset 3px 0 0 var(--fp-accent), inset 0 1px 0 var(--es-line); }
 .fp-standings tbody tr:hover, .fp-table tbody tr:hover { background: var(--es-sunk); }
+/* A list straight under a ruled heading does not draw a second line. */
+.fp-ruled + .fp-disc-list > .fp-disc-card:first-child { border-top: 0; }
