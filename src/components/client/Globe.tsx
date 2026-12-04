@@ -29,8 +29,6 @@ function project(lon: number, lat: number, lon0: number, lat0: number) {
 export function LeagueGlobe({ items }: { items: Highlight[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const lines = useRef<(SVGPathElement | null)[]>([]);
-  const ends = useRef<(SVGCircleElement | null)[]>([]);
   const cards = useRef<(HTMLAnchorElement | null)[]>([]);
   const [paused, setPaused] = useState(false);
   // The callout under the pointer or with focus; otherwise the one whose turn it is (they take turns).
@@ -135,19 +133,15 @@ export function LeagueGlobe({ items }: { items: Highlight[] }) {
         const x = cx + q.x * R, y = cy - q.y * R;
         const shown = q.z > 0.08 && y < h - 4 && y > 4 && x > 4 && x < size - 4;
         const on = live.current.active === it.id;
-        const ln = lines.current[i], end = ends.current[i];
-        if (ln && end) {
-          const a = anchors[i];
-          if (shown && wide && a) {
-            // A gentle curve from the callout's edge to its marker.
-            const mx = off.x + x, my = off.y + y;
-            const bend = (mx - a.x) * 0.45;
-            ln.setAttribute("d", `M${a.x},${a.y} C${a.x + bend},${a.y} ${mx - bend * 0.4},${my} ${mx},${my}`);
-            end.setAttribute("cx", String(a.x)); end.setAttribute("cy", String(a.y));
-            ln.style.opacity = end.style.opacity = on ? "1" : "0.5";
-            ln.style.stroke = end.style.fill = on ? ink : line;
-            ln.style.strokeWidth = on ? "1.5" : "1";
-          } else ln.style.opacity = end.style.opacity = "0";
+        const a = anchors[i];
+        if (shown && wide && a) {
+          // A gentle curve from the callout's edge to its marker (the canvas spans the whole stage here).
+          const ax = a.x - off.x, ay = a.y - off.y;
+          const bend = (x - ax) * 0.45;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(ax + bend, ay, x - bend * 0.4, y, x, y);
+          ctx.globalAlpha = on ? 1 : 0.5; ctx.lineWidth = on ? 1.5 : 1; ctx.strokeStyle = on ? ink : line; ctx.stroke();
+          ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fillStyle = on ? ink : line; ctx.fill();
+          ctx.globalAlpha = 1;
         }
         if (!shown) return;
         const color = it.team.colors[0];
@@ -253,9 +247,6 @@ export function LeagueGlobe({ items }: { items: Highlight[] }) {
         </button>
       </div>
       <ul className="fp-globe__col fp-globe__col--right">{right.map(card)}</ul>
-      <svg className="fp-globe__lines" aria-hidden="true">
-        {order.map((it, i) => <g key={it.id}><path ref={(el) => { lines.current[i] = el; }} /><circle r="3" ref={(el) => { ends.current[i] = el; }} /></g>)}
-      </svg>
     </div>
   );
 }

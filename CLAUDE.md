@@ -32,6 +32,24 @@ unverified.
 - Never expose user emails in public views.
 
 ## Code and design rules
+
+**Visual refinement, 5 Dec 2026: where this note and an older line below disagree, this note wins.**
+Spec: `project-docs/visual-refinement-spec-2026-12.md`.
+- Headings (h1–h4, page, section and card titles) are the UI face in sentence case, 700/600. The condensed
+  display face is only for the home hero headline, team names, scores, kickoff time and large stats.
+- Page canvas #F4F5F7 with white surfaces; sunk #E9EDF2; line #DDE3EB; ink #182230 / #536174 / #5B6878;
+  action blue #1746A2; navy #112B50 (hero only, `--fp-navy`). Radius 8 controls / 12 cards / 16 feature /
+  20 hero. Content width 1360. Rules are 1px `--es-line`, not 2px ink.
+- Header: 68px (60px under 1024px), white, hairline; the Fan Pulse lockup on every page, home included;
+  links Home, Discussions, Matchups, My team, Play, More.
+- Home opens with the navy hero `src/components/Hero.tsx` (variants: debate, matchup, question). The old
+  masthead (`Masthead.tsx`, `TeamCluster.tsx`) is gone and `MatchHero` is on matchup pages only. Inside
+  `.fp-spot` the tokens are remapped to on-navy values. The hero is the only dark band.
+- Inner pages carry `fp-inner` on `<main>`; their styles are in `src/styles/pages.css`.
+- Home ends with "Around the league" (`components/AroundLeague.tsx`, `client/Globe.tsx`, `styles/globe.css`):
+  a canvas globe with callouts built by `lib/server/highlights.ts` from provider data and real fan activity
+  only. Land outlines in `lib/geo/land.ts` are hand-drawn and approximate. No raw `<svg>` in it.
+- `?hero=matchup|question|none` on home is a QA-only switch (off in production unless `FANPULSE_QA_ROUTES=1`).
 - Stack: Next.js 15 (App Router) + React 19 + TypeScript. Stay on Next 15.5.x: Next 16.4.6 threw an
   intermittent hydration error (#418) on every page, even a bare one, after a second full page load.
 - Data flows through `src/lib/data/provider.ts` (adapter). UI never reads vendor payloads.

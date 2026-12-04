@@ -21,9 +21,6 @@
   text-shadow: 0 0 6px #fff, 0 0 6px #fff, 0 0 6px #fff;
 }
 .fp-globe__pause:hover { color: var(--es-ink); text-decoration: underline; text-underline-offset: 3px; }
-.fp-globe__lines { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.fp-globe__lines path { fill: none; stroke: var(--globe-line); stroke-width: 1; stroke-linecap: round; opacity: 0; transition: opacity 200ms ease, stroke 200ms ease; }
-.fp-globe__lines circle { fill: var(--globe-line); opacity: 0; transition: opacity 200ms ease, fill 200ms ease; }
 
 /* Callouts float over the globe's edge, so they carry a soft shadow instead of a border. */
 .fp-globe__card {
@@ -61,10 +58,13 @@
   .fp-globe__ball { position: relative; inset: auto; grid-column: 1 / -1; order: -1; border-radius: 16px; overflow: hidden; background: var(--es-sunk, #eef1f5); }
   .fp-globe__canvas { height: auto; aspect-ratio: 1 / 0.72; max-height: 420px; }
   .fp-globe__pause { left: auto; right: var(--es-space-2); transform: none; }
-  .fp-globe__lines { display: none; }
   .fp-globe__n { display: inline-grid; }
   .fp-globe__card { grid-template-columns: auto auto minmax(0, 1fr); box-shadow: 0 0 0 1px rgba(17, 43, 80, .1); }
   .fp-league { padding-bottom: var(--es-space-10); }
 }
 @media (max-width: 640px) { .fp-globe { grid-template-columns: minmax(0, 1fr); gap: var(--es-space-3); } .fp-globe__col { gap: var(--es-space-3); } }
-@media (prefers-reduced-motion: reduce) { .fp-globe__pause { display: none; } .fp-globe__lines path, .fp-globe__lines circle, .fp-globe__card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fp-globe__pause { display: none; } .fp-globe__card { transition: none; } }
+
+/* The band is the last thing in the page body and meets the footer directly. */
+.fp-main:has(> .fp-league) { padding-bottom: 0; }
+.fp-league { margin-top: var(--fp-gap-sections, 40px); }

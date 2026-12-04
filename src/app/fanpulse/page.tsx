@@ -8,6 +8,7 @@ import { TodayCards } from "@/components/TodayCards";
 import { keyNumbers } from "@/lib/stats/compare";
 import { Poll } from "@/components/client/Poll";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
+import { AroundLeague } from "@/components/AroundLeague";
 import { Slate } from "@/components/GameRow";
 import { Chevron } from "@/components/Chevron";
 import { esGamesUrl } from "@/lib/time";
@@ -181,6 +182,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
             </aside>
           </div>
         </div>
+        <AroundLeague discussions={discussions} week={week} />
       </main>
       <SiteFooter user={user} />
     </>

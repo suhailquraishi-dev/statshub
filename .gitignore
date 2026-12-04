@@ -9,3 +9,4 @@ next-env.d.ts
 qa-shots/
 *.bundle
 statshub-source.zip
+.claude/worktrees/

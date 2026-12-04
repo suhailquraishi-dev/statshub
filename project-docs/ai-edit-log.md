@@ -2,6 +2,20 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: visual refinement across the site, navy home hero, league globe (branch suhail/fanpulse-visual)
+Status: committed, not pushed.
+What and why: Suhail's brief "Advanced Visual Design Refinement" (premium sports editorial look, fewer boxes, top navigation kept) and his request for a draggable 3D globe of league highlights, placed above the footer. Spec in `project-docs/visual-refinement-spec-2026-12.md`. Two subagents did the design pass in separate worktrees (A: tokens, header, home; B: inner pages); the globe and the merge are mine.
+- Tokens (`tokens.css`): grey canvas with white surfaces, new ink, line, action blue and navy values, radius 8/12/16/20, content width 1360. `--es-warn` darkened to #9A4A07 for contrast on the canvas.
+- Type: headings are the UI face in sentence case; the display face stays on the hero headline, team names, scores and large stats. 2px ink rules became 1px hairlines.
+- Header: 68px, lockup on every page including home, centred links in the order Home, Discussions, Matchups, My team, Play, More. Phones show lockup, Sign in and Menu; team picker and text size are inside the open menu.
+- Home: the masthead block is removed (`Masthead.tsx`, `TeamCluster.tsx` deleted). A navy hero (`Hero.tsx`) leads: the open question with its vote, or the lead matchup with two real numbers when no question is open, or a type-only question. The player art is reused in the debate variant on wide screens. Discussions are open rows; matchup rows say "Discussion open" where true.
+- Inner pages (`pages.css`, `fp-inner`): scoreboard is a white panel; comparison bars and legend removed from stat tables; team page puts fan discussions ahead of stats; Daily Huddle and Sunday Six states use icon and word, not colour alone; verdict cards and detail page flattened; badges are plain words.
+- Copy: "Correct!" is "Correct."; "You" and "Your vote" pills are plain text; Daily Huddle round line shows "N of M correct".
+- Globe (`AroundLeague.tsx`, `client/Globe.tsx`, `lib/server/highlights.ts`, `lib/geo/*`, `globe.css`): a canvas globe, no new dependency, that sways over the United States, turns by dragging and can be paused. Up to six callouts (best record, game to watch, most active fan question, league leaders, winning run, biggest win of the week), each read from the stats provider or real votes, each a link. Leader callouts use the provider's headshot. Coastlines are hand-drawn and approximate (no map data was downloaded).
+- `.gitignore`: `.claude/worktrees/`.
+Not done: the brief's two reference images were not supplied; Lighthouse not run; ticker still moves (Suhail's 4 Dec request); nav label stays "Play".
+Checks: typecheck, 100 tests, build, demo visual QA (all pages, three text sizes, axe, full flow): no issues. Live-feed layout checks at 390 and 1440 on home, team, verdicts, discussions, daily, picks: pass; home screenshots looked at. Not checked: verdict detail and matchup page on the live feed (my test URLs were wrong), zoom, screen readers, signed-in phone header, hero after a real vote.
+
 ## 2026-12-05 — Suhail: old logo removed from the header and source lines (branch suhail/fanpulse-header-logo)
 Status: pushed in 1ad4027.
 What and why: Suhail asked to remove the old logo from the top left of the navbar, everywhere.
