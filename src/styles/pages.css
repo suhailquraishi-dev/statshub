@@ -13,13 +13,14 @@
 
 /* ───── 1. Type ───── */
 /* :where keeps this at one class of specificity, so any later rule in this file can adjust a heading. */
-.fp-inner :where(h1, h2, h3, h4, .fp-page-title, .fp-section-title, .fp-card-title, .fp-lead-title, .fp-empty__title, .fp-sched__day, .fp-teamdir__h):not(:where(.fp-disc-card__q, .fp-act__title)),
+.fp-inner :where(h1, h2, h3, h4, .fp-page-title, .fp-section-title, .fp-card-title, .fp-lead-title, .fp-empty__title, .fp-sched__day, .fp-teamdir__h):not(:where(.fp-disc-card__q)),
 .fp-dialog :where(h1, h2, h3) {
   font-family: var(--es-font-ui); font-weight: 700; text-transform: none; letter-spacing: -.005em; line-height: 1.25; color: var(--es-ink);
 }
 .fp-inner .fp-page-title { font-size: var(--fp-type-page-title); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; max-width: 34em; }
 .fp-inner .fp-section-title, .fp-inner .fp-lead-title { font-size: var(--fp-type-section); }
 .fp-inner :is(.fp-section-title--sm, .fp-card-title, .fp-empty__title), .fp-dialog :is(h1, h2, h3) { font-size: var(--fp-type-card-title); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.fp-inner .fp-act__title { font-size: var(--fp-type-card-title); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
 .fp-inner h1.fp-card-title--lg { font-size: var(--fp-type-section); font-weight: 700; }
 .fp-inner :is(.fp-sched__day, .fp-teamdir__h) { font-size: var(--fp-text-md); font-weight: 600; color: var(--es-ink-2); letter-spacing: 0; }
 @media (max-width: 640px) {
@@ -269,6 +270,7 @@
 /* Evidence: part of the comment. A rule down the side, the stat name, two numbers. No frame. */
 .fp-inner .fp-evidence { box-shadow: none; background: none; border-radius: 0; padding: var(--es-space-1) 0 var(--es-space-1) var(--es-space-4); border-left: 2px solid var(--es-line-2); max-width: 520px; gap: var(--es-space-2); }
 .fp-inner .fp-evidence--superseded { box-shadow: none; border-left-color: var(--es-warn); }
+.fp-inner .fp-evidence .fp-badge { color: var(--es-ink-2); }
 .fp-inner .fp-evidence__metric { font-size: var(--fp-text-md); font-weight: 600; }
 .fp-inner .fp-evidence__num { font-weight: 800; }
 .fp-inner .fp-evidence__row .fp-result__bar { display: none; }
