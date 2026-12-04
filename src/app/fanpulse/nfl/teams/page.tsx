@@ -14,7 +14,7 @@ export default async function TeamsPage() {
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "teams" }} />
         <div className="fp-container fp-stack">
           <header className="fp-hero">

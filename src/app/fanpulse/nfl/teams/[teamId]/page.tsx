@@ -61,7 +61,7 @@ export default async function TeamPage({ params }: Params) {
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "team", team: team.id }} />
         <div className="fp-container fp-stack">
           <header className="fp-teamtop" style={{ "--team": team.colors[0] } as React.CSSProperties}>
@@ -105,6 +105,30 @@ export default async function TeamPage({ params }: Params) {
                 </section>
               )}
 
+              {talk.length > 0 && (
+                <section aria-labelledby="talk-h">
+                  <div className="fp-ruled">
+                    <h2 id="talk-h" className="fp-section-title">Fan discussions</h2>
+                    <Link href="/fanpulse/nfl/discussions" className="fp-link-chev fp-link-chev--tap">All discussions <Chevron /></Link>
+                  </div>
+                  <ul className="fp-talk">
+                    {talk.map((d) => {
+                      const g = d.gameId ? p.game(d.gameId) : null;
+                      const other = g ? p.team(g.homeTeamId === team.id ? g.awayTeamId : g.homeTeamId) : null;
+                      return (
+                        <li key={d.id}>
+                          <Link href={pathFor(d)} className="fp-talk__q">{d.question}</Link>
+                          <span className="fp-meta">
+                            {d.kind === "verdict" ? "Fan verdict" : other && g ? `${g.homeTeamId === team.id ? "vs" : "at"} ${other.name} · Week ${g.week}` : "Fan discussion"}
+                            {d.status === "locked" ? " · Closed" : ""}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
               <section className="fp-stack-sm" aria-labelledby="stats-h">
                 <div className="fp-ruled">
                   <h2 id="stats-h" className="fp-section-title">Season stats</h2>
@@ -119,7 +143,7 @@ export default async function TeamPage({ params }: Params) {
                         <tr key={s.metric.code}>
                           <th scope="row" className="fp-team-stat">{s.metric.label}{!s.metric.higherIsBetter && <small>Lower is better</small>}</th>
                           <td className="fp-teamstats__val">{na(s.value)}</td>
-                          <td>{s.rank ? <><b>{ordinal(s.rank)}</b> <span className="fp-meta">of {s.of}</span></> : na("—")}</td>
+                          <td>{s.rank ? <>{ordinal(s.rank)} <span className="fp-meta">of {s.of}</span></> : na("—")}</td>
                           <td>{na(s.league)}</td>
                           <td>{na(s.recent)}</td>
                         </tr>
@@ -131,7 +155,7 @@ export default async function TeamPage({ params }: Params) {
               </section>
             </div>
 
-            <aside className="fp-aside" aria-label={`${team.name} form, players and discussions`}>
+            <aside className="fp-aside" aria-label={`${team.name} form and players`}>
               <section className="fp-rail" aria-labelledby="form-h">
                 <h2 id="form-h" className="fp-section-title fp-section-title--sm">Last {form.length === 1 ? "game" : `${form.length || 5} games`}</h2>
                 {form.length === 0 ? <p className="fp-meta">No finished games yet.</p> : (
@@ -162,13 +186,6 @@ export default async function TeamPage({ params }: Params) {
                       </li>
                     ))}
                   </ul>
-                </section>
-              )}
-
-              {talk.length > 0 && (
-                <section className="fp-rail" aria-labelledby="talk-h">
-                  <h2 id="talk-h" className="fp-section-title fp-section-title--sm">Fan discussions</h2>
-                  <ul className="fp-list">{talk.map((d) => <li key={d.id}><Link href={pathFor(d)}>{d.question}</Link>{d.kind === "verdict" && <span className="fp-badge" style={{ marginLeft: 6 }}>Verdict</span>}</li>)}</ul>
                 </section>
               )}
             </aside>

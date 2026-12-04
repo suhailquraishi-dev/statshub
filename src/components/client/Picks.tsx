@@ -68,12 +68,12 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
                       <input type="radio" name={`pick-${g.id}`} value={t.id} checked={chosen} onChange={() => { setPicks((p) => ({ ...p, [g.id]: t.id })); setMsg(""); }} />
                       <TeamLogo team={t} size="sm" />
                       <span className="fp-pick__team"><strong>{t.name}</strong><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""} · {k === 0 ? "away" : "home"}</span></span>
-                      {res && <span className="fp-badge fp-badge--good">{res}</span>}
+                      {res && <span className="fp-pick__res">{res === "Won" && <Icon name="check" size="sm" />}{res}</span>}
                     </label>
                   );
                 })}
               </div>
-              {g.correct !== null && <p className={`fp-meta ${g.correct ? "fp-good" : ""}`}>{g.correct ? "Correct pick" : "Missed"}</p>}
+              {g.correct !== null && <p className={`fp-pick__grade${g.correct ? " is-right" : ""}`}><Icon name={g.correct ? "correct" : "wrong"} size="sm" />{g.correct ? "Correct pick" : "Missed"}</p>}
               <a className="fp-link-chev fp-link-chev--tap" href={g.matchupHref}>Compare matchup<span className="sr-only">: {g.away.name} at {g.home.name}</span> <Chevron /></a>
             </fieldset>
           </li>

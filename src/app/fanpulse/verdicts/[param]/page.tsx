@@ -73,26 +73,27 @@ export default async function VerdictPage({ params }: Params) {
   return (
     <>
       <SiteChrome user={user} current="verdicts" />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView event="discussion_viewed" props={{ discussion: d.id, kind: "verdict" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
           <nav aria-label="Breadcrumb" className="fp-meta"><Link href="/fanpulse/verdicts">Fan verdicts</Link> / This verdict</nav>
           <div className="fp-layout">
             <div className="fp-stack">
-              <section className="fp-card fp-stack-sm" aria-labelledby="q">
-                <div className="fp-matchup-row">
-                  <span className="fp-verdict-tag">Fan verdict</span>
-                  {teams.map((t) => <Crest key={t!.id} team={t!} size="sm" />)}
-                  {locked && <span className="fp-badge">{d.autoLocked ? "Paused for review" : "Closed"}</span>}
-                </div>
+              <header className="fp-qhead">
+                <p className="fp-qhead__game">
+                  {teams.length > 0 && <span className="fp-logo-pair" aria-hidden="true">{teams.map((t) => <Crest key={t!.id} team={t!} size="xs" />)}</span>}
+                  <span className="fp-meta">Fan verdict</span>
+                  {locked && <span className="fp-state"><Icon name="locked" size="sm" /> {d.autoLocked ? "Paused for review" : "Closed"}</span>}
+                </p>
                 <h1 id="q" className="fp-page-title">{d.question}</h1>
                 {d.context && <p className="fp-lede">{d.context}</p>}
                 {locked && d.autoLocked && (
                   <p className="fp-alert fp-alert--warn" role="status">This thread was paused automatically after several reports. An editor will review it shortly.</p>
                 )}
-                <div className="fp-stack-sm" aria-labelledby="facts-h" role="group">
-                  <h2 id="facts-h" className="fp-eyebrow">The facts</h2>
+              </header>
+              <section className="fp-stack-sm" aria-labelledby="facts-h">
+                  <h2 id="facts-h" className="fp-section-title fp-ruled">The facts</h2>
                   <ol className="fp-facts">
                     {(d.facts ?? []).map((f, i) => (
                       <li key={i}>
@@ -104,8 +105,9 @@ export default async function VerdictPage({ params }: Params) {
                   {d.sourceUrl && (
                     <p className="fp-meta">From the EssentiallySports story: <a href={d.sourceUrl} target="_blank" rel="noreferrer">read the full article<span className="sr-only"> (opens in a new tab)</span></a></p>
                   )}
-                </div>
-                <h2 className="fp-eyebrow">Your verdict</h2>
+              </section>
+              <section className="fp-card fp-stack-sm" aria-labelledby="vote-h">
+                <h2 id="vote-h" className="fp-section-title fp-section-title--sm">Your verdict</h2>
                 <Poll discussionId={d.id} question={d.question} initial={poll} locked={locked} gameId="" kind="verdict" />
                 <div className="fp-btn-row"><FollowButton discussionId={d.id} initial={following} /></div>
                 <ShareButtons path={verdictPath(d)} title={d.question} id={d.id} />
@@ -113,7 +115,7 @@ export default async function VerdictPage({ params }: Params) {
               </section>
 
 
-              <section className="fp-card">
+              <section className="fp-open">
                 <Conversation discussionId={d.id} gameId="" initial={comments} locked={locked} evidenceOpts={evidenceOptionsForTeams(d.teamIds ?? [])} />
               </section>
             </div>

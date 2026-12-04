@@ -21,7 +21,7 @@ export default async function QaEmbedHost({ searchParams }: { searchParams: Prom
     <p>The story continues after the poll. The text below must not jump when the widget loads.</p>
     <div class="fanpulse-embed" data-src="/embed/compare/2026-w12-hcm-rvh" data-height="640" data-title="FanPulse matchup stats"></div>`;
   return (
-    <main id="main" className="fp-main">
+    <main id="main" className="fp-main fp-inner">
       <article className="fp-container fp-stack" style={{ maxWidth: 720 }} dangerouslySetInnerHTML={{ __html: article }} />
       <Script src="/embed.js" strategy="afterInteractive" />
     </main>

@@ -16,7 +16,7 @@ export default async function AccountPage() {
   return (
     <>
       <SiteChrome user={user} current="account" />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <div className="fp-container fp-stack fp-narrow">
           <div className="fp-hero">
             <h1 className="fp-page-title">My account</h1>

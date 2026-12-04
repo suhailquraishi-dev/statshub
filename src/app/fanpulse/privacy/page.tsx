@@ -12,7 +12,7 @@ export default async function PrivacyPage() {
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <div className="fp-container fp-stack" style={{ maxWidth: 820 }}>
           <h1 className="fp-page-title">Your data on FanPulse</h1>
           <div className="fp-card fp-stack-sm">

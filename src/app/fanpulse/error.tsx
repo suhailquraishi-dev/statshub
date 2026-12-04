@@ -10,7 +10,7 @@ import Link from "next/link";
 export default function FanPulseError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => { console.error(error); }, [error]);
   return (
-    <main id="main" className="fp-main">
+    <main id="main" className="fp-main fp-inner">
       <div className="fp-container">
         <div className="fp-card fp-empty" role="alert">
           <h1 className="fp-page-title fp-page-title--sm">Couldn&apos;t load this page</h1>

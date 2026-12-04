@@ -11,7 +11,7 @@ export function StandingsTable({ rows, caption, viewerId, showTiebreak }: { rows
           {rows.map((r) => (
             <tr key={r.userId} className={r.userId === viewerId ? "is-me" : ""}>
               <td>{r.rank}</td>
-              <th scope="row">{r.name}{r.userId === viewerId && <span className="fp-badge fp-badge--brand" style={{ marginLeft: 8 }}>You</span>}</th>
+              <th scope="row">{r.name}{r.userId === viewerId && <span className="fp-you"> (you)</span>}</th>
               <td>{r.points}</td>
               <td>{r.picks}</td>
               {showTiebreak && <td>{r.tiebreakError ?? "—"}</td>}

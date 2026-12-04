@@ -31,7 +31,7 @@ export default async function GlossaryPage() {
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <div className="fp-container fp-stack">
           <div className="fp-hero">
             <h1 className="fp-page-title">Stat glossary</h1>

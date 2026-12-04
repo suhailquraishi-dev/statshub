@@ -8,13 +8,11 @@ export function VerdictCardView({ card }: { card: Card }) {
   const lead = card.poll.total > 0 ? [...card.poll.options].sort((a, b) => b.votes - a.votes)[0] : null;
   const nl = card.poll.external.reduce((a, x) => a + x.total, 0);
   return (
-    <article className="fp-card fp-disc-card">
-      <div className="fp-matchup-row">
-        <span className="fp-verdict-tag">Fan verdict</span>
-        {card.teams.map((t) => <Crest key={t.id} team={t} size="sm" />)}
-        {d.featured && <span className="fp-badge fp-badge--brand">Featured</span>}
-        {d.status === "locked" && <span className="fp-badge">Closed</span>}
-      </div>
+    <article className="fp-disc-card fp-vcard">
+      <p className="fp-vcard__kicker">
+        {card.teams.length > 0 && <span className="fp-logo-pair" aria-hidden="true">{card.teams.map((t) => <Crest key={t.id} team={t} size="xs" />)}</span>}
+        <span>Fan verdict{d.featured ? " · Featured" : ""}{d.status === "locked" ? " · Closed" : ""}</span>
+      </p>
       <h3 className="fp-disc-card__q"><Link href={verdictPath(d)}>{d.question}</Link></h3>
       {d.facts?.[0] && <p className="fp-meta">{d.facts[0].text}</p>}
       <ul className="fp-meta-list">

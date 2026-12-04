@@ -23,7 +23,7 @@ export default async function EditorPage() {
     return (
       <>
         <SiteChrome user={user} current="editor" />
-        <main id="main" className="fp-main">
+        <main id="main" className="fp-main fp-inner">
           <div className="fp-container">
             <div className="fp-card fp-empty">
               <h1 className="fp-page-title fp-page-title--sm">Editor tools</h1>
@@ -60,7 +60,7 @@ export default async function EditorPage() {
   return (
     <>
       <SiteChrome user={user} current="editor" />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <div className="fp-container fp-stack">
           <div className="fp-hero">
             <p className="fp-eyebrow">Editorial</p>
