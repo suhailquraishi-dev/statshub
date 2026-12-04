@@ -8,8 +8,11 @@ const TZ = "America/New_York";
 const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: TZ });
 const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 
-/** One matchup entry: teams stacked, scores in one right-aligned column. The whole entry is one link. */
-export function GameRow({ g, home, away }: { g: Game; home: Team; away: Team }) {
+/**
+ * One matchup entry: kickoff, teams stacked, scores in one right-aligned column. The whole entry is one link.
+ * `talking` adds a quiet "Discussion open" line when the game has an open fan question.
+ */
+export function GameRow({ g, home, away, talking = false }: { g: Game; home: Team; away: Team; talking?: boolean }) {
   const final = g.status === "final" && g.score;
   const tie = final && g.score!.home === g.score!.away;
   const state = final ? "Final" : g.status === "postponed" ? "Postponed" : TIME.format(new Date(g.kickoff));
@@ -31,6 +34,7 @@ export function GameRow({ g, home, away }: { g: Game; home: Team; away: Team }) 
           {side(away, g.score?.away)}
           <span className="sr-only"> at </span>
           {side(home, g.score?.home)}
+          {talking && <span className="fp-game-row__talk"><span className="sr-only">. </span>Discussion open</span>}
         </span>
         <Chevron className="fp-game-row__chev" />
       </Link>
@@ -39,7 +43,7 @@ export function GameRow({ g, home, away }: { g: Game; home: Team; away: Team }) 
 }
 
 /** A list of matchups grouped by day (Eastern), each day under its own heading. */
-export function Slate({ games, team, heading: H = "h3" }: { games: Game[]; team: (id: string) => Team; heading?: "h2" | "h3" }) {
+export function Slate({ games, team, heading: H = "h3", talking }: { games: Game[]; team: (id: string) => Team; heading?: "h2" | "h3"; talking?: Set<string> }) {
   const byDay = new Map<string, Game[]>();
   for (const g of games) {
     const d = DAY.format(new Date(g.kickoff));
@@ -51,7 +55,7 @@ export function Slate({ games, team, heading: H = "h3" }: { games: Game[]; team:
         <div key={d} className="fp-sched">
           <H className="fp-sched__day">{d}</H>
           <ul className="fp-sched__list fp-sched__list--grid">
-            {list.map((g) => <GameRow key={g.id} g={g} home={team(g.homeTeamId)} away={team(g.awayTeamId)} />)}
+            {list.map((g) => <GameRow key={g.id} g={g} home={team(g.homeTeamId)} away={team(g.awayTeamId)} talking={talking?.has(g.id)} />)}
           </ul>
         </div>
       ))}

@@ -1,4 +1,6 @@
-/* FanPulse components. Values come from tokens.css; no literal colours here. */
+/* FanPulse components. Values come from tokens.css; no literal colours here.
+   The file is layered: later blocks win. The last block ("Visual refinement, 5 Dec 2026") is the current word
+   on type, surfaces, the header and the shared home components. */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; font-size: calc(100% * var(--fp-text-scale) * var(--fp-couch-scale)); }
@@ -474,9 +476,6 @@ table { border-collapse: collapse; }
 
 /* Discussion cards */
 .fp-disc-card__ctx { color: var(--es-ink-2); font-size: var(--fp-type-meta); line-height: 1.5; }
-.fp-disc-card__lead { display: grid; gap: 6px; padding: var(--es-space-3) var(--es-space-4); border-radius: var(--es-radius-control); background: var(--es-sunk); }
-.fp-disc-card__lead .fp-result__bar span { background: var(--fp-bar-home); }
-.fp-disc-card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--es-space-3); }
 .fp-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--es-space-2); }
 .fp-chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--es-radius-pill);
@@ -1124,10 +1123,6 @@ a.fp-menu__item[aria-current="page"] { background: var(--es-brand-soft); color: 
 .fp-disc-card__game { display: inline-flex; align-items: center; gap: var(--es-space-2); min-height: var(--es-tap); color: var(--es-ink-2); font-size: var(--fp-type-meta); }
 .fp-disc-card__q { font-size: var(--fp-text-lg); font-weight: 600; line-height: 1.35; }
 .fp-disc-card { gap: var(--es-space-2); transition: box-shadow var(--es-dur-fill) var(--es-ease); }
-.fp-disc-card__foot { margin-top: var(--es-space-2); }
-@media (hover: hover) and (pointer: fine) {
-  .fp-disc-card:hover { box-shadow: inset 0 0 0 1px var(--es-line-2), var(--fp-shadow-lift); }
-}
 
 /* ───── Team page ───── */
 .fp-team-head__id { display: grid; gap: var(--es-space-1); min-width: 0; }
@@ -1224,7 +1219,6 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-disc-list { gap: 0; }
 .fp-disc-list > .fp-disc-card { background: none; box-shadow: none; border-radius: 0; padding: var(--es-space-4) 0; border-top: 1px solid var(--es-line); }
 .fp-disc-list > .fp-disc-card:last-child { border-bottom: 1px solid var(--es-line); }
-.fp-disc-list > .fp-disc-card:hover { box-shadow: none; }
 .fp-empty { padding: var(--es-space-6) var(--es-space-4); }
 .fp-callout, .fp-postq, .fp-verdict { padding: var(--es-space-3) var(--es-space-4); }
 .fp-dialog__body { padding: var(--es-space-5); }
@@ -1289,7 +1283,6 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-act { padding: var(--es-space-3) 0; }
 .fp-act__icon { width: 32px; height: 32px; }
 .fp-disc-card__ctx { font-size: var(--fp-text-md); }
-.fp-disc-card__lead { padding: var(--es-space-2) var(--es-space-3); font-size: var(--fp-text-md); }
 .fp-teamdir { gap: var(--es-space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .fp-teamdir__team { min-height: var(--es-tap); padding: 6px var(--es-space-2); }
 .fp-teamdir__team b { font-size: var(--fp-text-md); }
@@ -1597,7 +1590,6 @@ body { font-size: var(--fp-type-body); line-height: var(--fp-line-body); }
 .fp-meet__result { font-size: var(--fp-text-sm); color: var(--es-ink-2); }
 .fp-top { align-items: start; }
 @media (min-width: 641px) { .fp-keys--cols .fp-key__label { min-height: 2.6em; align-content: start; } }
-.fp-disc-card__kicker:empty { display: none; }
 .fp-section-head > .fp-seg { display: inline-flex; }
 
 /* ───── Inner pages pass (Dec 2026): ticker on every page; team, standings, discussion and picks pages
@@ -1685,3 +1677,147 @@ body > .fp-footer { margin-top: auto; }
 @media (min-width: 1024px) { .fp-teamtop__name { font-size: var(--fp-text-2xl); } }
 h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
 .fp-sched__day { font-weight: 600; }
+
+/* ═════════ Visual refinement (5 Dec 2026): project-docs/visual-refinement-spec-2026-12.md ═════════
+   A sports publication with a fan community, not a dashboard. Grey canvas, white surfaces, navy for the home
+   hero, blue for actions only. Every heading (h1 to h4) is the UI face in sentence case; the display face is kept for the
+   home hero headline, team names, scores and large stats. Shadows only on menus and dialogs. */
+
+/* ───── Type ───── */
+h1, h2, h3, h4,
+.fp-page-title, .fp-section-title, .fp-card-title, .fp-lead-title, .fp-feature__title, .fp-sched__day, .fp-empty__title, .fp-embed__q, .fp-daily__q, .fp-glossary dt {
+  font-family: var(--es-font-ui); font-weight: 700; text-transform: none; letter-spacing: -.005em; line-height: 1.25;
+}
+.fp-page-title { font-size: var(--fp-type-page-title); letter-spacing: -.015em; line-height: 1.15; text-wrap: balance; }
+@media (max-width: 640px) { .fp-page-title { font-size: var(--fp-type-page-title-phone); } }
+.fp-section-title { font-size: var(--fp-type-section); letter-spacing: -.01em; }
+.fp-section-title--sm, .fp-card-title, .fp-act__title, .fp-empty__title, .fp-embed__q, .fp-daily__q, .fp-glossary dt { font-size: var(--fp-type-card-title); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.fp-card-title--lg, .fp-lead-title { font-size: var(--fp-type-section); font-weight: 700; }
+h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
+.fp-sched__day, .fp-teamdir__h, .fp-footer__h, .fp-board__formh, h3.fp-eyebrow, h2.fp-eyebrow { font-size: var(--fp-text-md); font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--es-ink-2); }
+@media (max-width: 640px) { .fp-section-title, .fp-card-title--lg, .fp-lead-title { font-size: var(--fp-type-section-phone); } }
+/* Small labels: sentence case, no tracking, medium weight. */
+.fp-eyebrow, .fp-statsbar__label { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.fp-kicker { font-weight: 600; color: var(--es-ink-2); }
+.fp-standings thead th, .fp-table th, .fp-compare thead th { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: var(--fp-text-xs); color: var(--es-ink-3); }
+.fp-lede { font-size: var(--fp-text-lg); line-height: 1.5; }
+@media (max-width: 640px) { .fp-lede { font-size: var(--fp-text-base); } }
+/* Numbers in lists are set in the UI face with tabular figures; the display face is for the large ones. */
+.fp-leaders__val, .fp-game-row__score { font-family: var(--es-font-ui); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ───── Rhythm ───── */
+.fp-main { padding: var(--es-space-6) 0 var(--es-space-12); }
+@media (min-width: 1024px) { .fp-main { padding: var(--es-space-8) 0 var(--es-space-16); } }
+.fp-stack { gap: var(--fp-gap-sections); }
+.fp-layout { gap: var(--fp-gap-sections) var(--es-space-10); grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+@media (max-width: 1080px) { .fp-layout { grid-template-columns: minmax(0, 1fr); } }
+.fp-aside { gap: var(--fp-gap-sections); }
+.fp-grid-2, .fp-divisions { gap: var(--fp-grid-gap); }
+.fp-section-head { margin-bottom: var(--es-space-4); align-items: baseline; }
+
+/* ───── Surfaces and controls ───── */
+.fp-card { background: var(--es-surface); border-radius: var(--es-radius-container); box-shadow: var(--es-hairline); }
+.fp-btn { border-radius: var(--es-radius-control); transition: background-color var(--es-dur) var(--es-ease), border-color var(--es-dur) var(--es-ease), color var(--es-dur) var(--es-ease); }
+.fp-btn:active { transform: none; }
+.fp-btn--primary:active { background: var(--es-brand-fill-press); border-color: var(--es-brand-fill-press); }
+.fp-btn--ghost { background: transparent; }
+.fp-seg { border-radius: calc(var(--es-radius-control) + 3px); }
+.fp-menu__panel, .fp-dialog { border-radius: var(--es-radius-container); }
+.fp-badge { border-radius: var(--es-radius-chip); font-weight: 500; }
+/* Rules under headings and above rail modules are hairlines; the ink is in the type. */
+.fp-rail { border-top: 1px solid var(--es-line); padding-top: var(--es-space-4); }
+.fp-ruled { border-bottom: 1px solid var(--es-line); }
+.fp-statsbar { border-bottom-width: 1px; border-bottom-color: var(--es-line); }
+.fp-tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--es-brand); }
+
+/* ───── Header: lockup, sections, tools. White, one hairline, no shadow, the same height on every page ───── */
+.fp-header { background: var(--es-bg); box-shadow: none; border-bottom: 1px solid var(--es-line); }
+.fp-header__row { min-height: var(--fp-header-h); padding-block: 0; gap: 0 var(--es-space-4); align-items: center; }
+.fp-nav { margin-inline: auto; align-self: stretch; }
+.fp-nav ul { height: 100%; gap: var(--es-space-1); }
+.fp-nav li { display: flex; align-self: stretch; }
+.fp-nav .fp-menu { display: flex; }
+.fp-nav a:not(.fp-menu__item), .fp-nav__more {
+  min-height: var(--fp-header-h); padding: 0 var(--es-space-3); border-radius: 0;
+  color: var(--es-ink-2); font-size: var(--fp-type-control); font-weight: 500; white-space: nowrap;
+}
+.fp-nav a:not(.fp-menu__item):hover, .fp-nav__more:hover { background: none; color: var(--es-ink); }
+.fp-nav a:not(.fp-menu__item)::after, .fp-nav__more::after { left: var(--es-space-3); right: var(--es-space-3); bottom: -1px; height: 2px; border-radius: 0; background: var(--es-ink); }
+.fp-nav a:not(.fp-menu__item):hover::after, .fp-nav__more:hover::after { transform: scaleX(1); background: var(--es-line-2); }
+.fp-nav a[aria-current="page"]:not(.fp-menu__item), .fp-nav__more.is-current { color: var(--es-ink); font-weight: 600; }
+.fp-nav a[aria-current="page"]:not(.fp-menu__item)::after, .fp-nav__more.is-current::after { transform: scaleX(1); background: var(--es-ink); }
+.fp-nav .fp-menu__panel { top: calc(100% - 6px); }
+.fp-nav .fp-menu__item .fp-icon { display: none; } /* no icons beside desktop labels */
+.fp-nav a.fp-menu__item[aria-current="page"] { box-shadow: none; }
+.fp-header__tools { gap: var(--es-space-2); margin-left: 0; }
+.fp-header__tools .fp-btn--ghost { color: var(--es-ink-2); }
+.fp-header__tools .fp-btn--ghost:hover { color: var(--es-ink); }
+/* Under 1024px: lockup, tools, then one "Menu" button at the far right. */
+@media (max-width: 1023px) {
+  .fp-header__tools { margin-left: auto; order: 2; }
+  .fp-navm__btn { order: 3; }
+  .fp-navm { padding: var(--es-space-2) 0 var(--es-space-3); }
+}
+/* Phones: one row (lockup, Sign in, Menu). Team picker and text size open with the menu, under its links. */
+@media (max-width: 560px) {
+  .fp-header__row { row-gap: 0; column-gap: var(--es-space-2); padding-block: 0; }
+  .fp-header__row::after { content: none; }
+  .fp-header__tools { display: contents; }
+  .fp-tool--auth, .fp-tool--auth:has(.fp-btn-row) { order: 2; margin-left: auto; }
+  .fp-tool--auth:has(.fp-btn-row) { display: none; } /* signed in: "My account" and "Sign out" are in the menu */
+  .fp-navm__btn { order: 3; margin-left: 0; }
+  .fp-header__row:has(.fp-tool--auth .fp-btn-row) .fp-navm__btn { margin-left: auto; }
+  .fp-tool--team, .fp-tool--text { display: none; order: 11; margin: 0 0 var(--es-space-3); }
+  .fp-tool--text, .fp-tool--auth:has(.fp-btn-row) ~ .fp-tool--text, .fp-header__tools:has(.fp-btn-row) .fp-tool--text { order: 12; margin-left: auto; }
+  .fp-header__row:has(.fp-navm:not([hidden])) :is(.fp-tool--team, .fp-tool--text) { display: inline-flex; }
+}
+@media (max-width: 359px) {
+  .fp-tool--auth { order: 2; margin-left: auto; }
+  .fp-tool--text { margin-left: auto; }
+  .fp-navm__btn { margin-left: 0; }
+  /* Narrowest phones at the larger text sizes: the menu button keeps its icon and its accessible name, not the word. */
+  :root:is([data-text="lg"], [data-text="xl"]) .fp-navm__word { display: none; }
+  :root:is([data-text="lg"], [data-text="xl"]) .fp-navm__btn { min-width: var(--es-tap); padding-inline: var(--es-space-2); }
+}
+
+/* ───── Fan question as an editorial row (components/DiscussionCard.tsx): home, discussions index, matchup ───── */
+.fp-disc-list { display: grid; gap: 0; }
+.fp-disc-list > .fp-disc-card { padding: var(--es-space-5) 0; }
+.fp-disc-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--es-space-1) var(--es-space-8); transition: none; }
+.fp-disc-card__main { display: grid; gap: var(--es-space-1); min-width: 0; }
+.fp-disc-card__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--es-space-3); font-size: var(--fp-text-sm); color: var(--es-ink-2); }
+.fp-disc-card__game { min-height: var(--es-tap); margin-block: -6px; color: var(--es-ink-2); font-size: var(--fp-text-sm); font-weight: 500; text-decoration: none; }
+.fp-disc-card__game:hover { color: var(--es-ink); text-decoration: underline; }
+.fp-disc-card__closed { font-weight: 600; }
+.fp-disc-card__q { font-size: var(--fp-type-section-phone); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+.fp-disc-card__ctx { color: var(--es-ink-2); font-size: var(--fp-text-base); line-height: 1.5; max-width: 70ch; }
+.fp-disc-card__meta { display: flex; flex-wrap: wrap; gap: 0 var(--es-space-2); list-style: none; margin: var(--es-space-1) 0 0; padding: 0; color: var(--es-ink-3); font-size: var(--fp-text-sm); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.fp-disc-card__meta li + li::before { content: "·"; margin-right: var(--es-space-2); }
+.fp-disc-card__meta b { color: var(--es-ink-2); font-weight: 600; }
+.fp-disc-card__go { justify-self: start; white-space: nowrap; }
+@media (min-width: 768px) {
+  .fp-disc-list > .fp-disc-card { padding: var(--es-space-6) 0; }
+  .fp-disc-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .fp-disc-card__q { font-size: var(--fp-type-section); }
+  .fp-disc-card__go { justify-self: end; }
+}
+
+/* ───── Matchup rows (components/GameRow.tsx) ───── */
+.fp-slate { gap: var(--es-space-6); }
+.fp-slate .fp-sched__day { padding: 0 0 var(--es-space-2); color: var(--es-ink-2); border-bottom: 1px solid var(--es-line); }
+.fp-game-row { padding: var(--es-space-3) 0; transition: none; }
+.fp-game-row:hover { background: none; }
+.fp-game-row__state { font-weight: 500; }
+.fp-game-row__name { font-weight: 500; }
+.fp-game-row__talk { padding-left: calc(36px + var(--es-space-3)); font-size: var(--fp-text-xs); font-weight: 500; line-height: 1.4; color: var(--es-ink-2); }
+.fp-game-row__talk::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--fp-accent); vertical-align: .08em; }
+
+/* ───── Play, standings, leaders (rail modules) ───── */
+.fp-act__title { font-size: var(--fp-text-base); font-weight: 600; }
+.fp-leaders li + li, .fp-standings tbody tr { box-shadow: inset 0 1px 0 var(--es-line); }
+.fp-leaders__who b { font-weight: 500; }
+.fp-leaders__rank, .fp-standings__rank { font-variant-numeric: tabular-nums; }
+.fp-standings tr.is-mine { background: var(--es-brand-soft); box-shadow: inset 3px 0 0 var(--fp-accent), inset 0 1px 0 var(--es-line); }
+.fp-standings tbody tr:hover, .fp-table tbody tr:hover { background: var(--es-sunk); }
+/* A list straight under a ruled heading does not draw a second line. */
+.fp-ruled + .fp-disc-list > .fp-disc-card:first-child { border-top: 0; }

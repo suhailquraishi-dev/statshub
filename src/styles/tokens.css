@@ -7,8 +7,10 @@
  *
  * Rules carried over: one brand colour, no purple in UI chrome, Roboto for
  * reading, Roboto Condensed for the big numbers, 4px spacing scale, status =
- * colour + word. Colours, radii, type scale and motion follow the UI refresh
- * brief (project-docs/FanPulse-UI-UX-Redesign.md), checked for AA contrast.
+ * colour + word. Colours, radii, spacing and type follow the visual refinement
+ * spec of 5 Dec 2026 (project-docs/visual-refinement-spec-2026-12.md): grey
+ * canvas, white surfaces, navy for the hero, blue for actions only. Contrast
+ * figures in the comments are WCAG ratios, measured, not estimated.
  */
 
 :root {
@@ -35,41 +37,60 @@
   --es-slate-100: #bfc8d9;
 
   /* Font families */
-  /* Headings and big numbers: Acumin Pro Condensed Black (the ES display face), always in capitals for headings. */
+  /* Display face (Acumin Pro Condensed Black): the home hero headline, team names, scores and large stats only.
+     Every heading, page titles included, is the UI face. */
   --es-font-display: "Acumin Pro Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   --es-font-ui: "Roboto", sans-serif;
 
-  /* Action blue (UI refresh brief, Dec 2026): links and primary buttons. 8.6:1 on white, 8.0:1 on the canvas.
-     ES logo blue (--es-blue-*) stays for the logo mark only. */
+  /* Action blue: links and primary buttons. 8.6:1 on white, 7.9:1 on the canvas, 7.5:1 on ice blue;
+     white on it 8.6:1. ES logo blue (--es-blue-*) stays for the logo mark only. */
   --fp-action: #1746a2;
+  /* Accent blue: fills and rules only (4.3:1 on white, 3.9:1 on the canvas), never body text. */
+  --fp-accent: #4078db;
+
+  /* Deep navy: the home hero, the strongest surface on the site. Text on it:
+     white 14.1:1, secondary 10.2:1, muted 7.8:1, kicker/link blue 8.0:1. */
+  --fp-navy: #112b50;
+  --fp-on-navy: #ffffff;
+  --fp-on-navy-2: #d3dcea;
+  --fp-on-navy-3: #b4c2d8;
+  --fp-on-navy-link: #a9c4f5;
+  --fp-navy-line: rgb(255 255 255 / .16);      /* decorative */
+  --fp-navy-control: rgb(255 255 255 / .55);   /* control outlines: 5.3:1 on navy */
+  --fp-navy-raise: rgb(255 255 255 / .06);     /* control fill; white text on it 11.9:1 */
+  --fp-navy-raise-2: rgb(255 255 255 / .16);   /* hover, selected, bar track; white text on it 8.6:1 */
+  --fp-navy-press: #e3eaf5;                    /* pressed white button */
+  --fp-navy-bar: #7f9bc8;                      /* result bars that are not yours: 3.0:1 on the track */
+  --fp-navy-good: #7fe0b0;                     /* 6.6:1 on its fill */
+  --fp-navy-bad: #ffb3a7;                      /* 8.3:1 on navy */
 
   /* Neutral roles */
-  --es-canvas: #ffffff;
-  --es-bg: #ffffff;
+  --es-canvas: #f4f5f7; /* the page */
+  --es-bg: #ffffff;     /* header, ticker, footer, controls */
   --es-surface: #ffffff;
-  --es-sunk: #eef1f5;
-  --es-line: #e2e8f0; /* decorative only */
+  --es-sunk: #e9edf2;   /* hover and quiet fills; visible on both white and the canvas */
+  --es-line: #dde3eb;   /* decorative only */
   --es-line-2: #7b8494; /* control outlines: 3.8:1 on white, 3.5:1 on the canvas */
-  --es-ink: #111827;
-  --es-ink-2: #475569; /* secondary: 7.6:1 on white */
-  --es-ink-3: #586579; /* muted: 5.9:1 on white, 5.5:1 on the canvas (the brief's #64748B is 4.4:1 there) */
-  --es-placeholder: #64748b;
+  --es-ink: #182230;    /* 16.0:1 on white, 14.7:1 on the canvas */
+  --es-ink-2: #536174;  /* secondary: 6.3:1 on white, 5.8:1 on the canvas, 5.4:1 on --es-sunk */
+  --es-ink-3: #5b6878;  /* muted: 5.7:1 on white, 5.2:1 on the canvas, 4.8:1 on --es-sunk */
+  --es-placeholder: #64748b; /* 4.8:1 on white (fields are white) */
 
   /* Brand roles */
   --es-brand: var(--fp-action);
   --es-brand-fill: var(--fp-action);
   --es-brand-fill-press: #113680;
   --es-brand-text: var(--fp-action);
-  --es-brand-soft: #e8eefa;
+  --es-brand-soft: #eaf0f9; /* ice blue: selected, soft fill */
   --es-brand-tint: #b3c4e6;
   --es-on-brand: #ffffff;
 
   /* Status (always paired with a word or icon) */
-  --es-good: #166534;
-  --es-good-soft: #e8f5ec;
-  --es-bad: #b91c1c;
-  --es-bad-soft: #fdeeee;
-  --es-warn: #b45309;
+  --es-good: #18794e; /* 5.4:1 on white, 5.0:1 on the canvas, 4.8:1 on its soft fill */
+  --es-good-soft: #e6f4ec;
+  --es-bad: #b42318;  /* 6.6:1 on white, 6.0:1 on the canvas, 5.8:1 on its soft fill */
+  --es-bad-soft: #fdecea;
+  --es-warn: #9a4a07; /* 5.9:1 on its soft fill, 5.7:1 on the canvas */
   --es-warn-soft: #fff8ed;
 
   /* Comparison bars: home = brand blue, away = slate, so the two sides read
@@ -92,13 +113,15 @@
   --es-page-gutter: var(--es-space-8);
   --es-page-gutter-phone: var(--es-space-4);
   --es-page-gutter-tablet: var(--es-space-6);
-  --fp-content-max: 1280px;
+  --fp-content-max: 1360px;
+  --fp-grid-gap: var(--es-space-6);
 
   /* Radius: chips · controls · containers · pills */
   --es-radius-chip: 8px;
-  --es-radius-control: 6px;
-  --es-radius-container: 10px;
-  --es-radius-feature: 12px;
+  --es-radius-control: 8px;    /* buttons and inputs */
+  --es-radius-container: 12px; /* cards, menus, dialogs */
+  --es-radius-feature: 16px;   /* scoreboard and other feature panels */
+  --fp-radius-hero: 20px;      /* home hero (16px on phones) */
   --es-radius-pill: 999px;
 
   /* Sizing. Touch layouts (under 1024px) keep 44px targets; wide screens, used with a mouse, get compact
@@ -120,8 +143,9 @@
 
   /* Density: one place for card padding and the gaps between cards and sections. */
   --fp-card-pad: var(--es-space-4);
-  --fp-gap-cards: var(--es-space-3);
-  --fp-gap-sections: var(--es-space-6);
+  --fp-gap-cards: var(--es-space-4);
+  --fp-gap-sections: var(--es-space-8);
+  --fp-header-h: 60px;
 
   /* Elevation */
   --es-hairline: inset 0 0 0 1px var(--es-line);
@@ -129,7 +153,7 @@
   --es-shadow-float: 0 1px 1px rgb(14 16 20 / .04), 0 12px 32px -12px rgb(14 16 20 / .22);
 
   /* Focus: keyboard outline for buttons/links, blue border + halo for fields */
-  --es-focus-color: #2563eb; /* 5.2:1 on white, 4.8:1 on the canvas */
+  --es-focus-color: #2563eb; /* 5.2:1 on white, 4.7:1 on the canvas */
   --es-focus-halo: 0 0 0 3px rgb(37 99 235 / .22);
   --es-focus-outline: 2px solid var(--es-focus-color);
   --es-focus-offset: 2px;
@@ -137,7 +161,7 @@
   /* Motion */
   --es-ease: cubic-bezier(.2, .8, .2, 1);
   --es-dur: 160ms;        /* buttons, colour changes */
-  --es-dur-press: 140ms;
+  --es-dur-press: 150ms;
   --es-dur-fill: 200ms;   /* cards, tabs, dialogs */
   --es-dur-progress: 400ms; /* stat bars */
 
@@ -158,9 +182,10 @@
   --fp-text-lg: 1.125rem;
   --fp-text-xl: 1.375rem;
   --fp-text-2xl: 1.875rem;
-  --fp-text-3xl: 2.5rem; /* scoreboard hero only: team names, kickoff time, final score (wide screens) */
+  --fp-text-3xl: 2.5rem; /* large stats, scoreboard names and scores (wide screens) */
+  --fp-text-hero: 2rem;  /* home hero headline: 32 on phones, 40 on tablets, 48 on wide screens */
   /* Roles */
-  --fp-type-page-title: var(--fp-text-2xl);
+  --fp-type-page-title: 2rem;
   --fp-type-page-title-phone: 1.75rem;
   --fp-type-section: var(--fp-text-xl);
   --fp-type-section-phone: 1.25rem;
@@ -194,11 +219,14 @@
     --es-field-h: 40px;
     --es-btn-h: 40px;
     --es-btn-h-sm: 36px;
-    --fp-card-pad: var(--es-space-5);
-    --fp-gap-cards: var(--es-space-4);
-    --fp-gap-sections: var(--es-space-8);
+    --fp-card-pad: var(--es-space-6);
+    --fp-gap-cards: var(--es-space-6);
+    --fp-gap-sections: var(--es-space-10);
+    --fp-header-h: 68px;
+    --fp-text-hero: 3rem;
   }
 }
+@media (min-width: 641px) and (max-width: 1023px) { :root { --fp-text-hero: 2.5rem; } }
 
 :root[data-text="lg"] { --fp-text-scale: 1.15; }
 :root[data-text="xl"] { --fp-text-scale: 1.3; }

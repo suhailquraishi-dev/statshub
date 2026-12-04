@@ -4,43 +4,62 @@ import { discussionPath, matchupPath } from "@/lib/server/view";
 import { Crest } from "./Team";
 import { Chevron } from "./Chevron";
 
-/** One fan question: where it belongs, the question, the real vote and comment counts, one way in. */
+const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+
+/** "12 min ago", "3 hr ago", "2 days ago"; older than a week, the date. */
+function since(iso: string, now: number) {
+  const mins = Math.max(0, Math.round((now - Date.parse(iso)) / 60000));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.floor(mins / 60);
+  if (h < 24) return `${h} hr ago`;
+  const d = Math.floor(h / 24);
+  return d <= 7 ? `${d} day${d === 1 ? "" : "s"} ago` : DATE.format(new Date(iso));
+}
+
+/**
+ * One fan question as an open editorial row: where it belongs, the question, what the numbers say,
+ * the real vote and comment counts, when it was posted, one way in.
+ */
 export function DiscussionCardView({ card, showMatchup = true }: { card: Card; showMatchup?: boolean }) {
   const d = card.discussion;
   const lead = card.poll.total > 0 ? [...card.poll.options].sort((a, b) => b.votes - a.votes)[0] : null;
   const votes = card.poll.total;
+  // eslint-disable-next-line react-hooks/purity -- server render time is the reference point
+  const now = Date.now();
   return (
-    <article className="fp-card fp-disc-card">
-      <div className="fp-disc-card__kicker">
-        {showMatchup && (
-          <Link href={matchupPath(card.game.id)} className="fp-disc-card__game">
-            <span className="fp-logo-pair" aria-hidden="true">
-              <Crest team={card.away} size="xs" />
-              <Crest team={card.home} size="xs" />
-            </span>
-            {card.away.name} at {card.home.name} · Week {card.game.week}
-          </Link>
+    <article className="fp-disc-card fp-disc-row">
+      <div className="fp-disc-card__main">
+        {(showMatchup || d.status === "locked") && (
+          <p className="fp-disc-card__kicker">
+            {showMatchup && (
+              <Link href={matchupPath(card.game.id)} className="fp-disc-card__game">
+                <span className="fp-logo-pair" aria-hidden="true">
+                  <Crest team={card.away} size="xs" />
+                  <Crest team={card.home} size="xs" />
+                </span>
+                {card.away.name} at {card.home.name} · Week {card.game.week}
+              </Link>
+            )}
+            {d.status === "locked" && <span className="fp-disc-card__closed">Closed</span>}
+          </p>
         )}
-        {d.status === "locked" && <span className="fp-badge">Closed</span>}
+        <h3 className="fp-disc-card__q"><Link href={discussionPath(d)}>{d.question}</Link></h3>
+        <p className="fp-disc-card__ctx">{d.context}</p>
+        <ul className="fp-disc-card__meta">
+          {lead && <li>Leading: <b>{lead.label}</b>, {lead.pct}%</li>}
+          {votes === 0 && card.comments === 0 ? <li>No votes yet</li> : (
+            <>
+              <li>{votes.toLocaleString("en-US")} vote{votes === 1 ? "" : "s"}</li>
+              <li>{card.comments.toLocaleString("en-US")} comment{card.comments === 1 ? "" : "s"}</li>
+            </>
+          )}
+          <li><time dateTime={d.createdAt}>{since(d.createdAt, now)}</time></li>
+        </ul>
       </div>
-      <h3 className="fp-disc-card__q"><Link href={discussionPath(d)}>{d.question}</Link></h3>
-      <p className="fp-disc-card__ctx">{d.context}</p>
-      {lead && (
-        <div className="fp-disc-card__lead">
-          <div className="fp-result__row"><span>Leading: <b>{lead.label}</b></span><strong>{lead.pct}%</strong></div>
-          <div className="fp-result__bar" aria-hidden="true"><span style={{ width: `${lead.pct}%` }} /></div>
-        </div>
-      )}
-      <div className="fp-disc-card__foot">
-        <p className="fp-meta">
-          {votes === 0 && card.comments === 0
-            ? "No votes yet"
-            : `${votes.toLocaleString()} vote${votes === 1 ? "" : "s"} · ${card.comments.toLocaleString()} comment${card.comments === 1 ? "" : "s"}`}
-        </p>
-        <Link href={discussionPath(d)} className="fp-link-chev fp-link-chev--tap">
-          {d.status === "locked" ? "Read discussion" : "Join discussion"}<span className="sr-only">: {d.question}</span> <Chevron />
-        </Link>
-      </div>
+      <Link href={discussionPath(d)} className="fp-link-chev fp-link-chev--tap fp-disc-card__go">
+        {d.status === "locked" ? "Read discussion" : "Join discussion"}<span className="sr-only">: {d.question}</span> <Chevron />
+      </Link>
     </article>
   );
 }
