@@ -122,6 +122,58 @@ export function MyTeamShortcut({ teams }: { teams: TeamSummary[] }) {
   );
 }
 
+/**
+ * Home "Your team": the chosen team's next game, its open fan question and its last five results.
+ * Until a team is chosen it asks for one. The choice lives on this device, so this fills in after load.
+ */
+export function YourTeam({ teams, talk }: { teams: TeamSummary[]; talk: Record<string, { href: string; question: string }> }) {
+  const [myId] = useMyTeam();
+  const mine = teams.find((s) => s.team.id === myId) ?? null;
+  const abbr = Object.fromEntries(teams.map((s) => [s.team.id, s.team.abbr]));
+  const q = mine ? talk[mine.team.id] : undefined;
+  return (
+    <section className="fp-rail fp-yourteam" aria-labelledby="yourteam-h">
+      <div className="fp-section-head">
+        <h2 id="yourteam-h" className="fp-section-title fp-section-title--sm">Your team</h2>
+        {mine && <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-link-chev fp-link-chev--tap">{mine.team.name} page <Chevron /></Link>}
+      </div>
+      {!mine ? (
+        <div className="fp-yourteam__pick">
+          <p>Pick your team to see its next game and its fan discussions here.</p>
+          <MyTeam teams={teams} />
+        </div>
+      ) : (
+        <div className="fp-yourteam__body">
+          <p className="fp-myteam__id">
+            <TeamLogo team={mine.team} size="md" />
+            <span><b>{mine.team.city} {mine.team.name}</b><br /><span className="fp-meta">{mine.record}{mine.division ? ` · ${mine.division}` : ""}</span></span>
+          </p>
+          {mine.form.length > 0 && (
+            <p className="fp-myteam__form" aria-label={`Last ${mine.form.length} games, newest first: ${mine.form.map((r) => `${r.result} ${r.pf} to ${r.pa} ${r.home ? "against" : "at"} ${abbr[r.opponentId] ?? r.opponentId}`).join(", ")}`}>
+              <span className="fp-meta">Last {mine.form.length}:</span>
+              {mine.form.map((r) => <span key={r.gameId} aria-hidden="true" className={`fp-mybar__r fp-mybar__r--${r.result.toLowerCase()}`}>{r.result}</span>)}
+            </p>
+          )}
+          <ul className="fp-yourteam__links">
+            <li>
+              <span className="fp-kicker">Next game</span>
+              {mine.next
+                ? <Link href={mine.next.href} className="fp-link-chev"><b>{mine.next.label}</b> <span className="fp-meta">{mine.next.when}</span> <Chevron /></Link>
+                : <span className="fp-meta">No game scheduled.</span>}
+            </li>
+            {q && (
+              <li>
+                <span className="fp-kicker">Fan discussion</span>
+                <Link href={q.href} className="fp-link-chev"><b>{q.question}</b> <Chevron /></Link>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /* ───── Standings ───── */
 
 export interface StandingRow { team: Team; rank: number; w: number; l: number; t: number }

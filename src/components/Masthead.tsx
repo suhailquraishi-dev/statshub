@@ -8,7 +8,7 @@ const LEAD = ["KC", "GB", "CIN", "SF"];
 /**
  * Home page masthead (Figma "1920w light"): the EssentiallySports wordmark over a large
  * FanPulse title, then a cycling cluster of team logos that links to the Teams page.
- * Sits above the site header; on the home page the header drops its own brand mark.
+ * Sits between the site header and the week ticker, on the home page only.
  */
 export function Masthead() {
   const all = getProvider().teams();

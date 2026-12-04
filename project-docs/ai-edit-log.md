@@ -2,6 +2,18 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: debate-first home page, new navigation, Matchups and Play pages (branch suhail/fanpulse-refinement)
+Status: committed, not pushed.
+What and why: Suhail approved sections 4 and 5 of `project-docs/refinement-audit-2026-12.md` ("Yes, go ahead"). FanPulse leads with taking part; the schedule moves back a step.
+- Navigation (`client/SiteNav.tsx`): Home · Discussions · My team · Matchups · Play; More holds Standings, All teams, Stat glossary. "My team" links to the team chosen on this device, or the team list until one is chosen. Footer links updated.
+- Header is back on the home page, above the masthead (`SiteChrome masthead` replaces `bare`). This reverses the 4 Dec removal, on Suhail's approval.
+- Home (`app/fanpulse/page.tsx`): the open question is the page heading with its vote, beside the matchup it belongs to; then Your team (`YourTeam` in `client/Home.tsx`: record, last results, next game, its most active open question), more discussions, verdicts, the week's matchups still to play, then Play, standings, leaders. With no open question the matchup scoreboard leads, as before. Nothing is invented when there is no activity.
+- New `/fanpulse/nfl/matchups`: the full week list with week paging (moved from home; `components/GameRow.tsx` holds the row and day grouping). The week is in the page title.
+- New `/fanpulse/play`: Daily Huddle, Sunday Six, Fan verdicts.
+- `scripts/visual-qa.mjs`: the two new pages added.
+Not done: newsletter line on home, a general thread per matchup, ticker motion unchanged.
+Checks: typecheck, 100 tests, demo visual QA (all pages and the full flow, no issues), screenshots of home, Your team with a team chosen, Matchups and Play looked at. Not checked on the live feed.
+
 ## 2026-12-05 — Suhail: refinement audit and first confirmed fixes (branch suhail/fanpulse-refinement)
 Status: committed, not pushed.
 What and why: the "Final Product Refinement, Differentiation & Comprehensive QA" brief asks for an audit and plan before implementation. Audit, issue register, proposed navigation and home order, and blockers are in `project-docs/refinement-audit-2026-12.md`.

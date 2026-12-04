@@ -145,3 +145,20 @@ P4
 `src/components/TodayCards.tsx` (lock wording), `src/components/client/TextSize.tsx` and
 `src/styles/masthead.css` (phone label, link style), `src/app/fanpulse/page.tsx` and
 `src/app/fanpulse/nfl/matchups/[gameId]/page.tsx` (ES links), and the seven files that format times.
+
+## 9. Second pass (5 Dec, after approval of sections 4 and 5)
+
+- **R-06 fixed**: the home page has the same header as every other page (above the masthead).
+- **R-12 fixed (first step)**: home order is now today's debate (the question is the page heading, with the
+  vote), the matchup it belongs to, Your team, more discussions, verdicts, the week's matchups still to play,
+  then Play, standings and leaders. The full week schedule with week paging moved to a new Matchups page.
+- **R-13 fixed**: week paging lives on `/fanpulse/nfl/matchups?week=N`, which puts the week in its title.
+- Navigation is Home · Discussions · My team · Matchups · Play, with Standings, All teams and Stat glossary
+  under More. "My team" opens the chosen team's page, or the team list until one is chosen.
+- New pages: `/fanpulse/nfl/matchups` and `/fanpulse/play`.
+- "Your team" on the home page shows the chosen team's record, last results, next game and its most active
+  open question (real questions only). The choice is stored on the device, as before.
+- Not done: newsletter line on the home page (the sign-up stays contextual, after a vote or comment);
+  a general thread per matchup (Q-02); R-07 ticker motion kept as is; R-08, R-09, R-10 unchanged.
+- Checked: typecheck, 100 unit tests, demo visual QA including the two new pages and the full flow.
+  Not checked: the new home page on the live feed, screen readers, zoom.

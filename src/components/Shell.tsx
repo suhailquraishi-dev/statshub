@@ -10,6 +10,7 @@ import { TickerTrack } from "./client/TickerTrack";
 import { TextSize } from "./client/TextSize";
 import { OfflineNotice } from "./client/Offline";
 import { SiteNav } from "./client/SiteNav";
+import { Masthead } from "./Masthead";
 
 export function BrandMark() {
   return (
@@ -22,9 +23,7 @@ export function BrandMark() {
 
 export type NavKey = "home" | "editor" | "verdicts" | "daily" | "picks" | "account";
 
-export function SiteHeader({ user, current, gameId, bare }: { user: User | null; current?: NavKey; gameId?: string; bare?: boolean }) {
-  // The home page carries the brand in its masthead and shows no navigation row: ticker only.
-  if (bare) return <ScoreStrip current={gameId} />;
+export function SiteHeader({ user, current, gameId, masthead }: { user: User | null; current?: NavKey; gameId?: string; masthead?: boolean }) {
   return (
     <>
     <header className="fp-header">
@@ -41,16 +40,18 @@ export function SiteHeader({ user, current, gameId, bare }: { user: User | null;
         </div>
       </div>
     </header>
+    {/* Home only: the masthead sits between the header and the ticker. */}
+    {masthead && <Masthead />}
     <ScoreStrip current={gameId} />
     </>
   );
 }
 
 /** Header plus the offline notice and demo banner: the standard top of every page. */
-export function SiteChrome({ user, current, gameId, bare }: { user: User | null; current?: NavKey; gameId?: string; bare?: boolean }) {
+export function SiteChrome({ user, current, gameId, masthead }: { user: User | null; current?: NavKey; gameId?: string; masthead?: boolean }) {
   return (
     <>
-      <SiteHeader user={user} current={current} gameId={gameId} bare={bare} />
+      <SiteHeader user={user} current={current} gameId={gameId} masthead={masthead} />
       <OfflineNotice />
       <DemoBanner />
     </>
@@ -124,8 +125,9 @@ export function SiteFooter({ user }: { user?: User | null }) {
           </Link>
           <nav aria-label="Footer">
             <ul className="fp-foot__links">
-              <li><Link href="/fanpulse">Games</Link></li>
-              <li><Link href="/fanpulse/nfl/discussions">Fan discussions</Link></li>
+              <li><Link href="/fanpulse/nfl/discussions">Discussions</Link></li>
+              <li><Link href="/fanpulse/nfl/matchups">Matchups</Link></li>
+              <li><Link href="/fanpulse/play">Play</Link></li>
               <li><Link href="/fanpulse/nfl/teams">Teams</Link></li>
               <li><Link href="/fanpulse/nfl/standings">Standings</Link></li>
               <li><Link href="/fanpulse/daily">Daily Huddle</Link></li>

@@ -11,7 +11,7 @@ import { Crest, kickoff } from "./Team";
 const KICK = etFormatter({ weekday: "short", hour: "numeric", minute: "2-digit" });
 
 /** Home "Today": one reason to come back each day (puzzle), each week (picks), each game (my team). */
-export async function TodayCards({ user }: { user: User | null }) {
+export async function TodayCards({ user, title = "Play", verdicts = false }: { user: User | null; title?: string; verdicts?: boolean }) {
   const p = getProvider();
   const puzzle = await getPuzzle(etDate());
   const stats = user ? await puzzleStats(user.id) : null;
@@ -24,7 +24,7 @@ export async function TodayCards({ user }: { user: User | null }) {
   const opp = (g: NonNullable<typeof next>) => p.team(g.homeTeamId === team!.id ? g.awayTeamId : g.homeTeamId)!;
   return (
     <section aria-labelledby="today-h" className="fp-rail fp-acts">
-      <h2 id="today-h" className="fp-section-title fp-section-title--sm">Play</h2>
+      <h2 id="today-h" className="fp-section-title fp-section-title--sm">{title}</h2>
       <ul className="fp-acts__list">
         <li className="fp-act">
           <div className="fp-act__body">
@@ -46,6 +46,15 @@ export async function TodayCards({ user }: { user: User | null }) {
           </div>
           <Link href="/fanpulse/picks" className="fp-btn fp-btn--sm">{user && week.picked === week.games.length ? "See pick standings" : "Make picks"}</Link>
         </li>
+        {verdicts && (
+          <li className="fp-act">
+            <div className="fp-act__body">
+              <h3 className="fp-act__title">Fan verdicts</h3>
+              <p className="fp-meta">The week&apos;s biggest calls and decisions. Read the sourced facts, then vote.</p>
+            </div>
+            <Link href="/fanpulse/verdicts" className="fp-btn fp-btn--sm">See verdicts</Link>
+          </li>
+        )}
         {team && (
           <li className="fp-act">
             <span className="fp-act__icon"><Crest team={team} size="sm" /></span>

@@ -31,6 +31,8 @@ const ALL_PAGES = [
   ["standings", "/fanpulse/nfl/standings"],
   ["discussions", "/fanpulse/nfl/discussions"],
   ["glossary", "/fanpulse/glossary"],
+  ["matchups", "/fanpulse/nfl/matchups"],
+  ["play", "/fanpulse/play"],
   ["account", "/fanpulse/account"],
   // Development-only icon showcase (needs FANPULSE_QA_ROUTES=1).
   ["icons", "/fanpulse/dev/icons"],

@@ -6,24 +6,28 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Icon, type IconName } from "../Icon";
 import { Chevron } from "../Chevron";
 import { useAuth } from "./AuthProvider";
+import { useMyTeam } from "./Home";
 
 /** Main sections. A link is current for its own page and the pages under it. */
-const MAIN: { href: string; label: string; icon: IconName; under: string[] }[] = [
-  { href: "/fanpulse", label: "Games", icon: "games", under: ["/fanpulse/nfl/matchups"] },
-  { href: "/fanpulse/nfl/discussions", label: "Fan discussions", icon: "discussions", under: ["/fanpulse/verdicts"] },
-  { href: "/fanpulse/nfl/teams", label: "Teams", icon: "teams", under: [] },
-  { href: "/fanpulse/nfl/standings", label: "Standings", icon: "standings", under: [] },
+type Main = { key: string; href: string; label: string; icon: IconName; under: string[] };
+const MAIN: Main[] = [
+  { key: "home", href: "/fanpulse", label: "Home", icon: "home", under: [] },
+  { key: "talk", href: "/fanpulse/nfl/discussions", label: "Discussions", icon: "discussions", under: [] },
+  { key: "team", href: "/fanpulse/nfl/teams", label: "My team", icon: "teams", under: [] },
+  { key: "games", href: "/fanpulse/nfl/matchups", label: "Matchups", icon: "games", under: [] },
+  { key: "play", href: "/fanpulse/play", label: "Play", icon: "puzzle", under: ["/fanpulse/daily", "/fanpulse/picks", "/fanpulse/verdicts"] },
 ];
-/** Activities and reference pages: one step back from the main sections. */
+/** Reference pages: one step back from the main sections. */
 const MORE: { href: string; label: string; icon: IconName }[] = [
-  { href: "/fanpulse/daily", label: "Daily Huddle puzzle", icon: "puzzle" },
-  { href: "/fanpulse/picks", label: "Sunday Six picks", icon: "picks" },
-  { href: "/fanpulse/verdicts", label: "Fan verdicts", icon: "verdict" },
+  { href: "/fanpulse/nfl/standings", label: "Standings", icon: "standings" },
+  { href: "/fanpulse/nfl/teams", label: "All teams", icon: "teams" },
   { href: "/fanpulse/glossary", label: "Stat glossary", icon: "glossary" },
 ];
 
-function isCurrent(path: string, l: (typeof MAIN)[number]) {
-  if (l.href === "/fanpulse") return path === "/fanpulse" || l.under.some((u) => path.startsWith(u));
+function isCurrent(path: string, l: Main) {
+  if (l.key === "home") return path === "/fanpulse";
+  // "My team" is current on the chosen team's page only; the team list belongs to "All teams".
+  if (l.key === "team") return l.href !== "/fanpulse/nfl/teams" && path === l.href;
   return path === l.href || path.startsWith(`${l.href}/`) || l.under.some((u) => path.startsWith(u));
 }
 
@@ -38,6 +42,10 @@ export function SiteNav() {
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const { user, signOut } = useAuth();
+  // "My team" opens the chosen team's page, or the team list until one is chosen (known after the page loads).
+  const [myTeam] = useMyTeam();
+  const main = MAIN.map((l) => (l.key === "team" && myTeam ? { ...l, href: `/fanpulse/nfl/teams/${myTeam}` } : l));
+  const moreIs = (href: string) => path === href || (path.startsWith(`${href}/`) && !main.some((l) => l.key === "team" && l.href === path));
 
   // Close on navigation, on Escape (focus returns to the control) and on a click outside the "More" menu.
   useEffect(() => { setOpen(false); if (more.current) more.current.open = false; }, [path]);
@@ -55,21 +63,21 @@ export function SiteNav() {
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("click", onClick); };
   }, []);
 
-  const moreCurrent = MORE.some((l) => path.startsWith(l.href)) && !path.startsWith("/fanpulse/verdicts");
+  const moreCurrent = MORE.some((l) => moreIs(l.href));
 
   return (
     <>
       <nav className="fp-nav" aria-label="Main">
         <ul>
-          {MAIN.map((l) => (
-            <li key={l.href}><Link href={l.href} aria-current={isCurrent(path, l) ? "page" : undefined}>{l.label}</Link></li>
+          {main.map((l) => (
+            <li key={l.key}><Link href={l.href} aria-current={isCurrent(path, l) ? "page" : undefined}>{l.label}</Link></li>
           ))}
           <li>
             <details className="fp-menu" ref={more}>
               <summary className={`fp-nav__more${moreCurrent ? " is-current" : ""}`}>More <Chevron direction="down" /></summary>
               <div className="fp-menu__panel fp-menu__panel--left">
                 {MORE.map((l) => (
-                  <Link key={l.href} href={l.href} className="fp-menu__item" aria-current={path.startsWith(l.href) ? "page" : undefined}><Icon name={l.icon} />{l.label}</Link>
+                  <Link key={l.href} href={l.href} className="fp-menu__item" aria-current={moreIs(l.href) ? "page" : undefined}><Icon name={l.icon} />{l.label}</Link>
                 ))}
               </div>
             </details>
@@ -82,14 +90,14 @@ export function SiteNav() {
       </button>
       <nav id={panelId} className="fp-navm" aria-label="Main menu" hidden={!open}>
         <ul>
-          {MAIN.map((l) => (
-            <li key={l.href}><Link href={l.href} aria-current={isCurrent(path, l) ? "page" : undefined} onClick={() => setOpen(false)}><Icon name={l.icon} size="nav" />{l.label}<Chevron /></Link></li>
+          {main.map((l) => (
+            <li key={l.key}><Link href={l.href} aria-current={isCurrent(path, l) ? "page" : undefined} onClick={() => setOpen(false)}><Icon name={l.icon} size="nav" />{l.label}<Chevron /></Link></li>
           ))}
         </ul>
         <p className="fp-navm__label">More</p>
         <ul>
           {MORE.map((l) => (
-            <li key={l.href}><Link href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined} onClick={() => setOpen(false)}><Icon name={l.icon} size="nav" />{l.label}<Chevron /></Link></li>
+            <li key={l.href}><Link href={l.href} aria-current={moreIs(l.href) ? "page" : undefined} onClick={() => setOpen(false)}><Icon name={l.icon} size="nav" />{l.label}<Chevron /></Link></li>
           ))}
           {user && <li><Link href="/fanpulse/account" aria-current={path.startsWith("/fanpulse/account") ? "page" : undefined} onClick={() => setOpen(false)}><Icon name="profile" size="nav" />My account<Chevron /></Link></li>}
           {user && <li><button type="button" className="fp-navm__out" onClick={() => { setOpen(false); signOut(); }}><Icon name="signOut" size="nav" />Sign out</button></li>}

@@ -164,3 +164,16 @@
 
 /* Link out to EssentiallySports NFL Games (full schedule, scores, game coverage). */
 .fp-eslink { display: inline-flex; align-items: center; gap: var(--es-space-2); min-height: 44px; font-weight: 500; }
+
+/* ───── Home: debate first, then your team (Dec 2026) ───── */
+@media (min-width: 1081px) { .fp-top--talk { grid-template-columns: minmax(320px, 1fr) minmax(0, 1.6fr); } }
+.fp-top__talk h1 { margin: 0; }
+.fp-yourteam__pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--es-space-3) var(--es-space-6); }
+.fp-yourteam__pick p { margin: 0; max-width: 48ch; }
+.fp-yourteam__body { display: grid; gap: var(--es-space-3) var(--es-space-8); grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; }
+.fp-yourteam__body .fp-myteam__id { margin: 0; }
+.fp-yourteam__body .fp-myteam__form { margin: 0; justify-self: start; }
+.fp-yourteam__links { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 var(--es-space-8); }
+.fp-yourteam__links li { display: grid; gap: 2px; padding: var(--es-space-3) 0; border-top: 1px solid var(--es-line); }
+.fp-yourteam__links a { min-height: 44px; align-items: center; color: var(--es-ink); }
+@media (max-width: 640px) { .fp-yourteam__body { grid-template-columns: minmax(0, 1fr); } }
