@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: old logo removed from the header and source lines (branch suhail/fanpulse-header-logo)
-Status: committed, not pushed.
+Status: pushed in 1ad4027.
 What and why: Suhail asked to remove the old logo from the top left of the navbar, everywhere.
 - Header (`Shell.tsx`): the blue pulse mark and "ES FanPulse" text are gone. Inner pages show the EssentiallySports / Fan Pulse lockup (`fp-lockup--bar`) as the home link. The home page header shows no brand, since the masthead carries it.
 - The same pulse mark beside "Source:" lines is removed (`SourceMark.tsx` deleted).
