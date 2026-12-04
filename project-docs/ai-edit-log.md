@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: visual refinement across the site, navy home hero, league globe (branch suhail/fanpulse-visual)
-Status: committed, not pushed.
+Status: pushed in 2613dc4.
 What and why: Suhail's brief "Advanced Visual Design Refinement" (premium sports editorial look, fewer boxes, top navigation kept) and his request for a draggable 3D globe of league highlights, placed above the footer. Spec in `project-docs/visual-refinement-spec-2026-12.md`. Two subagents did the design pass in separate worktrees (A: tokens, header, home; B: inner pages); the globe and the merge are mine.
 - Tokens (`tokens.css`): grey canvas with white surfaces, new ink, line, action blue and navy values, radius 8/12/16/20, content width 1360. `--es-warn` darkened to #9A4A07 for contrast on the canvas.
 - Type: headings are the UI face in sentence case; the display face stays on the hero headline, team names, scores and large stats. 2px ink rules became 1px hairlines.
