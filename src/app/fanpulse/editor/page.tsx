@@ -1,3 +1,4 @@
+import { etFormatter } from "@/lib/time";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ensureStats, getProvider } from "@/lib/data/provider";
@@ -13,7 +14,7 @@ import { outboxForEditors } from "@/lib/digest";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Editor tools", robots: { index: false, follow: false } };
 
-const TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const TIME = etFormatter({ month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 export default async function EditorPage() {
   await ensureStats();

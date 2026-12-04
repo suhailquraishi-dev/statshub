@@ -10,6 +10,7 @@ import { Poll } from "@/components/client/Poll";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { Crest, record } from "@/components/Team";
 import { Chevron } from "@/components/Chevron";
+import { esGamesUrl } from "@/lib/time";
 import { MatchHero, type TapeRow } from "@/components/MatchHero";
 import { Masthead } from "@/components/Masthead";
 import { DiscussionCardView } from "@/components/DiscussionCard";
@@ -137,7 +138,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 <div className="fp-section-head">
                   <div>
                     <h2 id="games" className="fp-section-title">{shownWeek ? `Week ${shownWeek} games` : "Games"}</h2>
-                    <p className="fp-meta">All times Eastern</p>
+                    <p className="fp-meta">All times ET</p>
                   </div>
                   {(prevWeek !== null || nextWeek !== null) && (
                     <nav className="fp-weeknav" aria-label="Choose a week">
@@ -160,6 +161,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                       </div>
                     ))}
                   </div>
+                )}
+                {shownGames[0]?.seasonType === "regular" && (
+                  <a className="fp-link-chev fp-eslink" href={esGamesUrl(shownGames[0].season, shownGames[0].week)}>
+                    Full schedule and live scores on EssentiallySports <Chevron />
+                  </a>
                 )}
                 <Freshness explain={false} />
               </section>

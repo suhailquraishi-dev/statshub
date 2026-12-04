@@ -1,3 +1,4 @@
+import { etFormatter } from "@/lib/time";
 import type { Team } from "@/lib/data/types";
 import { TeamLogo, type LogoSize } from "./TeamLogo";
 
@@ -10,10 +11,10 @@ export function record(t: Team) {
   return `${t.record.w}-${t.record.l}${t.record.t ? `-${t.record.t}` : ""}`;
 }
 
-const DATE_FMT = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const DATE_FMT = etFormatter({ weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const DAY_FMT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const WEEKDAY_FMT = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "America/New_York" });
-const TIME_FMT = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const TIME_FMT = etFormatter({ hour: "numeric", minute: "2-digit" });
 
 export function kickoff(iso: string) {
   return DATE_FMT.format(new Date(iso));

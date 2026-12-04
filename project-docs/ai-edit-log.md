@@ -2,6 +2,19 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: refinement audit and first confirmed fixes (branch suhail/fanpulse-refinement)
+Status: committed, not pushed.
+What and why: the "Final Product Refinement, Differentiation & Comprehensive QA" brief asks for an audit and plan before implementation. Audit, issue register, proposed navigation and home order, and blockers are in `project-docs/refinement-audit-2026-12.md`.
+Fixed alongside it (all confirmed in the audit):
+- No link from FanPulse to ES NFL Games anywhere: home now links to the ES week schedule, matchup pages to ES game coverage for that week (`esGamesUrl` in `lib/time.ts`). Per-game links need the ES slug list.
+- Standings tables had a ties column only where a division had a tie: every table now shows W, L, T, Pct.
+- Sunday Six card read as one weekly deadline; the rule is per game, so it now says "Each game locks at its kickoff. Next: …".
+- Times showed "EST" in some places: one formatter (`etFormatter`) labels every formatted time "ET".
+- Text size button was empty on phones up to 480px: shows "Aa".
+Not changed, waiting on a decision: header on the home page, ticker motion, home page order, navigation labels, player image rights.
+Checks: Playwright crawl of 72 pages on the live feed (all 200, no broken images or unnamed links, one h1 each), 13 pages at ten viewport sizes (no overflow or clipped text), typecheck, 100 tests, demo visual QA.
+Not tested: screen readers, zoom, Lighthouse, signed-in flows beyond the QA script.
+
 ## 2026-12-04 — Suhail: moving ticker, simpler footer with the new lockup, no nav row on home (branch suhail/fanpulse-ticker-footer)
 Status: pushed in f6b71f7.
 What and why: Suhail asked to remove the nav row from the home page, make the ticker move and be simpler, and rebuild the footer with the new logo.

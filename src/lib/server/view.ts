@@ -1,3 +1,4 @@
+import { etFormatter } from "@/lib/time";
 import { getProvider } from "@/lib/data/provider";
 import { QUICK_STAT_CODES, TEAM_METRICS } from "@/lib/data/metrics";
 import type { Game, Period, Team } from "@/lib/data/types";
@@ -100,7 +101,7 @@ export function playerBundles(teamId: string, season: number) {
   }));
 }
 
-const KICK = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const KICK = etFormatter({ weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const ORD = ["th", "st", "nd", "rd"];
 const ordinal = (n: number) => `${n}${ORD[((n % 100) - 20) % 10] ?? ORD[n % 100] ?? ORD[0]}`;
 

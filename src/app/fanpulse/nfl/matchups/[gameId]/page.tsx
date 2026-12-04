@@ -16,6 +16,7 @@ import { ReportCardBlock } from "@/components/client/ReportCard";
 import { reportCardSummary } from "@/lib/reportcard";
 import { ShareButtons } from "@/components/client/Share";
 import { Chevron } from "@/components/Chevron";
+import { esGamesUrl } from "@/lib/time";
 import { compareGame } from "@/lib/stats/compare";
 import { GAME_METRICS } from "@/lib/data/metrics";
 import { Poll } from "@/components/client/Poll";
@@ -156,6 +157,11 @@ export default async function MatchupPage({ params }: Params) {
                     <AllStats quick={v.quick} categories={v.categories} home={home} away={away} canReply={canReply} />
                   </details>
                   <Freshness />
+                  {game.seasonType === "regular" && (
+                    <a className="fp-link-chev fp-eslink" href={esGamesUrl(game.season, game.week)}>
+                      {final ? "Box score and game recap" : "Game preview and where to watch"} on EssentiallySports <Chevron />
+                    </a>
+                  )}
                 </section>
 
                 <section className="fp-open" aria-labelledby="players">

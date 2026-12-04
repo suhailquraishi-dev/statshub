@@ -1,3 +1,4 @@
+import { etFormatter } from "@/lib/time";
 import Link from "next/link";
 import { getProvider } from "@/lib/data/provider";
 import type { User } from "@/lib/store/types";
@@ -7,7 +8,7 @@ import { lastFinalFor, nextGameFor, reportCardSummary, windowState } from "@/lib
 import { etDate } from "@/lib/time";
 import { Crest, kickoff } from "./Team";
 
-const KICK = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const KICK = etFormatter({ weekday: "short", hour: "numeric", minute: "2-digit" });
 
 /** Home "Today": one reason to come back each day (puzzle), each week (picks), each game (my team). */
 export async function TodayCards({ user }: { user: User | null }) {
@@ -40,7 +41,7 @@ export async function TodayCards({ user }: { user: User | null }) {
             <h3 className="fp-act__title">Sunday Six · Week {week.week}</h3>
             <p className="fp-meta">
               {user ? `${week.picked} of ${week.games.length} games picked. ` : "Pick this week's winners. "}
-              {week.nextLock ? `Locks ${KICK.format(new Date(week.nextLock))}.` : "This week's games have started."}
+              {week.nextLock ? `Each game locks at its kickoff. Next: ${KICK.format(new Date(week.nextLock))}.` : "Every game this week has kicked off."}
             </p>
           </div>
           <Link href="/fanpulse/picks" className="fp-btn fp-btn--sm">{user && week.picked === week.games.length ? "See pick standings" : "Make picks"}</Link>

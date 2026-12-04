@@ -1,3 +1,4 @@
+import { etFormatter } from "@/lib/time";
 import { getProvider } from "@/lib/data/provider";
 import type { Game } from "@/lib/data/types";
 import { newId, repo, requireEditor } from "@/lib/store/store";
@@ -33,7 +34,7 @@ export function weekStart(now: Date): string {
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const DAY = etFormatter({ weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 interface Section { title: string; lines: string[]; link?: { href: string; label: string } }
 

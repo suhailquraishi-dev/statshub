@@ -46,6 +46,7 @@ export function TextSize() {
     <details className="fp-menu" ref={ref}>
       <summary className="fp-btn fp-btn--ghost fp-btn--sm" aria-label={`Text size: ${TEXT_SIZES.find((s) => s.id === size)!.label}`}>
         <span className="fp-menu__label">Text size</span>
+        <span className="fp-menu__short" aria-hidden="true">Aa</span>
       </summary>
       <div className="fp-menu__panel" role="radiogroup" aria-label="Text size">
         {TEXT_SIZES.map((s) => (

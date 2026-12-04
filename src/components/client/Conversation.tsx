@@ -1,5 +1,6 @@
 "use client";
 
+import { etFormatter } from "@/lib/time";
 import { useEffect, useRef, useState } from "react";
 import type { CommentView, ReactionType } from "@/lib/store/types";
 import type { EvidenceRequest, EvidenceSnapshot } from "@/lib/stats/evidence";
@@ -14,7 +15,7 @@ import { USE_STAT_EVENT, type UseStatDetail } from "./Stats";
 type Sort = "newest" | "oldest" | "top";
 const REASONS = ["Spam", "Abuse or harassment", "False information", "Off topic", "Other"];
 // Fixed zone so server and browser render the same text (no hydration mismatch); ES readers are US-based.
-const TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York", timeZoneName: "short" });
+const TIME = etFormatter({ month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 function Composer({
   discussionId, gameId, parentId, evidenceOpts, onPosted, onCancel, autoFocus, preset,

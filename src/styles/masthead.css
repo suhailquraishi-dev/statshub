@@ -157,3 +157,10 @@
   .fp-footer { padding: var(--es-space-8) 0 var(--es-space-6); }
   .fp-foot__links { gap: 0 var(--es-space-5); }
 }
+
+/* Text size button on phones: its label is hidden there, so it shows "Aa" instead of nothing. */
+.fp-menu__short { display: none; font-weight: 600; }
+@media (max-width: 480px) { .fp-menu__short { display: inline; } .fp-tool--text summary { min-width: 44px; justify-content: center; } }
+
+/* Link out to EssentiallySports NFL Games (full schedule, scores, game coverage). */
+.fp-eslink { display: inline-flex; align-items: center; gap: var(--es-space-2); min-height: 44px; font-weight: 500; }

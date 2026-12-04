@@ -131,9 +131,8 @@ const pct = (r: StandingRow) => {
   return gp ? ((r.w + r.t / 2) / gp).toFixed(3).replace(/^0/, "") : "—";
 };
 
-/** One division's table. The ties column shows only when a team in it has a tie. */
+/** One division's table. Every table has the same columns (W, L, T, Pct), ties or not. */
 export function DivisionTable({ division, rows, myId, head = "Team" }: { division: string; rows: StandingRow[]; myId?: string | null; head?: string }) {
-  const ties = rows.some((r) => r.t > 0);
   return (
     <table className="fp-standings">
       <caption className="sr-only">{division} standings</caption>
@@ -142,7 +141,7 @@ export function DivisionTable({ division, rows, myId, head = "Team" }: { divisio
           <th scope="col">{head}</th>
           <th scope="col"><abbr title="Wins">W</abbr></th>
           <th scope="col"><abbr title="Losses">L</abbr></th>
-          {ties && <th scope="col"><abbr title="Ties">T</abbr></th>}
+          <th scope="col"><abbr title="Ties">T</abbr></th>
           <th scope="col"><abbr title="Win percentage">Pct</abbr></th>
         </tr>
       </thead>
@@ -155,7 +154,7 @@ export function DivisionTable({ division, rows, myId, head = "Team" }: { divisio
                 <span>{r.team.name}{r.team.id === myId && <span className="fp-standings__mine"> · your team</span>}</span>
               </Link>
             </th>
-            <td>{r.w}</td><td>{r.l}</td>{ties && <td>{r.t}</td>}<td>{pct(r)}</td>
+            <td>{r.w}</td><td>{r.l}</td><td>{r.t}</td><td>{pct(r)}</td>
           </tr>
         ))}
       </tbody>
