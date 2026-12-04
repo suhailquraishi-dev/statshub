@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: debate-first home page, new navigation, Matchups and Play pages (branch suhail/fanpulse-refinement)
-Status: committed, not pushed.
+Status: pushed in d83906d.
 What and why: Suhail approved sections 4 and 5 of `project-docs/refinement-audit-2026-12.md` ("Yes, go ahead"). FanPulse leads with taking part; the schedule moves back a step.
 - Navigation (`client/SiteNav.tsx`): Home · Discussions · My team · Matchups · Play; More holds Standings, All teams, Stat glossary. "My team" links to the team chosen on this device, or the team list until one is chosen. Footer links updated.
 - Header is back on the home page, above the masthead (`SiteChrome masthead` replaces `bare`). This reverses the 4 Dec removal, on Suhail's approval.
@@ -15,7 +15,7 @@ Not done: newsletter line on home, a general thread per matchup, ticker motion u
 Checks: typecheck, 100 tests, demo visual QA (all pages and the full flow, no issues), screenshots of home, Your team with a team chosen, Matchups and Play looked at. Not checked on the live feed.
 
 ## 2026-12-05 — Suhail: refinement audit and first confirmed fixes (branch suhail/fanpulse-refinement)
-Status: committed, not pushed.
+Status: pushed in d83906d.
 What and why: the "Final Product Refinement, Differentiation & Comprehensive QA" brief asks for an audit and plan before implementation. Audit, issue register, proposed navigation and home order, and blockers are in `project-docs/refinement-audit-2026-12.md`.
 Fixed alongside it (all confirmed in the audit):
 - No link from FanPulse to ES NFL Games anywhere: home now links to the ES week schedule, matchup pages to ES game coverage for that week (`esGamesUrl` in `lib/time.ts`). Per-game links need the ES slug list.
