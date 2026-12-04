@@ -573,7 +573,6 @@ table { border-collapse: collapse; }
 .fp-avatar--sm { width: 40px; height: 40px; font-size: var(--fp-text-sm); }
 .fp-avatar--sm .fp-avatar__logo { width: 20px; height: 20px; right: -6px; bottom: -4px; }
 .fp-source { display: inline-flex; align-items: center; gap: 6px; }
-.fp-source-mark { flex: none; border-radius: 5px; }
 
 /* ═════════ Visual design brief (Nov 2026) ═════════ */
 body { line-height: 1.556; } /* 18/28 */

@@ -177,3 +177,9 @@
 .fp-yourteam__links li { display: grid; gap: 2px; padding: var(--es-space-3) 0; border-top: 1px solid var(--es-line); }
 .fp-yourteam__links a { min-height: 44px; align-items: center; color: var(--es-ink); }
 @media (max-width: 640px) { .fp-yourteam__body { grid-template-columns: minmax(0, 1fr); } }
+
+/* Header lockup: the same wordmark over the title block, sized for the header row. */
+.fp-lockup--bar { flex: none; text-decoration: none; }
+.fp-lockup--bar .fp-lockup__es { width: 78px; }
+.fp-lockup--bar .fp-lockup__name { font-size: 30px; }
+@media (max-width: 480px) { .fp-lockup--bar .fp-lockup__es { width: 66px; } .fp-lockup--bar .fp-lockup__name { font-size: 25px; } }

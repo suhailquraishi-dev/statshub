@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getProvider } from "@/lib/data/provider";
 import type { User } from "@/lib/store/types";
 import { AuthButton } from "./client/AuthProvider";
-import { SourceMark } from "./SourceMark";
 import { matchupPath, teamSummaries } from "@/lib/server/view";
 import { MyTeam } from "./client/Home";
 import { Crest, kickoffBrief, record } from "./Team";
@@ -12,15 +11,6 @@ import { OfflineNotice } from "./client/Offline";
 import { SiteNav } from "./client/SiteNav";
 import { Masthead } from "./Masthead";
 
-export function BrandMark() {
-  return (
-    <svg className="fp-brand__mark" viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="10" fill="var(--es-blue-600)" />
-      <path d="M6 19h6l3-7 5 13 3-6h7" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export type NavKey = "home" | "editor" | "verdicts" | "daily" | "picks" | "account";
 
 export function SiteHeader({ user, current, gameId, masthead }: { user: User | null; current?: NavKey; gameId?: string; masthead?: boolean }) {
@@ -28,10 +18,15 @@ export function SiteHeader({ user, current, gameId, masthead }: { user: User | n
     <>
     <header className="fp-header">
       <div className="fp-container fp-header__row">
-        <Link href="/fanpulse" className="fp-brand">
-          <BrandMark />
-          <span className="fp-brand__name">ES <span>FanPulse</span><span className="sr-only"> home</span></span>
-        </Link>
+        {/* Home carries the brand in its masthead, so the header shows none there. */}
+        {!masthead && (
+          <Link href="/fanpulse" className="fp-lockup fp-lockup--bar">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
+            <img className="fp-lockup__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" />
+            <span className="fp-lockup__name">Fan Pulse</span>
+            <span className="sr-only"> home</span>
+          </Link>
+        )}
         <SiteNav />
         <div className="fp-header__tools">
           <span className="fp-tool fp-tool--text"><TextSize /></span>
@@ -171,7 +166,7 @@ export function Freshness({ period, explain = true }: { period?: string; explain
       {period && <span aria-hidden="true">·</span>}
       <span>Updated <time dateTime={f.ingestedAt} title={at.toUTCString()}>{ago(f.ingestedAt, now)}</time></span>
       <span aria-hidden="true">·</span>
-      <span className="fp-source"><SourceMark />Source: {f.source}</span>
+      <span className="fp-source">Source: {f.source}</span>
       {stale && <span className="fp-fresh__stale" role="status">Stats may be out of date. We&apos;re checking for an update.</span>}
     </p>
   );
