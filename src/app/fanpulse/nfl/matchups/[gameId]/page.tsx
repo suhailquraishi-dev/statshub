@@ -87,7 +87,7 @@ export default async function MatchupPage({ params }: Params) {
   return (
     <>
       <SiteChrome user={user} gameId={gameId} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "matchup", matchup: gameId }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
@@ -96,16 +96,16 @@ export default async function MatchupPage({ params }: Params) {
             <div className="fp-layout">
               <div className="fp-stack">
                 {final && (
-                  <section className="fp-card fp-card--accent fp-stack-sm" aria-labelledby="postgame">
+                  <section className="fp-card fp-stack-sm fp-postgame" aria-labelledby="postgame">
                     <h2 id="postgame" className="fp-lead-title">{resultLine}</h2>
                     {featured && (
                       <div className="fp-stack-sm fp-postq">
-                        <p className="fp-eyebrow">The pregame question</p>
+                        <p className="fp-label">The pregame question</p>
                         <p className="fp-card-title">{featured.discussion.question}</p>
                         <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked gameId={gameId} />
                         {featured.discussion.verdict && (
                           <div className="fp-verdict">
-                            <p className="fp-eyebrow">Editor&apos;s verdict · {featured.discussion.verdict.by}</p>
+                            <p className="fp-label">Editor&apos;s verdict · {featured.discussion.verdict.by}</p>
                             <p>{featured.discussion.verdict.text}</p>
                           </div>
                         )}
@@ -121,9 +121,9 @@ export default async function MatchupPage({ params }: Params) {
                   </section>
                 )}
                 {final && reportCards && (
-                  <section className="fp-card fp-stack-sm" aria-labelledby="report-h">
+                  <section className="fp-stack-sm" aria-labelledby="report-h">
                     <h2 id="report-h" className="fp-section-title fp-ruled">Report cards</h2>
-                    <div className="fp-grid-2">
+                    <div className="fp-grid-2 fp-rc-pair">
                       {reportCards.map((c) => (
                         <div key={c.team.id}>
                           <ReportCardBlock initial={c.summary} teamName={c.team.name} gameLabel={`Week ${game.week} final, ${away.name} ${game.score?.away}–${game.score?.home} ${home.name}`} />
@@ -134,7 +134,7 @@ export default async function MatchupPage({ params }: Params) {
                 )}
 
                 {!final && featured && (
-                  <section className="fp-card fp-card--accent fp-stack-sm" aria-labelledby="featured-q">
+                  <section className="fp-card fp-stack-sm fp-ask" aria-labelledby="featured-q">
                     <p className="fp-kicker">Fan discussion</p>
                     <h2 id="featured-q" className="fp-lead-title">{featured.discussion.question}</h2>
                     <p className="fp-lede">{featured.discussion.context}</p>
@@ -172,7 +172,7 @@ export default async function MatchupPage({ params }: Params) {
                 </section>
 
                 {featured && (
-                  <section className="fp-card" aria-label="Conversation">
+                  <section className="fp-open" aria-label="Conversation">
                     <p className="fp-meta fp-conv__on">On the question: <b>{featured.discussion.question}</b></p>
                     <Conversation discussionId={featured.discussion.id} gameId={gameId} initial={featuredComments} locked={featured.discussion.status === "locked"} evidenceOpts={evidenceOptions(gameId)} />
                   </section>

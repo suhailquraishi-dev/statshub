@@ -44,7 +44,7 @@ export default async function MatchupsPage({ searchParams }: Props) {
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "matchups" }} />
         <div className="fp-container fp-stack">
           <header className="fp-hero">

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default function QaHydration() {
   if (process.env.NODE_ENV === "production" && process.env.FANPULSE_QA_ROUTES !== "1") notFound();
   return (
-    <main id="main" className="fp-main">
+    <main id="main" className="fp-main fp-inner">
       <div className="fp-container"><QaMismatch /></div>
     </main>
   );

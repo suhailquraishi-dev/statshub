@@ -22,7 +22,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ code: s
   return (
     <>
       <SiteChrome user={user} current="picks" />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <div className="fp-container fp-stack">
           <nav aria-label="Breadcrumb" className="fp-meta"><Link href="/fanpulse/picks">Sunday Six</Link> / League</nav>
           <div className="fp-hero">

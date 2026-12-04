@@ -14,7 +14,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <div className="fp-container" style={{ maxWidth: 640 }}>
           <div className="fp-card fp-stack-sm">
             <h1 className="fp-page-title fp-page-title--sm">Weekly FanPulse email</h1>

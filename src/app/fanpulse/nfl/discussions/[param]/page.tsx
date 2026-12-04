@@ -9,6 +9,7 @@ import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { AdSlot, RelatedCoverage } from "@/components/Misc";
 import { Crest } from "@/components/Team";
 import { Chevron } from "@/components/Chevron";
+import { Icon } from "@/components/Icon";
 import { AllStats, KeyNumbers, PeriodProvider } from "@/components/client/Stats";
 import { StatsBar } from "@/components/client/StatsBar";
 import { ShareButtons } from "@/components/client/Share";
@@ -72,7 +73,7 @@ export default async function DiscussionPage({ params }: Params) {
   return (
     <>
       <SiteChrome user={user} gameId={gameId} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView event="discussion_viewed" props={{ matchup: gameId, discussion: d.id }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="fp-container fp-stack">
@@ -85,7 +86,7 @@ export default async function DiscussionPage({ params }: Params) {
                       <span className="fp-logo-pair" aria-hidden="true"><Crest team={v.away} size="xs" /><Crest team={v.home} size="xs" /></span>
                       {v.away.name} at {v.home.name} · Week {v.game.week}
                     </Link>
-                    {locked && <span className="fp-badge">Closed</span>}
+                    {locked && <span className="fp-state"><Icon name="locked" size="sm" /> Closed</span>}
                   </p>
                   <h1 id="q" className="fp-page-title">{d.question}</h1>
                   <p className="fp-lede">{d.context}</p>
@@ -100,7 +101,7 @@ export default async function DiscussionPage({ params }: Params) {
                   </div>
                   {d.verdict && (
                     <div className="fp-verdict">
-                      <p className="fp-eyebrow">Editor&apos;s verdict · {d.verdict.by}</p>
+                      <p className="fp-label">Editor&apos;s verdict · {d.verdict.by}</p>
                       <p>{d.verdict.text}</p>
                     </div>
                   )}

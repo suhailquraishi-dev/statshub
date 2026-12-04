@@ -31,7 +31,7 @@ export default async function DailyPage() {
   return (
     <>
       <SiteChrome user={user} current="daily" />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "daily" }} />
         <div className="fp-container fp-stack fp-narrow">
           <div className="fp-hero">

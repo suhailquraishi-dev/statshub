@@ -21,7 +21,7 @@ export default async function DiscussionsPage() {
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "discussions" }} />
         <div className="fp-container fp-stack fp-narrow">
           <header className="fp-hero">

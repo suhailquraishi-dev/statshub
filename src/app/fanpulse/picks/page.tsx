@@ -23,7 +23,7 @@ export default async function PicksPage() {
   return (
     <>
       <SiteChrome user={user} current="picks" />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "picks" }} />
         <div className="fp-container fp-stack">
           <div className="fp-hero">

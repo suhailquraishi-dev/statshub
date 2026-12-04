@@ -21,7 +21,7 @@ export default async function StandingsPage() {
   return (
     <>
       <SiteChrome user={user} />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "standings" }} />
         <div className="fp-container fp-stack">
           <header className="fp-hero">

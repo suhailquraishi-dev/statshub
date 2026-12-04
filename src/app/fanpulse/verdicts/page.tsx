@@ -21,7 +21,7 @@ export default async function VerdictBoard() {
   return (
     <>
       <SiteChrome user={user} current="verdicts" />
-      <main id="main" className="fp-main">
+      <main id="main" className="fp-main fp-inner">
         <PageView props={{ page: "verdicts" }} />
         <div className="fp-container fp-stack">
           <div className="fp-hero">

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main id="main" className="fp-main">
+    <main id="main" className="fp-main fp-inner">
       <div className="fp-container">
         <div className="fp-card fp-empty">
           <h1 className="fp-page-title fp-page-title--sm">Page not found</h1>

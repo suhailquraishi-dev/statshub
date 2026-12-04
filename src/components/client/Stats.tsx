@@ -64,7 +64,7 @@ function useStat(metricCode: string, period: Period, gameId: string) {
  * Rows never move or disappear between periods: a stat the provider doesn't
  * have for this period says so.
  */
-export function ComparisonTable({ c, home, away, caption, canReply }: { c: Comparison; home: Team; away: Team; caption: string; canReply?: boolean }) {
+export function ComparisonTable({ c, home, away, caption, canReply, bars }: { c: Comparison; home: Team; away: Team; caption: string; canReply?: boolean; bars?: boolean }) {
   const { gameId } = usePeriod();
   return (
     <table className="fp-compare">
@@ -72,7 +72,7 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
       <thead>
         <tr>
           <th scope="col" className="fp-compare__val fp-compare__val--l"><abbr title={away.name} className="fp-compare__team">{away.abbr}</abbr></th>
-          <th scope="col" style={{ textAlign: "center" }}>Stat</th>
+          <th scope="col" style={{ textAlign: "center" }}><span className="sr-only">Stat</span></th>
           <th scope="col" className="fp-compare__val fp-compare__val--r"><abbr title={home.name} className="fp-compare__team">{home.abbr}</abbr></th>
         </tr>
       </thead>
@@ -100,10 +100,12 @@ export function ComparisonTable({ c, home, away, caption, canReply }: { c: Compa
                 ) : (
                   <>
                     {!r.metric.higherIsBetter && <small>Lower is better</small>}
-                    <div className="fp-bars" aria-hidden="true">
-                      <div className="fp-bar fp-bar--l"><span style={{ width: w(r.away) }} /></div>
-                      <div className="fp-bar fp-bar--r"><span style={{ width: w(r.home) }} /></div>
-                    </div>
+                    {bars && (
+                      <div className="fp-bars" aria-hidden="true">
+                        <div className="fp-bar fp-bar--l"><span style={{ width: w(r.away) }} /></div>
+                        <div className="fp-bar fp-bar--r"><span style={{ width: w(r.home) }} /></div>
+                      </div>
+                    )}
                     {canReply && c.period !== "game" && (
                       <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost fp-compare__use" onClick={() => useStat(r.metric.code, c.period as Period, gameId)}>
                         Use in reply<span className="sr-only">: {r.metric.label}</span>
@@ -151,7 +153,7 @@ export function QuickStats({ data, home, away }: { data: Record<Period, Comparis
   return (
     <div className="fp-stack-sm" aria-live="polite">
       <Legend home={home} away={away} />
-      <ComparisonTable c={c} home={home} away={away} caption={`Key stats: ${away.name} at ${home.name}`} />
+      <ComparisonTable c={c} home={home} away={away} bars caption={`Key stats: ${away.name} at ${home.name}`} />
       <SampleLine c={c} home={home} away={away} />
       <div>
         <h3 className="fp-eyebrow" style={{ marginBottom: 8 }}>What the numbers say</h3>
@@ -275,7 +277,6 @@ export function AllStats({ quick, categories, home, away, canReply }: {
       </div>
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${view}`} className="fp-stack-sm" aria-live="polite">
         <p className="fp-tally-line">{tallySentence(c, home, away)}</p>
-        <Legend home={home} away={away} />
         <ComparisonTable c={c} home={home} away={away} canReply={canReply} caption={`${VIEWS.find((x) => x.key === view)!.label}: ${away.name} at ${home.name}`} />
         <SampleLine c={c} home={home} away={away} />
       </div>
@@ -317,7 +318,7 @@ export function PlayerSpotlight({ home, away, homePlayers, awayPlayers }: { home
               <PlayerAvatar name={b?.player.name} imageUrl={b?.player.imageUrl} team={t} photo={photos} />
               <div>
                 <p className="fp-meta">{t.abbr} · {pos}</p>
-                <p className="fp-card-title">{b?.player.name ?? "No player listed"}</p>
+                <p className="fp-player__name">{b?.player.name ?? "No player listed"}</p>
               </div>
             </div>
             {b && (

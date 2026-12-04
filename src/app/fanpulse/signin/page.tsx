@@ -14,7 +14,7 @@ export default async function SignInPage() {
   const user = await currentUser();
   const cfg = authClientConfig();
   return (
-    <main id="main" className="fp-main">
+    <main id="main" className="fp-main fp-inner">
       <div className="fp-container" style={{ maxWidth: 480 }}>
         <div className="fp-card fp-stack-sm">
           <p className="fp-embed__brand"><img src="/brand/es-mark.svg" alt="" width={28} height={24} /> <span>FanPulse</span></p>
