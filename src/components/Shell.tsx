@@ -9,24 +9,20 @@ import { TickerTrack } from "./client/TickerTrack";
 import { TextSize } from "./client/TextSize";
 import { OfflineNotice } from "./client/Offline";
 import { SiteNav } from "./client/SiteNav";
-import { Masthead } from "./Masthead";
 
 export type NavKey = "home" | "editor" | "verdicts" | "daily" | "picks" | "account";
 
-export function SiteHeader({ user, current, gameId, masthead }: { user: User | null; current?: NavKey; gameId?: string; masthead?: boolean }) {
+export function SiteHeader({ user, current, gameId }: { user: User | null; current?: NavKey; gameId?: string }) {
   return (
     <>
     <header className="fp-header">
       <div className="fp-container fp-header__row">
-        {/* Home carries the brand in its masthead, so the header shows none there. */}
-        {!masthead && (
-          <Link href="/fanpulse" className="fp-lockup fp-lockup--bar">
-            {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
-            <img className="fp-lockup__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" />
-            <span className="fp-lockup__name">Fan Pulse</span>
-            <span className="sr-only"> home</span>
-          </Link>
-        )}
+        <Link href="/fanpulse" className="fp-lockup fp-lockup--bar">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
+          <img className="fp-lockup__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" />
+          <span className="fp-lockup__name">Fan Pulse</span>
+          <span className="sr-only"> home</span>
+        </Link>
         <SiteNav />
         <div className="fp-header__tools">
           <span className="fp-tool fp-tool--text"><TextSize /></span>
@@ -35,18 +31,16 @@ export function SiteHeader({ user, current, gameId, masthead }: { user: User | n
         </div>
       </div>
     </header>
-    {/* Home only: the masthead sits between the header and the ticker. */}
-    {masthead && <Masthead />}
     <ScoreStrip current={gameId} />
     </>
   );
 }
 
 /** Header plus the offline notice and demo banner: the standard top of every page. */
-export function SiteChrome({ user, current, gameId, masthead }: { user: User | null; current?: NavKey; gameId?: string; masthead?: boolean }) {
+export function SiteChrome({ user, current, gameId }: { user: User | null; current?: NavKey; gameId?: string }) {
   return (
     <>
-      <SiteHeader user={user} current={current} gameId={gameId} masthead={masthead} />
+      <SiteHeader user={user} current={current} gameId={gameId} />
       <OfflineNotice />
       <DemoBanner />
     </>

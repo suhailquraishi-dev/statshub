@@ -13,8 +13,8 @@ type Main = { key: string; href: string; label: string; icon: IconName; under: s
 const MAIN: Main[] = [
   { key: "home", href: "/fanpulse", label: "Home", icon: "home", under: [] },
   { key: "talk", href: "/fanpulse/nfl/discussions", label: "Discussions", icon: "discussions", under: [] },
-  { key: "team", href: "/fanpulse/nfl/teams", label: "My team", icon: "teams", under: [] },
   { key: "games", href: "/fanpulse/nfl/matchups", label: "Matchups", icon: "games", under: [] },
+  { key: "team", href: "/fanpulse/nfl/teams", label: "My team", icon: "teams", under: [] },
   { key: "play", href: "/fanpulse/play", label: "Play", icon: "puzzle", under: ["/fanpulse/daily", "/fanpulse/picks", "/fanpulse/verdicts"] },
 ];
 /** Reference pages: one step back from the main sections. */
