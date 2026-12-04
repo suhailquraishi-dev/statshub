@@ -10,6 +10,8 @@ export interface Highlight {
   kind: string;
   team: Pick<Team, "id" | "abbr" | "city" | "name" | "colors" | "logoUrl">;
   text: string;
+  /** Official headshot from the stats provider, for player items that have one. */
+  imageUrl?: string;
   href: string;
   lon: number;
   lat: number;
@@ -29,10 +31,10 @@ export function leagueHighlights(discussions: DiscussionCard[], max = 6): Highli
   const teams = p.teams();
   const ids = teams.map((t) => t.id);
   const out: Highlight[] = [];
-  const add = (id: string, kind: string, t: Team | undefined, text: string, href: string) => {
+  const add = (id: string, kind: string, t: Team | undefined, text: string, href: string, imageUrl?: string) => {
     if (!t) return;
     const [lon, lat] = teamSpot(t.id, ids);
-    out.push({ id, kind, team: { id: t.id, abbr: t.abbr, city: t.city, name: t.name, colors: t.colors, logoUrl: t.logoUrl }, text, href, lon, lat });
+    out.push({ id, kind, team: { id: t.id, abbr: t.abbr, city: t.city, name: t.name, colors: t.colors, logoUrl: t.logoUrl }, text, href, lon, lat, ...(imageUrl ? { imageUrl } : {}) });
   };
   const rec = (t: Team) => `${t.record.w}-${t.record.l}${t.record.t ? `-${t.record.t}` : ""}`;
   const pct = (t: Team) => (t.record.w + t.record.t / 2) / Math.max(1, t.record.w + t.record.l + t.record.t);
@@ -66,7 +68,7 @@ export function leagueHighlights(discussions: DiscussionCard[], max = 6): Highli
     const words = LEADER_WORDS[b.label];
     if (!top || !words) continue;
     const t = p.team(top.teamId);
-    add(`lead-${b.code}`, `${b.label} leader`, t, `${top.playerName} leads the league with ${top.value.toLocaleString()} ${words}.`, t ? `/fanpulse/nfl/teams/${t.id}` : "/fanpulse");
+    add(`lead-${b.code}`, `${b.label} leader`, t, `${top.playerName} leads the league with ${top.value.toLocaleString()} ${words}.`, t ? `/fanpulse/nfl/teams/${t.id}` : "/fanpulse", top.imageUrl);
   }
 
   // 5. Longest current winning run (from each team's last five results, newest first).

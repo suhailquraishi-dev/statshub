@@ -22,26 +22,37 @@
 }
 .fp-globe__pause:hover { color: var(--es-ink); text-decoration: underline; text-underline-offset: 3px; }
 .fp-globe__lines { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.fp-globe__lines line { stroke: var(--globe-line); stroke-width: 1; stroke-dasharray: 2 4; stroke-linecap: round; opacity: 0; transition: opacity 200ms ease; }
+.fp-globe__lines path { fill: none; stroke: var(--globe-line); stroke-width: 1; stroke-linecap: round; opacity: 0; transition: opacity 200ms ease, stroke 200ms ease; }
+.fp-globe__lines circle { fill: var(--globe-line); opacity: 0; transition: opacity 200ms ease, fill 200ms ease; }
 
+/* Callouts float over the globe's edge, so they carry a soft shadow instead of a border. */
 .fp-globe__card {
-  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--es-space-3);
-  min-height: 64px; padding: var(--es-space-3) var(--es-space-4);
-  background: var(--es-bg, #fff); border: 1px solid var(--es-line, #dde3eb); border-radius: 12px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--es-space-3);
+  min-height: 68px; padding: var(--es-space-3) var(--es-space-4);
+  background: var(--es-bg, #fff); border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(17, 43, 80, .08), 0 6px 18px -8px rgba(17, 43, 80, .22);
   color: var(--es-ink); text-decoration: none;
-  transition: border-color 200ms ease, background-color 200ms ease;
+  transition: box-shadow 200ms ease;
 }
-.fp-globe__card:hover, .fp-globe__card:focus-visible { border-color: var(--es-ink); }
+.fp-globe__card.is-active, .fp-globe__card:hover { box-shadow: 0 0 0 1.5px var(--es-ink), 0 8px 22px -8px rgba(17, 43, 80, .3); }
 .fp-globe__card:hover .fp-globe__text { text-decoration: underline; text-underline-offset: 3px; }
-.fp-globe__card .fp-chevron { color: var(--es-ink-3); }
 .fp-globe__n {
-  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%;
   border: 1.5px solid var(--es-ink); font-size: var(--fp-text-xs); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1;
 }
-.fp-globe__card .fp-logo { width: 36px; height: 36px; object-fit: contain; }
+.fp-globe__card > .fp-logo { width: 44px; height: 44px; padding: 3px; object-fit: contain; }
+.fp-globe__face { position: relative; display: block; width: 44px; height: 44px; }
+.fp-globe__face .fp-avatar { width: 44px; height: 44px; }
+.fp-globe__face > .fp-logo { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; object-fit: contain; background: var(--es-bg, #fff); border-radius: 50%; padding: 1px; }
 .fp-globe__body { display: grid; gap: 2px; min-width: 0; }
-.fp-globe__kind { font-size: var(--fp-text-xs); font-weight: 600; color: var(--es-ink-2); }
-.fp-globe__text { font-size: var(--fp-text-md); line-height: 1.35; font-weight: 500; }
+.fp-globe__kind { font-size: var(--fp-text-xs); font-weight: 500; color: var(--es-ink-2); }
+.fp-globe__text { font-size: var(--fp-text-md); line-height: 1.35; font-weight: 600; }
+
+/* The section that holds the globe: a full-width band just above the footer. */
+.fp-league { background: linear-gradient(180deg, var(--es-bg, #fff), var(--es-sunk, #f4f5f7)); border-top: 1px solid var(--es-line, #dde3eb); padding: var(--es-space-12) 0 0; }
+.fp-league__head { text-align: center; display: grid; gap: var(--es-space-2); justify-items: center; margin-bottom: var(--es-space-2); }
+.fp-league__head h2 { margin: 0; font-family: var(--es-font-display); font-weight: 800; font-size: clamp(30px, 4vw, 44px); line-height: 1.05; letter-spacing: 0; color: var(--es-ink); }
+.fp-league__head p { margin: 0; color: var(--es-ink-2); font-size: var(--fp-text-md); }
 
 /* Below desktop width: a window onto the globe first, the callouts as a list under it, no leader lines
    (the numbers link the two). */
@@ -51,6 +62,9 @@
   .fp-globe__canvas { height: auto; aspect-ratio: 1 / 0.72; max-height: 420px; }
   .fp-globe__pause { left: auto; right: var(--es-space-2); transform: none; }
   .fp-globe__lines { display: none; }
+  .fp-globe__n { display: inline-grid; }
+  .fp-globe__card { grid-template-columns: auto auto minmax(0, 1fr); box-shadow: 0 0 0 1px rgba(17, 43, 80, .1); }
+  .fp-league { padding-bottom: var(--es-space-10); }
 }
 @media (max-width: 640px) { .fp-globe { grid-template-columns: minmax(0, 1fr); gap: var(--es-space-3); } .fp-globe__col { gap: var(--es-space-3); } }
-@media (prefers-reduced-motion: reduce) { .fp-globe__pause { display: none; } .fp-globe__lines line { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fp-globe__pause { display: none; } .fp-globe__lines path, .fp-globe__lines circle, .fp-globe__card { transition: none; } }

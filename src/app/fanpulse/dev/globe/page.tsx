@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { ensureStats } from "@/lib/data/provider";
 import { rankedDiscussions } from "@/lib/server/view";
-import { leagueHighlights } from "@/lib/server/highlights";
-import { LeagueGlobe } from "@/components/client/Globe";
+import { AroundLeague } from "@/components/AroundLeague";
 
 export const dynamic = "force-dynamic";
 
@@ -10,13 +9,10 @@ export const dynamic = "force-dynamic";
 export default async function GlobePreview() {
   if (process.env.FANPULSE_QA_ROUTES !== "1") notFound();
   await ensureStats();
-  const items = leagueHighlights(await rankedDiscussions(null));
   return (
-    <main id="main" className="fp-main">
-      <div className="fp-container fp-stack">
-        <h1 className="fp-page-title">Around the league</h1>
-        <LeagueGlobe items={items} />
-      </div>
+    <main id="main" className="fp-main" style={{ paddingBottom: 0 }}>
+      <div className="fp-container"><h1 className="fp-page-title">Globe preview</h1></div>
+      <AroundLeague discussions={await rankedDiscussions(null)} week={13} />
     </main>
   );
 }
