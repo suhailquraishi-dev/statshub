@@ -14,7 +14,7 @@ import { Icon } from "@/components/Icon";
 import { Chevron } from "@/components/Chevron";
 import { esGamesUrl } from "@/lib/time";
 import { Hero, HeroNumbers, HeroPlayers, type HeroNumber } from "@/components/Hero";
-import { Crest, kickoffBrief, record } from "@/components/Team";
+import { Crest, record } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
@@ -25,8 +25,10 @@ import { HomeTracker } from "@/components/client/HomeTracker";
 
 export const dynamic = "force-dynamic";
 
-const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York" });
 const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+const SHORT_DAY = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
+/** "Sun, Dec 7 · 1:00 PM ET": one compact line for a kickoff. */
+const when = (iso: string) => `${SHORT_DAY.format(new Date(iso))} · ${TIME.format(new Date(iso))} ET`;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
   const p = await ensureStats();
@@ -94,7 +96,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
   }
 
   const compareLink = (gameId: string) => (
-    <Link href={matchupPath(gameId)} className="fp-btn fp-btn--secondary" data-track="featured_compare"><Icon name="compare" />View team comparison</Link>
+    <Link href={matchupPath(gameId)} className="fp-btn fp-btn--secondary" data-track="featured_compare"><Icon name="compare" />Compare teams</Link>
   );
 
   return (
@@ -105,8 +107,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
         <HomeTracker />
         <div className="fp-container fp-stack">
           <header className="fp-intro">
-            <h1 className="fp-intro__title">Where Fans Have Their Say</h1>
-            <p className="fp-intro__lede">Follow your team, join the discussion and see what other fans think.</p>
+            <h1 className="fp-intro__title">Where fans have their say</h1>
           </header>
 
           {lead ? (
@@ -115,28 +116,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               titleId="lead-title"
               track="featured"
               kicker={<>
-                <span className="fp-spot__label">Fan vote</span>
+                <span className="fp-spot__label">Fan poll</span>
                 <Link href={matchupPath(lead.game.id)} className="fp-spot__game">
                   <span className="fp-logo-pair fp-spot__logos" aria-hidden="true"><Crest team={lead.away} size="xs" /><Crest team={lead.home} size="xs" /></span>
                   {lead.away.name} at {lead.home.name}
                 </Link>
-                <span className="fp-spot__when">{lead.game.status === "final" ? "Final" : lead.game.status === "postponed" ? "Postponed" : `${kickoffBrief(lead.game.kickoff)} ET`}</span>
+                <span className="fp-spot__when">Week {lead.game.week} · {lead.game.status === "final" ? "Final" : lead.game.status === "postponed" ? "Postponed" : when(lead.game.kickoff)}</span>
               </>}
               title={lead.discussion.question}
-              lede={lead.discussion.context || undefined}
               players={watch}
-              meta={<>
-                <span className="fp-spot__votes">{lead.poll.total > 0 ? `${lead.poll.total.toLocaleString("en-US")} fan vote${lead.poll.total === 1 ? "" : "s"}` : "No votes yet. Be the first."}</span>
-                <span>{lead.comments > 0 ? `${lead.comments.toLocaleString("en-US")} comment${lead.comments === 1 ? "" : "s"}` : "No comments yet"}</span>
-              </>}
+              meta={lead.poll.total + lead.comments > 0 ? <>
+                {lead.poll.total > 0 && <span className="fp-spot__votes">{lead.poll.total.toLocaleString("en-US")} vote{lead.poll.total === 1 ? "" : "s"}</span>}
+                {lead.comments > 0 && <span>{lead.comments.toLocaleString("en-US")} comment{lead.comments === 1 ? "" : "s"}</span>}
+              </> : undefined}
               actions={<>
                 <Link href={discussionPath(lead.discussion)} className="fp-btn fp-btn--secondary" data-track="featured_discussion">
-                  <Icon name="discussion" />{lead.comments > 0 ? "Join discussion" : "Write the first comment"}
+                  <Icon name="discussion" />Join discussion
                 </Link>
                 {compareLink(lead.game.id)}
               </>}
             >
-              <Poll discussionId={lead.discussion.id} question={lead.discussion.question} initial={lead.poll} gameId={lead.game.id} />
+              <Poll discussionId={lead.discussion.id} question={lead.discussion.question} initial={lead.poll} gameId={lead.game.id} teams={[lead.away, lead.home]} />
             </Hero>
           ) : lv && leadGame ? (
             <Hero
@@ -144,8 +144,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               titleId="lead-title"
               track="featured"
               kicker={<>
-                <span className="fp-spot__label">Week {leadGame.week} matchup</span>
-                <span className="fp-spot__when">{DAY.format(new Date(leadGame.kickoff))}, {TIME.format(new Date(leadGame.kickoff))} ET</span>
+                <span className="fp-spot__label">Featured matchup</span>
+                <span className="fp-spot__when">Week {leadGame.week} · {when(leadGame.kickoff)}</span>
               </>}
               title={<>
                 <span className="fp-spot__team"><span className="fp-spot__plate"><Crest team={lv.away} size="md" /></span><span><span className="fp-spot__city">{lv.away.city} </span>{lv.away.name}</span></span>
@@ -157,13 +157,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               players={watch}
             >
               <div className="fp-btn-row">
-                <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary" data-track="featured_compare"><Icon name="compare" />View team comparison <Chevron /></Link>
+                <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary" data-track="featured_compare"><Icon name="compare" />Compare teams</Link>
               </div>
             </Hero>
           ) : (
-            <Hero variant="question" titleId="lead-title" track="featured" kicker={week ? <span className="fp-spot__label">NFL · Week {week}</span> : undefined} title="Fan questions open before each game">
+            <Hero variant="question" titleId="lead-title" track="featured" kicker={week ? <span className="fp-spot__label">NFL · Week {week}</span> : undefined} title="Fan discussions">
               <div className="fp-btn-row">
-                <Link href="/fanpulse/nfl/discussions" className="fp-btn fp-btn--primary" data-track="featured_discussions">View all discussions <Chevron /></Link>
+                <Link href="/fanpulse/nfl/discussions" className="fp-btn fp-btn--primary" data-track="featured_discussions">All discussions <Chevron /></Link>
               </div>
             </Hero>
           )}
@@ -173,10 +173,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               {rest.length > 0 && (
                 <section aria-labelledby="active-title" data-track-section="talking">
                   <div className="fp-section-head">
-                    <div>
-                      <h2 id="active-title" className="fp-section-title">What fans are talking about</h2>
-                      <p className="fp-meta">Vote, then tell other fans why.</p>
-                    </div>
+                    <h2 id="active-title" className="fp-section-title">Fan discussions</h2>
                     <Link href="/fanpulse/nfl/discussions" className="fp-link-chev fp-link-chev--tap">All discussions <Chevron /></Link>
                   </div>
                   <div className="fp-disc-list">{rest.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
@@ -188,7 +185,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               {verdicts.length > 0 && (
                 <section aria-labelledby="verdicts-title" data-track-section="verdicts">
                   <div className="fp-section-head">
-                    <h2 id="verdicts-title" className="fp-section-title">This week&apos;s fan verdicts</h2>
+                    <h2 id="verdicts-title" className="fp-section-title">Fan verdicts</h2>
                     <Link href="/fanpulse/verdicts" className="fp-link-chev fp-link-chev--tap">All verdicts <Chevron /></Link>
                   </div>
                   <div className="fp-grid-2">{verdicts.map((c) => <VerdictCardView key={c.discussion.id} card={c} />)}</div>
@@ -197,11 +194,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
 
               <section aria-labelledby="games" className="fp-anchor" data-track-section="matchups">
                 <div className="fp-section-head">
-                  <div>
-                    <h2 id="games" className="fp-section-title">Matchups worth watching</h2>
-                    <p className="fp-meta">{week ? `Week ${week}. ` : ""}Kickoff times are Eastern.</p>
-                  </div>
-                  <Link href="/fanpulse/nfl/matchups" className="fp-link-chev fp-link-chev--tap">{pool.length > slate.length ? `All ${pool.length} games` : "All matchups"} <Chevron /></Link>
+                  <h2 id="games" className="fp-section-title">Featured matchups</h2>
+                  <Link href="/fanpulse/nfl/matchups" className="fp-link-chev fp-link-chev--tap">All matchups <Chevron /></Link>
                 </div>
                 {slate.length === 0 ? (
                   <div className="fp-quiet"><p><b>No games this week.</b></p></div>
@@ -210,7 +204,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
                 )}
                 {slate[0]?.seasonType === "regular" && (
                   <a className="fp-link-chev fp-eslink" href={esGamesUrl(slate[0].season, slate[0].week)}>
-                    Live scores and the full schedule on EssentiallySports <Chevron />
+                    Full NFL schedule on EssentiallySports <Icon name="external" size="sm" />
                   </a>
                 )}
                 <Freshness explain={false} />

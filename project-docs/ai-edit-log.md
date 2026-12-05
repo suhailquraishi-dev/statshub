@@ -2,6 +2,21 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: simpler copy and a two-step poll (branch suhail/simplify-voting)
+Status: in progress
+- Poll redesign (`client/Poll.tsx`, styles in `polish.css`): team cards with logo, name and record, plain cards
+  for other options, select then "Submit vote" (shown only after a choice), "Your vote has been counted.",
+  results with team logos. Teams passed in on home, discussion and matchup pages.
+- Copy cut: h1 sentence case with no lede; featured poll without its context paragraph and zero counts;
+  "Fan discussions" (no subtitle), "Your team", "Fan verdicts", "Featured matchups" (times now carry ET, no
+  subtitle), "Full NFL schedule on EssentiallySports"; Play card "Daily Huddle / 5 questions. No timer. / Play
+  now" and "Sunday Six / Pick this week's winners. / Make picks"; "All standings"; Around the league intro
+  removed; discussion cards without context and zero counts; shorter discussions and picks page intros;
+  readable player stat labels with the period shown once.
+- The pasted brief was cut off in section 7; done up to that point.
+- Tests: typecheck, npm test 111 passed, demo `npm run qa` no issues (flow now checks Submit vote is hidden
+  before a choice).
+
 ## 2026-12-05 — Suhail: experience polish, first pass (branch suhail/experience-polish)
 Status: pushed in 0f5ae67
 - Audit and full change list: `project-docs/experience-polish-2026-12.md`.

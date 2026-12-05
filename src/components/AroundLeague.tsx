@@ -14,7 +14,6 @@ export async function AroundLeague({ discussions, week }: { discussions: Discuss
       <div className="fp-container">
         <div className="fp-league__head">
           <h2 id="league-h">Around the league</h2>
-          <p>{items.some((i) => i.story) ? "The latest NFL stories from EssentiallySports. " : week ? `Week ${week}. ` : ""}Drag the globe to turn it.</p>
         </div>
         <LeagueGlobe items={items} />
       </div>

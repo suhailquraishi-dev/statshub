@@ -168,13 +168,13 @@ export function YourTeam({ teams, talk }: { teams: TeamSummary[]; talk: Record<s
   return (
     <section className="fp-rail fp-yourteam" aria-labelledby="yourteam-h" data-track-section="your_team">
       <div className="fp-section-head">
-        <h2 id="yourteam-h" className="fp-section-title fp-section-title--sm">{mine ? "Your team" : "Follow your team"}</h2>
+        <h2 id="yourteam-h" className="fp-section-title fp-section-title--sm">Your team</h2>
         {mine && <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-link-chev fp-link-chev--tap">{mine.team.name} page <Chevron /></Link>}
       </div>
       {!mine ? (
         <div className="fp-yourteam__pick">
-          <p>See upcoming matchups, team discussions and what other fans are saying.</p>
-          <MyTeam teams={teams} cta="Choose your team" />
+          <p>Follow your favorite NFL team.</p>
+          <MyTeam teams={teams} cta="Choose team" />
         </div>
       ) : (
         <div className="fp-yourteam__body">
@@ -267,7 +267,7 @@ export function Standings({ divisions, fallback }: { divisions: Record<string, S
         </select>
       </div>
       <DivisionTable division={division} rows={rows} myId={myId} />
-      <Link href="/fanpulse/nfl/standings" className="fp-link-chev fp-link-chev--tap fp-rail__more">View all division standings <Chevron /></Link>
+      <Link href="/fanpulse/nfl/standings" className="fp-link-chev fp-link-chev--tap fp-rail__more">All standings <Chevron /></Link>
     </section>
   );
 }

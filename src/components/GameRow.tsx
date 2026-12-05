@@ -14,7 +14,7 @@ const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digi
 export function GameRow({ g, home, away, talking = false }: { g: Game; home: Team; away: Team; talking?: boolean }) {
   const final = g.status === "final" && g.score;
   const tie = final && g.score!.home === g.score!.away;
-  const state = final ? "Final" : g.status === "postponed" ? "Postponed" : TIME.format(new Date(g.kickoff));
+  const state = final ? "Final" : g.status === "postponed" ? "Postponed" : `${TIME.format(new Date(g.kickoff))} ET`;
   const side = (t: Team, score?: number) => {
     const win = !!final && !tie && score === Math.max(g.score!.home, g.score!.away);
     return (

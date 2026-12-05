@@ -23,7 +23,7 @@ export async function TodayCards({ user, title = "Play", verdicts = false }: { u
   const canGrade = rc && last && windowState(last, new Date()) === "open" && !rc.mine;
   const openGames = week.games.filter((r) => !r.locked);
   const pickedOpen = openGames.filter((r) => r.myPick).length;
-  const sixCta = openGames.length === 0 ? "View weekly results" : user && pickedOpen > 0 ? "View my picks" : "Make my predictions";
+  const sixCta = openGames.length === 0 ? "View results" : user && pickedOpen > 0 ? "My picks" : "Make picks";
   const opp = (g: NonNullable<typeof next>) => p.team(g.homeTeamId === team!.id ? g.awayTeamId : g.homeTeamId)!;
   return (
     <section aria-labelledby="today-h" className="fp-rail fp-acts">
@@ -31,20 +31,20 @@ export async function TodayCards({ user, title = "Play", verdicts = false }: { u
       <ul className="fp-acts__list">
         <li className="fp-act">
           <div className="fp-act__body">
-            <h3 className="fp-act__title">Daily Huddle #{puzzle.number}: test your football knowledge</h3>
+            <h3 className="fp-act__title">Daily Huddle</h3>
             <p className="fp-meta">
-              {stats?.today.played ? `You scored ${stats.today.score} of 5 today. ` : "Pick the team with the higher number, five times. No timer. "}
-              {stats && (stats.currentStreak > 0 ? `${stats.currentStreak}-day streak.` : !stats.today.played ? "Start a streak today." : "")}
+              {stats?.today.played ? `You scored ${stats.today.score} of 5` : "5 questions. No timer."}
+              {stats && stats.currentStreak > 1 ? ` · ${stats.currentStreak}-day streak` : ""}
             </p>
           </div>
-          <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "View today's results" : "Play today's challenge"}</Link>
+          <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "View results" : "Play now"}</Link>
         </li>
         <li className="fp-act">
           <div className="fp-act__body">
-            <h3 className="fp-act__title">Sunday Six · Week {week.week}: predict the winners</h3>
+            <h3 className="fp-act__title">Sunday Six</h3>
             <p className="fp-meta">
-              {user && openGames.length > 0 ? `${pickedOpen} of ${openGames.length} open games picked. ` : openGames.length > 0 ? "Choose the teams you think will win. Free, no betting. " : ""}
-              {week.nextLock ? `Each pick locks at kickoff. Next: ${KICK.format(new Date(week.nextLock))}.` : "Every game this week has kicked off."}
+              {openGames.length === 0 ? "Picks closed this week" : user && pickedOpen > 0 ? `${pickedOpen} of ${openGames.length} picked` : "Pick this week's winners."}
+              {week.nextLock ? ` · Next lock ${KICK.format(new Date(week.nextLock))}` : ""}
             </p>
           </div>
           <Link href="/fanpulse/picks" className="fp-btn fp-btn--sm">{sixCta}</Link>
@@ -53,9 +53,9 @@ export async function TodayCards({ user, title = "Play", verdicts = false }: { u
           <li className="fp-act">
             <div className="fp-act__body">
               <h3 className="fp-act__title">Fan verdicts</h3>
-              <p className="fp-meta">Read the facts behind a big call or coaching decision, then give your verdict.</p>
+              <p className="fp-meta">The week&apos;s big calls, put to a vote.</p>
             </div>
-            <Link href="/fanpulse/verdicts" className="fp-btn fp-btn--sm">View fan verdicts</Link>
+            <Link href="/fanpulse/verdicts" className="fp-btn fp-btn--sm">View verdicts</Link>
           </li>
         )}
         {team && (
@@ -63,9 +63,9 @@ export async function TodayCards({ user, title = "Play", verdicts = false }: { u
             <span className="fp-act__icon"><Crest team={team} size="sm" /></span>
             <div className="fp-act__body">
               <h3 className="fp-act__title">{team.city} {team.name}</h3>
-              <p className="fp-meta">{next ? `Next: ${next.homeTeamId === team.id ? "vs" : "at"} the ${opp(next).name}, ${kickoff(next.kickoff)}.` : "No game scheduled."}{canGrade ? " Your report card for the last game is open." : ""}</p>
+              <p className="fp-meta">{next ? `Next: ${next.homeTeamId === team.id ? "vs" : "at"} ${opp(next).name} · ${kickoff(next.kickoff)}` : "No game scheduled"}</p>
             </div>
-            <Link href={`/fanpulse/nfl/teams/${team.id}`} className="fp-btn fp-btn--sm">{canGrade ? "Grade last game" : "View my team"}</Link>
+            <Link href={`/fanpulse/nfl/teams/${team.id}`} className="fp-btn fp-btn--sm">{canGrade ? "Grade last game" : "My team"}</Link>
           </li>
         )}
       </ul>

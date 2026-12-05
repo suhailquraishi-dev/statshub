@@ -33,6 +33,17 @@ unverified.
 
 ## Code and design rules
 
+**Simplify and voting, 5 Dec 2026 (third brief that day): wins over the two notes below where they differ.**
+- Less copy: short headings (Fan discussions, Your team, Fan verdicts, Featured matchups), no subtitles under
+  section headings, short CTAs (Join discussion, Compare teams, Choose team, Play now, Make picks, All standings,
+  All matchups), metadata on one line ("Week 13 · Sun, Dec 7 · 1:00 PM ET"), zero counts hidden rather than
+  spelled out. The h1 is "Where fans have their say" with no line under it. Discussion cards show the question,
+  non-zero counts and the time, no context paragraph.
+- One poll, `client/Poll.tsx`, everywhere: options that name a game team are two equal cards (logo, name,
+  record, radio dot); other options are plain cards below. Choosing does not vote: "Submit vote" appears only
+  after a choice (and only when it differs from the counted vote). Pass `teams={[away, home]}`. `Embed.tsx`
+  still has its own poll (to merge).
+
 **Experience polish, 5 Dec 2026 (branch `suhail/experience-polish`, `project-docs/experience-polish-2026-12.md`).**
 - Product name is "FanPulse" everywhere (titles, lockups, embeds, email). CTA levels: primary (solid), secondary
   (`fp-btn--secondary`, brand outline), default outline, tertiary text + chevron. Motion tokens `--fp-dur-*` in

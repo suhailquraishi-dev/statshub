@@ -102,7 +102,7 @@ export default async function MatchupPage({ params }: Params) {
                       <div className="fp-stack-sm fp-postq">
                         <p className="fp-label">The pregame question</p>
                         <p className="fp-card-title">{featured.discussion.question}</p>
-                        <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked gameId={gameId} />
+                        <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked gameId={gameId} teams={[v.away, v.home]} />
                         {featured.discussion.verdict && (
                           <div className="fp-verdict">
                             <p className="fp-label">Editor&apos;s verdict · {featured.discussion.verdict.by}</p>
@@ -138,7 +138,7 @@ export default async function MatchupPage({ params }: Params) {
                     <p className="fp-kicker">Fan discussion</p>
                     <h2 id="featured-q" className="fp-lead-title">{featured.discussion.question}</h2>
                     <p className="fp-lede">{featured.discussion.context}</p>
-                    <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked={locked} gameId={gameId} />
+                    <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked={locked} gameId={gameId} teams={[v.away, v.home]} />
                     <div className="fp-btn-row">
                       <Link href={discussionPath(featured.discussion)} className="fp-btn fp-btn--sm fp-btn--ghost">Read the discussion ({featured.comments}) <Chevron /></Link>
                       <FollowButton discussionId={featured.discussion.id} initial={featuredFollowing} postgame />

@@ -26,7 +26,6 @@ export default async function DiscussionsPage() {
         <div className="fp-container fp-stack fp-narrow">
           <header className="fp-hero">
             <h1 className="fp-page-title">Fan discussions</h1>
-            <p className="fp-lede">One question for each game, from ES editors or written by FanPulse from the schedule and season stats. Vote, then tell other fans why.</p>
           </header>
           <section aria-labelledby="open-h" className="fp-stack-sm">
             <h2 id="open-h" className="fp-section-title fp-ruled">Open questions</h2>

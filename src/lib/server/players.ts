@@ -11,10 +11,10 @@ export interface WatchPlayer {
 
 /** The two numbers that say most about a player at each position, with short labels for the hero. */
 const BY_POS: Record<string, { code: string; label: string }[]> = {
-  QB: [{ code: "pass_yds_pg", label: "pass yds / game" }, { code: "pass_td", label: "pass TD" }],
-  RB: [{ code: "rush_yds_pg", label: "rush yds / game" }, { code: "total_td", label: "TD" }],
-  WR: [{ code: "rec_yds_pg", label: "rec yds / game" }, { code: "total_td", label: "TD" }],
-  TE: [{ code: "rec_yds_pg", label: "rec yds / game" }, { code: "total_td", label: "TD" }],
+  QB: [{ code: "pass_yds_pg", label: "Pass yds/game" }, { code: "pass_td", label: "Pass TDs" }],
+  RB: [{ code: "rush_yds_pg", label: "Rush yds/game" }, { code: "total_td", label: "Total TDs" }],
+  WR: [{ code: "rec_yds_pg", label: "Rec yds/game" }, { code: "total_td", label: "Total TDs" }],
+  TE: [{ code: "rec_yds_pg", label: "Rec yds/game" }, { code: "total_td", label: "Total TDs" }],
 };
 /** How a skill player is ranked against his teammates: yards per game at his position. */
 const MAIN: Record<string, string> = { QB: "pass_yds_pg", RB: "rush_yds_pg", WR: "rec_yds_pg", TE: "rec_yds_pg" };

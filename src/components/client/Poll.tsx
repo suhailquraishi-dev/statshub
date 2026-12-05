@@ -7,6 +7,8 @@ import { track } from "@/lib/analytics";
 import { useAuth } from "./AuthProvider";
 import { NewsletterCard } from "./Newsletter";
 import { Icon } from "../Icon";
+import { TeamLogo } from "../TeamLogo";
+import type { Team } from "@/lib/data/types";
 
 /** Count up to the new percentage (ES progress duration); instant under reduced motion. */
 function Tick({ value }: { value: number }) {
@@ -31,20 +33,37 @@ function Tick({ value }: { value: number }) {
   return <>{shown}</>;
 }
 
-export function Results({ poll }: { poll: PollResults }) {
+export type PollTeam = Pick<Team, "id" | "city" | "name" | "abbr" | "colors" | "logoUrl" | "record">;
+
+/** The team an option names ("Atlanta Falcons", "Falcons"), if any. */
+function teamFor(label: string, teams?: PollTeam[]) {
+  const l = label.trim().toLowerCase();
+  return teams?.find((t) => l === `${t.city} ${t.name}`.toLowerCase() || l === t.name.toLowerCase());
+}
+const rec = (t: PollTeam) => `${t.record.w}-${t.record.l}${t.record.t ? `-${t.record.t}` : ""}`;
+
+export function Results({ poll, teams }: { poll: PollResults; teams?: PollTeam[] }) {
   return (
-    <div className="fp-stack-sm" role="group" aria-label="Poll results">
-      {poll.options.map((o) => (
-        <div key={o.id} className={`fp-result${poll.myVote === o.id ? " fp-result--mine" : ""}`}>
-          <div className="fp-result__row">
-            <span>{poll.myVote === o.id && <Icon name="check" size="sm" className="fp-result__check" />}{o.label}{poll.myVote === o.id && <span className="fp-result__mine">Your vote</span>}</span>
-            <strong><Tick value={o.pct} />%</strong>
+    <div className="fp-vote-results" role="group" aria-label="Poll results">
+      {poll.options.map((o) => {
+        const t = teamFor(o.label, teams);
+        const mine = poll.myVote === o.id;
+        return (
+          <div key={o.id} className={`fp-result${mine ? " fp-result--mine" : ""}`}>
+            <div className="fp-result__row">
+              <span className="fp-result__who">
+                {t && <TeamLogo team={t} size="xs" />}
+                <span>{t ? t.name : o.label}</span>
+                {mine && <span className="fp-result__mine"><Icon name="check" size="xs" />Your vote</span>}
+              </span>
+              <strong><Tick value={o.pct} />%</strong>
+            </div>
+            <div className="fp-result__bar" aria-hidden="true"><span style={{ width: `${o.pct}%` }} /></div>
+            <span className="sr-only">{o.votes} votes</span>
           </div>
-          <div className="fp-result__bar" aria-hidden="true"><span style={{ width: `${o.pct}%` }} /></div>
-          <span className="sr-only">{o.votes} votes</span>
-        </div>
-      ))}
-      <p className="fp-meta">{poll.total === 0 ? "No votes yet" : `${poll.total.toLocaleString("en-US")} FanPulse vote${poll.total === 1 ? "" : "s"} · one per account`}</p>
+        );
+      })}
+      <p className="fp-meta">{poll.total === 0 ? "No votes yet" : `${poll.total.toLocaleString("en-US")} vote${poll.total === 1 ? "" : "s"} · one per account`}</p>
       {(poll.external ?? []).map((x) => <ExternalBlock key={x.channel} x={x} />)}
     </div>
   );
@@ -71,7 +90,16 @@ function ExternalBlock({ x }: { x: PollResults["external"][number] }) {
   );
 }
 
-export function Poll({ discussionId, question, initial, locked, gameId, kind = "matchup" }: { discussionId: string; question: string; initial: PollResults; locked?: boolean; gameId: string; kind?: "matchup" | "verdict" }) {
+/**
+ * The one poll used everywhere (home, discussions, matchups, verdicts). Two steps: choose an option, then
+ * "Submit vote", which appears only once something is chosen. Options that name one of the game's teams
+ * show as equal team cards (logo, name, record); any other option ("Too close to call") is a plain card.
+ */
+export function Poll({ discussionId, question, initial, locked, gameId, kind = "matchup", teams }: {
+  discussionId: string; question: string; initial: PollResults; locked?: boolean; gameId: string; kind?: "matchup" | "verdict";
+  /** Away team first, then home, so cards follow the site's away-left rule. */
+  teams?: PollTeam[];
+}) {
   const { requireAuth } = useAuth();
   const [poll, setPoll] = useState(initial);
   const [choice, setChoice] = useState<string | null>(initial.myVote);
@@ -83,7 +111,7 @@ export function Poll({ discussionId, question, initial, locked, gameId, kind = "
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!choice) { setError("Pick an answer first."); return; }
+    if (!choice || busy) return;
     requireAuth("Sign in to vote. One vote per account keeps results fair.", async () => {
       setBusy(true);
       setError("");
@@ -94,7 +122,7 @@ export function Poll({ discussionId, question, initial, locked, gameId, kind = "
         setJustVoted(true);
         track(kind === "verdict" ? "verdict_voted" : "poll_vote_submitted", { matchup: gameId, discussion: discussionId, auth: "signed_in" });
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Your vote didn't go through. Try again.");
+        setError(`${err instanceof ApiError ? err.message : "Your vote didn't go through."} Your choice is still selected. Try again.`);
       } finally {
         setBusy(false);
       }
@@ -103,37 +131,62 @@ export function Poll({ discussionId, question, initial, locked, gameId, kind = "
 
   if (showResults) {
     return (
-      <div className="fp-stack-sm">
-        <Results poll={poll} />
-        {justVoted && <p className="fp-alert fp-alert--good" role="status">Vote counted.</p>}
+      <div className="fp-vote fp-stack-sm">
+        <Results poll={poll} teams={teams} />
+        {justVoted && <p className="fp-confirm" role="status"><Icon name="correct" size="sm" />Your vote has been counted.</p>}
         {!locked && (
-          <div className="fp-btn-row">
+          <div>
             <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={() => { setShowResults(false); setJustVoted(false); }}>
-              {poll.myVote ? "Change my vote" : "Back to voting"}
+              {poll.myVote ? "Change vote" : "Back to voting"}
             </button>
           </div>
         )}
-        {locked && <p className="fp-meta">Voting is closed.</p>}
+        {locked && <p className="fp-meta"><Icon name="locked" size="sm" /> Voting closed</p>}
         {justVoted && <NewsletterCard context="poll" />}
       </div>
     );
   }
 
+  // Ready to submit: something chosen that differs from the vote already counted.
+  const ready = !!choice && choice !== poll.myVote;
+  const cards = poll.options.map((o) => ({ o, t: teamFor(o.label, teams) }));
+  const teamCards = cards.filter((c) => c.t);
+  const others = cards.filter((c) => !c.t);
+  const option = ({ o, t }: (typeof cards)[number]) => {
+    const on = choice === o.id;
+    return (
+      <label key={o.id} className={`fp-vote__opt${t ? " fp-vote__opt--team" : ""}${on ? " is-on" : ""}`}>
+        <input
+          type="radio" className="fp-vote__input" name={name} value={o.id} checked={on}
+          onChange={() => { if (!choice) track("poll_vote_started", { matchup: gameId, discussion: discussionId }); setChoice(o.id); setError(""); }}
+        />
+        <span className="fp-vote__dot" aria-hidden="true">{on && <Icon name="check" size="xs" />}</span>
+        {t ? (
+          <>
+            <TeamLogo team={t} size="md" className="fp-vote__logo" />
+            <span className="fp-vote__name">{t.name}</span>
+            <span className="fp-vote__rec">{rec(t)}</span>
+          </>
+        ) : <span className="fp-vote__name">{o.label}</span>}
+      </label>
+    );
+  };
+
   return (
-    <form onSubmit={submit} className="fp-stack-sm" noValidate>
-      <fieldset className="fp-poll" aria-describedby={error ? `${name}-err` : undefined}>
+    <form onSubmit={submit} className="fp-vote" noValidate>
+      <fieldset className="fp-vote__set" aria-describedby={error ? `${name}-err` : undefined}>
         <legend className="sr-only">{question}</legend>
-        {poll.options.map((o) => (
-          <label key={o.id} className="fp-poll__opt">
-            <input type="radio" name={name} value={o.id} checked={choice === o.id} onChange={() => { if (!choice) track("poll_vote_started", { matchup: gameId, discussion: discussionId }); setChoice(o.id); setError(""); }} />
-            <span>{o.label}</span>
-          </label>
-        ))}
+        {teamCards.length >= 2 && <div className="fp-vote__teams">{teamCards.map(option)}</div>}
+        <div className="fp-vote__list">{(teamCards.length >= 2 ? others : cards).map(option)}</div>
       </fieldset>
       {error && <p id={`${name}-err`} className="fp-error" role="alert">{error}</p>}
-      <div className="fp-btn-row">
-        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy}>{busy ? "Saving…" : poll.myVote ? "Update vote" : "Cast your vote"}</button>
-        <button type="button" className="fp-btn fp-btn--ghost" onClick={() => setShowResults(true)}>See results</button>
+      <div className="fp-vote__foot">
+        {ready && (
+          <button type="submit" className="fp-btn fp-btn--primary fp-vote__submit" disabled={busy} aria-busy={busy || undefined}>
+            {busy ? "Submitting vote…" : poll.myVote ? "Update vote" : "Submit vote"}
+          </button>
+        )}
+        <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => setShowResults(true)}>See results</button>
       </div>
     </form>
   );

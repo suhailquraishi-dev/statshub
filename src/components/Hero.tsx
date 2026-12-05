@@ -85,7 +85,7 @@ export function HeroPlayers({ players }: { players: WatchPlayer[] }) {
   // Each player's headshot where the provider has one; otherwise the club logo in the same circle.
   return (
     <div className="fp-spot__players">
-      <h3 className="fp-spot__label fp-spot__players-h">Players to watch <span>Season numbers</span></h3>
+      <h3 className="fp-spot__label fp-spot__players-h">Players to watch <span>This season</span></h3>
       <ul>
         {players.map(({ player, team, stats }) => (
           <li key={player.id} className="fp-spot__player">

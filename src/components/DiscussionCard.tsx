@@ -46,16 +46,15 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
           </p>
         )}
         <h3 className="fp-disc-card__q"><Link href={discussionPath(d)}>{d.question}</Link></h3>
-        <p className="fp-disc-card__ctx">{d.context}</p>
         <ul className="fp-disc-card__meta">
           {lead && <li>Leading: <b>{lead.label}</b>, {lead.pct}%</li>}
-          <li>{votes > 0 ? `${votes.toLocaleString("en-US")} vote${votes === 1 ? "" : "s"}` : "No votes yet"}</li>
-          <li className="fp-disc-card__talk"><Icon name="discussion" size="sm" />{card.comments > 0 ? `${card.comments.toLocaleString("en-US")} comment${card.comments === 1 ? "" : "s"}` : "No comments yet"}</li>
+          {votes > 0 && <li>{votes.toLocaleString("en-US")} vote{votes === 1 ? "" : "s"}</li>}
+          {card.comments > 0 && <li className="fp-disc-card__talk"><Icon name="discussion" size="sm" />{card.comments.toLocaleString("en-US")} comment{card.comments === 1 ? "" : "s"}</li>}
           <li>Posted <time dateTime={d.createdAt}>{since(d.createdAt, now)}</time></li>
         </ul>
       </div>
       <Link href={discussionPath(d)} className="fp-link-chev fp-link-chev--tap fp-disc-card__go">
-        {d.status === "locked" ? "Read fan comments" : card.comments > 0 ? "Join discussion" : "Write the first comment"}<span className="sr-only">: {d.question}</span> <Chevron />
+        {d.status === "locked" ? "Read comments" : "Join discussion"}<span className="sr-only">: {d.question}</span> <Chevron />
       </Link>
     </article>
   );

@@ -250,6 +250,8 @@
 @media (max-width: 640px) {
   .fp-spot__kicker > .fp-spot__label { flex-basis: 100%; }
   .fp-spot__kicker > .fp-spot__label::after { content: none; }
+  .fp-spot__kicker > .fp-spot__game::after { content: none; }
+  .fp-spot__kicker > .fp-spot__when { flex-basis: 100%; }
   .fp-spot .fp-btn-row > .fp-btn--primary { flex: 1; }
 }
 @media (min-width: 641px) {
