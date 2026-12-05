@@ -11,10 +11,11 @@
   font-family: var(--es-font-display);
   font-weight: 900;
   font-size: clamp(60px, 9.4vw, 112px);
-  line-height: .78;
+  /* Measured so the capitals sit with equal space on all four sides at every size. */
+  line-height: .75;
   letter-spacing: 0;
   text-transform: uppercase;
-  padding: .16em .1em .04em;
+  padding: .215em .115em 0 .09em;
   white-space: nowrap;
 }
 /* Footer */
