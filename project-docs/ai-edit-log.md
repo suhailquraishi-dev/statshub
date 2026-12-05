@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: discussions, matchup, Sunday Six and team copy (brief §13–18, branch suhail/voting-states)
-Status: in progress
+Status: pushed in 9428b3f
 - Discussion previews: compact kicker (logos, "Away at Home · day/Final"), the question as the row's one link (whole
   row clickable), records line, one engagement line; context paragraph, posted time and duplicate CTA removed.
 - Auto questions vary by the matchup's biggest real stat gap (defense, turnovers, passing, ground game, money
