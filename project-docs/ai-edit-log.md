@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: ESPN player headshots (branch suhail/espn-headshots)
-Status: in progress
+Status: pushed in 583b7b3
 - New `src/lib/data/es/espn.ts`: reads each club's public ESPN roster (site.api.espn.com, one request per club,
   cached 24h), matches players by normalised name within their team (accents, punctuation and Jr./III removed;
   a name that appears twice on a roster is skipped), keeps only `a.espncdn.com` headshots, resized to 200px.
