@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PollResults } from "@/lib/store/types";
-import { api, ApiError } from "@/lib/client-api";
 import { track } from "@/lib/analytics";
-import { Results } from "./Poll";
+import { Poll, type PollTeam } from "./Poll";
 
 /** Host page hostname (the ES article), for analytics only. */
 function hostPage(): string {
@@ -41,90 +40,11 @@ export function EmbedLink({ href, label, kind, id }: { href: string; label: stri
   );
 }
 
-/** Opens FanPulse sign-in in a small window; resolves when that window reports success. */
-function signInPopup(): Promise<boolean> {
-  return new Promise((resolve) => {
-    const w = window.open("/fanpulse/signin?popup=1", "fanpulse-signin", "width=480,height=640");
-    if (!w) { resolve(false); return; }
-    const onMsg = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || e.data?.type !== "fanpulse:signed-in") return;
-      window.removeEventListener("message", onMsg);
-      clearInterval(timer);
-      resolve(true);
-    };
-    window.addEventListener("message", onMsg);
-    const timer = window.setInterval(() => {
-      if (w.closed) { window.removeEventListener("message", onMsg); clearInterval(timer); resolve(false); }
-    }, 500);
-  });
-}
-
-/** The poll inside an ES article. Votes count once per FanPulse account, same as on the site. */
-export function EmbedPoll({ discussionId, question, initial, locked, kind }: {
-  discussionId: string; question: string; initial: PollResults; locked: boolean; kind: "matchup" | "verdict";
+/** The poll inside an ES article: the same Poll as the site (same states, same one-vote-per-account rule). */
+export function EmbedPoll({ discussionId, question, initial, locked, kind, teams, signedIn }: {
+  discussionId: string; question: string; initial: PollResults; locked: boolean; kind: "matchup" | "verdict"; teams?: PollTeam[]; signedIn: boolean;
 }) {
-  const [poll, setPoll] = useState(initial);
-  const [choice, setChoice] = useState<string | null>(initial.myVote);
-  const [showResults, setShowResults] = useState(!!initial.myVote || locked);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const name = useId();
-
-  async function send(): Promise<"ok" | "signin" | "error"> {
-    try {
-      const { poll: p } = await api<{ poll: PollResults }>(`/api/v1/polls/${initial.pollId}/vote`, { body: { optionId: choice, channel: "embed" } });
-      setPoll(p);
-      setShowResults(true);
-      track("embed_voted", { embed: kind, discussion: discussionId, host: hostPage() });
-      return "ok";
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) return "signin";
-      setError(err instanceof ApiError ? err.message : "Your vote didn't go through. Try again.");
-      return "error";
-    }
-  }
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!choice) { setError("Pick an answer first."); return; }
-    setBusy(true);
-    setError("");
-    let r = await send();
-    if (r === "signin") {
-      setError("");
-      const ok = await signInPopup();
-      if (ok) r = await send();
-      else setError("Sign in to count your vote. One vote per account keeps results fair.");
-    }
-    setBusy(false);
-  }
-
-  if (showResults) {
-    return (
-      <div className="fp-stack-sm">
-        <Results poll={poll} />
-        {!locked && <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" onClick={() => setShowResults(false)}>{poll.myVote ? "Change my vote" : "Back to voting"}</button>}
-      </div>
-    );
-  }
-  return (
-    <form onSubmit={submit} className="fp-stack-sm" noValidate>
-      <fieldset className="fp-poll">
-        <legend className="sr-only">{question}</legend>
-        {poll.options.map((o) => (
-          <label key={o.id} className="fp-poll__opt">
-            <input type="radio" name={name} value={o.id} checked={choice === o.id} onChange={() => { setChoice(o.id); setError(""); }} />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </fieldset>
-      {error && <p className="fp-error" role="alert">{error}</p>}
-      <div className="fp-btn-row">
-        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy}>{busy ? "Saving…" : poll.myVote ? "Update vote" : "Vote"}</button>
-        <button type="button" className="fp-btn fp-btn--ghost" onClick={() => setShowResults(true)}>See results</button>
-      </div>
-    </form>
-  );
+  return <Poll channel="embed" discussionId={discussionId} question={question} initial={initial} locked={locked} gameId="" kind={kind} teams={teams} signedIn={signedIn} />;
 }
 
 /** Runs inside the sign-in popup once signed in: tell the embed, then close. */

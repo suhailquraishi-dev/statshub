@@ -137,14 +137,18 @@ try {
   if (before === after) throw new Error("key stats did not update with the period");
   step("vote while signed out opens sign-in");
   if (await page.getByRole("button", { name: "Submit vote", exact: true }).count()) throw new Error("Submit vote shows before a choice");
+  // Pending choice can change freely; only Submit sends it.
+  await page.locator(".fp-vote__opt").nth(1).click();
   await page.locator(".fp-vote__opt").first().click();
+  if (await page.locator(".fp-vote__opt.is-on").count() !== 1) throw new Error("more than one option looks selected");
+  if (await page.getByRole("dialog").isVisible()) throw new Error("choosing an option opened sign-in");
   await page.getByRole("button", { name: "Submit vote", exact: true }).click();
   await page.getByRole("dialog").waitFor();
   await page.screenshot({ path: `${OUT}/flow-signin-390.png` });
   await page.getByLabel("Email").fill("pat@example.com");
   await page.getByLabel("Display name").fill("Pat from Ohio");
   await page.getByRole("button", { name: "Sign in and continue" }).click();
-  await page.getByText("Your vote has been counted.").waitFor();
+  await page.getByText("Your vote is counted.").waitFor();
   step("vote counted once");
   await page.getByText("1 vote · one per account").first().waitFor();
   step("explore all stats keeps every row and an honest summary");

@@ -41,8 +41,9 @@ unverified.
   non-zero counts and the time, no context paragraph.
 - One poll, `client/Poll.tsx`, everywhere: options that name a game team are two equal cards (logo, name,
   record, radio dot); other options are plain cards below. Choosing does not vote: "Submit vote" appears only
-  after a choice (and only when it differs from the counted vote). Pass `teams={[away, home]}`. `Embed.tsx`
-  still has its own poll (to merge).
+  after a choice (and only when it differs from the counted vote). Pass `teams={[away, home]}`. Embeds use the
+  same Poll (`channel="embed"`). Sign-in is asked only on Submit and keeps the choice; failures keep the choice;
+  zero votes show "No votes yet." (never 0% bars); instances of one poll on a page stay in sync.
 
 **Experience polish, 5 Dec 2026 (branch `suhail/experience-polish`, `project-docs/experience-polish-2026-12.md`).**
 - Product name is "FanPulse" everywhere (titles, lockups, embeds, email). CTA levels: primary (solid), secondary

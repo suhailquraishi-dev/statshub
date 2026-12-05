@@ -17,6 +17,11 @@ interface AuthCtx {
 
 const Ctx = createContext<AuthCtx | null>(null);
 
+/** Same as useAuth, but null outside the provider (embeds have no site chrome). */
+export function useAuthOptional() {
+  return useContext(Ctx);
+}
+
 export function useAuth() {
   const c = useContext(Ctx);
   if (!c) throw new Error("useAuth outside AuthProvider");

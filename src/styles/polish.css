@@ -94,3 +94,12 @@
 .fp-result__who { display: inline-flex; align-items: center; gap: var(--es-space-2); flex-wrap: wrap; }
 .fp-result__who .fp-logo { width: 28px; height: 28px; object-fit: contain; }
 .fp-result__mine { display: inline-flex; align-items: center; gap: 4px; }
+.fp-vote__submit { min-width: 11em; }
+.fp-vote__was { margin-left: auto; font-size: var(--fp-text-xs); font-weight: 600; color: var(--es-ink-2); }
+.fp-vote__opt--team .fp-vote__was { position: absolute; top: var(--es-space-3); right: var(--es-space-3); margin: 0; }
+.fp-vote-results__none { margin: 0; padding: var(--es-space-4); border: 1px dashed var(--es-line); border-radius: 12px; color: var(--es-ink-2); text-align: center; }
+.fp-result.is-lead .fp-result__row strong { color: var(--es-ink); font-weight: 800; }
+.fp-result:not(.is-lead) .fp-result__row strong { font-weight: 600; color: var(--es-ink-2); }
+.fp-vote__closed { display: inline-flex; align-items: center; gap: var(--es-space-2); margin: 0; }
+@media (max-width: 380px) { .fp-vote__teams { gap: var(--es-space-2); } .fp-vote__opt--team .fp-vote__name { overflow-wrap: anywhere; } }
+.fp-vote .fp-vote-results { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-auto-columns: auto; max-width: 640px; }

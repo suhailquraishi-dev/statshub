@@ -2,6 +2,23 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: voting states finished, embed on the shared poll (branch suhail/voting-states)
+Status: in progress
+- `client/Poll.tsx` is now the only poll (site and embed, `channel="embed"`): pending choice separate from the
+  counted vote; sign-in asked only on Submit (dialog names the choice, closing it keeps the choice); "Sign in to
+  vote" hint beside Submit when signed out; "Submitting…" with a fixed-width button and an in-flight guard (one
+  request on double-click); "Your vote is counted." on success; "Couldn't submit your vote. Try again." with the
+  choice kept and a Try again button; results in place with logos, real %, "Your vote" apart from the leading
+  option; zero votes says "No votes yet." (no 0% bars); "Voting closed" with a lock; numbers no longer count up.
+  Same poll on one page stays in sync (window event); refresh and back keep the server state.
+- Embed (`/embed/poll/[id]`) uses the same Poll with team cards; sign-in window flow kept; embed contract
+  (resize messages, loader) unchanged.
+- Fix: results showed in several columns on the home card.
+- Tests: typecheck, npm test 111 passed, demo `npm run qa` no issues (flow now also changes the pending choice and
+  checks sign-in is not opened by choosing), 27 extra Playwright voting checks all pass (keyboard, cancelled sign-in,
+  failure and retry, double-click, refresh/back, discussion page consistency, embed alone and in a host page,
+  320–1024 overflow, 320 Extra large text).
+
 ## 2026-12-05 — Suhail: simpler copy and a two-step poll (branch suhail/simplify-voting)
 Status: pushed in be87bf6
 - Poll redesign (`client/Poll.tsx`, styles in `polish.css`): team cards with logo, name and record, plain cards
