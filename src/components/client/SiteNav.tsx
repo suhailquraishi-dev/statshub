@@ -26,8 +26,9 @@ const MORE: { href: string; label: string; icon: IconName }[] = [
 
 function isCurrent(path: string, l: Main) {
   if (l.key === "home") return path === "/fanpulse";
-  // "My team" is current on the chosen team's page only; the team list belongs to "All teams".
-  if (l.key === "team") return l.href !== "/fanpulse/nfl/teams" && path === l.href;
+  // "My team" is current where it leads: the chosen team's page, or (before a team is chosen) the teams page,
+  // which then opens with "Follow your favorite NFL team".
+  if (l.key === "team") return path === l.href;
   return path === l.href || path.startsWith(`${l.href}/`) || l.under.some((u) => path.startsWith(u));
 }
 
@@ -45,7 +46,7 @@ export function SiteNav() {
   // "My team" opens the chosen team's page, or the team list until one is chosen (known after the page loads).
   const [myTeam] = useMyTeam();
   const main = MAIN.map((l) => (l.key === "team" && myTeam ? { ...l, href: `/fanpulse/nfl/teams/${myTeam}` } : l));
-  const moreIs = (href: string) => path === href || (path.startsWith(`${href}/`) && !main.some((l) => l.key === "team" && l.href === path));
+  const moreIs = (href: string) => !main.some((l) => l.key === "team" && l.href === path) && (path === href || path.startsWith(`${href}/`));
 
   // Close on navigation, on Escape (focus returns to the control) and on a click outside the "More" menu.
   useEffect(() => { setOpen(false); if (more.current) more.current.open = false; }, [path]);

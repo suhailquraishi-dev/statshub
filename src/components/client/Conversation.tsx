@@ -58,8 +58,8 @@ function Composer({
   if (!user) {
     return (
       <div className="fp-callout fp-btn-row" style={{ justifyContent: "space-between" }}>
-        <span>{parentId ? "Sign in to reply." : "Have a take?"}</span>
-        <button className="fp-btn" type="button" onClick={() => requireAuth("Sign in to comment.")}>Sign in to comment</button>
+        <span>{parentId ? "Sign in to reply." : <><b>Have a take?</b> Sign in to join the discussion. Other fans see your display name, never your email.</>}</span>
+        <button className="fp-btn fp-btn--primary" type="button" onClick={() => requireAuth("Sign in to join the discussion. Other fans see your display name, never your email.")}><Icon name="signIn" />Sign in to comment</button>
       </div>
     );
   }
@@ -79,10 +79,10 @@ function Composer({
       setEvidence(null);
       track(parentId ? "reply_published" : "comment_published", { matchup: gameId, discussion: discussionId, has_evidence: !!comment.evidence, auth: "signed_in" });
       if (comment.evidence) track("stat_attached", { matchup: gameId, discussion: discussionId, metric: comment.evidence.metricCode });
-      if (comment.status === "held") setNotice("Comment submitted. It will appear after review.");
+      setNotice(comment.status === "held" ? "Thanks. Your comment will appear after a moderator reviews it." : parentId ? "" : "Your comment has been posted.");
       onPosted(comment);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Your comment didn't post. Try again.");
+      setError(`${err instanceof ApiError ? err.message : "We couldn't post your comment."} Your text has been kept, so you can try again.`);
     } finally {
       setBusy(false);
     }
@@ -95,7 +95,7 @@ function Composer({
         <label htmlFor={id} className={parentId ? "sr-only" : "fp-label"}>{parentId ? "Your reply" : `Your take, ${user.displayName}`}</label>
         <textarea
           id={id} ref={box} className="fp-textarea" value={text} maxLength={2000} autoFocus={autoFocus}
-          onChange={(e) => { setText(e.target.value); setError(""); }}
+          onChange={(e) => { setText(e.target.value); setError(""); setNotice(""); }}
           placeholder={parentId ? "Reply with your reasoning" : "Their pass rush has been better lately, and here's why…"}
           aria-invalid={!!error || undefined} aria-describedby={`${id}-hint${error ? ` ${id}-err` : ""}`}
         />
@@ -111,9 +111,9 @@ function Composer({
         <EvidenceBuilder opts={evidenceOpts} onAttach={(req, snap) => { setEvidence({ req, snap }); setBuilding(false); }} onCancel={() => setBuilding(false)} />
       )}
       {error && <p id={`${id}-err`} className="fp-error" role="alert">{error}</p>}
-      {notice && <p className="fp-alert fp-alert--warn" role="status">{notice}</p>}
+      <p className={notice ? "fp-confirm" : "sr-only"} role="status">{notice && <><Icon name="correct" size="sm" />{notice}</>}</p>
       <div className="fp-btn-row">
-        <button type="submit" className="fp-btn" disabled={busy}>{busy ? "Posting…" : parentId ? "Post reply" : "Post comment"}</button>
+        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy} aria-busy={busy || undefined}>{busy ? (parentId ? "Posting your reply…" : "Posting your comment…") : parentId ? "Post reply" : "Post comment"}</button>
         {!evidence && !building && (
           <button type="button" className="fp-btn" onClick={() => setBuilding(true)}>
             Add a stat
@@ -299,7 +299,7 @@ export function Conversation({
       {loading ? null : top.length === 0 ? (
         <div className="fp-empty">
           <p className="fp-empty__title">No comments yet</p>
-          <p>{locked ? "This discussion closed before anyone commented." : "Add a stat to back up your take."}</p>
+          <p>{locked ? "This discussion closed before anyone commented." : "Be the first to share your thoughts on this matchup. You can add a stat to back up your take."}</p>
         </div>
       ) : (
         <ul className="fp-comments">

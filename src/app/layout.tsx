@@ -12,6 +12,7 @@ import "@/styles/app.css";
 import "@/styles/masthead.css";
 import "@/styles/pages.css";
 import "@/styles/globe.css";
+import "@/styles/polish.css";
 import { AuthProvider } from "@/components/client/AuthProvider";
 import { PrefsKeeper } from "@/components/client/PrefsKeeper";
 import { currentUser } from "@/lib/server/session";
@@ -21,7 +22,7 @@ import { getProvider } from "@/lib/data/provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: { default: "ES FanPulse: NFL stats and fan debate", template: "%s · ES FanPulse" },
+  title: { default: "FanPulse: NFL stats and fan debate", template: "%s · FanPulse" },
   description: "Compare verified NFL matchup stats, vote on data-backed questions and back up your take with evidence.",
   // While the site runs on demo data, nothing is indexed.
   robots: getProvider().isDemo ? { index: false, follow: false } : undefined,

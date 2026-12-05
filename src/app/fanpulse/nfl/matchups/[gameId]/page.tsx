@@ -153,7 +153,7 @@ export default async function MatchupPage({ params }: Params) {
                   {final && <p className="fp-meta">Current season numbers, not from this game.</p>}
                   <KeyNumbers data={v.quick} home={home} away={away} homeForm={homeForm} awayForm={awayForm} abbr={abbr} canReply={canReply} />
                   <details className="fp-details">
-                    <summary>All stats <Chevron direction="down" /></summary>
+                    <summary>Show all stats <Chevron direction="down" /></summary>
                     <AllStats quick={v.quick} categories={v.categories} home={home} away={away} canReply={canReply} />
                   </details>
                   <Freshness />

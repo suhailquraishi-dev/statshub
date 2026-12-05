@@ -1,0 +1,53 @@
+/*
+ * Experience polish (5 Dec 2026 brief): CTA levels, interaction feedback and motion tokens.
+ * Loaded last. Motion only explains a change; nothing here loops, and all of it is off under reduced motion.
+ */
+:root {
+  --fp-dur-press: 100ms;   /* press feedback */
+  --fp-dur-icon: 140ms;    /* icon swaps, arrow nudge */
+  --fp-dur-hover: 160ms;   /* button hover */
+  --fp-dur-menu: 170ms;    /* dropdowns */
+  --fp-dur-select: 180ms;  /* selected states */
+  --fp-dur-dialog: 220ms;  /* dialogs */
+  --fp-dur-reveal: 320ms;  /* vote results, confirmations */
+  --fp-ease-enter: cubic-bezier(.2, .8, .2, 1);
+  --fp-ease-exit: cubic-bezier(.4, 0, 1, 1);
+}
+
+/* CTA levels. Primary (solid blue) and default (outlined) already exist; secondary is the brand-tinted
+   outline used for supporting actions next to a primary one (view the comparison, join the discussion). */
+.fp-btn--secondary { border-color: var(--es-brand-text); color: var(--es-brand-text); font-weight: 600; background: var(--es-surface, #fff); }
+.fp-btn--secondary:hover { background: var(--es-brand-soft); }
+.fp-spot__links .fp-btn { min-height: var(--es-btn-h); }
+.fp-spot__links { gap: var(--es-space-2) var(--es-space-3); padding-top: var(--es-space-4); }
+
+/* Tertiary links: the chevron moves 3px toward where the link goes, and back. */
+.fp-link-chev .fp-chevron, .fp-btn .fp-chevron { transition: transform var(--fp-dur-icon) var(--fp-ease-enter); }
+.fp-link-chev:is(:hover, :focus-visible) .fp-chevron:not([style*="rotate"]),
+.fp-btn:is(:hover, :focus-visible) > .fp-chevron:last-child:not([style*="rotate"]) { transform: translateX(3px); }
+
+/* Press feedback: immediate, no scaling drama. */
+.fp-btn { transition: background var(--fp-dur-hover) var(--fp-ease-enter), border-color var(--fp-dur-hover) var(--fp-ease-enter), color var(--fp-dur-hover) var(--fp-ease-enter), transform var(--fp-dur-press) ease-out; }
+.fp-btn:active:not([disabled]) { transform: translateY(1px); }
+
+/* Busy buttons keep their size; the label says what is happening. */
+.fp-btn[aria-busy="true"] { cursor: progress; }
+
+/* "More" menu and dropdown panels: fade in with a 4px drop. */
+@media (prefers-reduced-motion: no-preference) {
+  .fp-menu[open] > .fp-menu__panel { animation: fpMenuIn var(--fp-dur-menu) var(--fp-ease-enter) both; }
+  .fp-alert--good, .fp-confirm { animation: fpConfirmIn var(--fp-dur-reveal) var(--fp-ease-enter) both; }
+  .fp-pick__opt, .fp-poll__opt { transition: background var(--fp-dur-select) ease-out, border-color var(--fp-dur-select) ease-out, box-shadow var(--fp-dur-select) ease-out; }
+  .fp-details > summary .fp-chevron, .fp-explain summary .fp-chevron { transition: transform var(--fp-dur-select) ease-out; }
+}
+@keyframes fpMenuIn { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes fpConfirmIn { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-link-chev .fp-chevron, .fp-btn .fp-chevron { transition: none; }
+  .fp-link-chev:is(:hover, :focus-visible) .fp-chevron, .fp-btn:is(:hover, :focus-visible) > .fp-chevron { transform: none; }
+  .fp-btn:active:not([disabled]) { transform: none; }
+}
+
+/* Inline confirmation next to the thing that changed (success word + icon, never colour alone). */
+.fp-confirm { display: inline-flex; align-items: center; gap: var(--es-space-2); color: var(--es-good, #1d6b3a); font-weight: 600; font-size: var(--fp-text-sm); }

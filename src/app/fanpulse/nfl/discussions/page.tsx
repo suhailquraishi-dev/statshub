@@ -26,14 +26,14 @@ export default async function DiscussionsPage() {
         <div className="fp-container fp-stack fp-narrow">
           <header className="fp-hero">
             <h1 className="fp-page-title">Fan discussions</h1>
-            <p className="fp-lede">One question per game from ES editors. Vote, then make your case.</p>
+            <p className="fp-lede">One question for each game, from ES editors or written by FanPulse from the schedule and season stats. Vote, then tell other fans why.</p>
           </header>
           <section aria-labelledby="open-h" className="fp-stack-sm">
             <h2 id="open-h" className="fp-section-title fp-ruled">Open questions</h2>
             {open.length === 0 ? (
               <div className="fp-quiet">
-                <p><b>No open questions.</b> Editors post one before each game.</p>
-                <Link href="/fanpulse" className="fp-link-chev fp-link-chev--tap">This week&apos;s games <Chevron /></Link>
+                <p><b>No open questions right now.</b> A new question opens before each game.</p>
+                <Link href="/fanpulse/nfl/matchups" className="fp-link-chev fp-link-chev--tap">View this week&apos;s matchups <Chevron /></Link>
               </div>
             ) : (
               <div className="fp-disc-list">{open.map((c) => <DiscussionCardView key={c.discussion.id} card={c} />)}</div>
@@ -43,7 +43,7 @@ export default async function DiscussionsPage() {
             <section aria-labelledby="verdicts-h" className="fp-stack-sm">
               <div className="fp-section-head fp-section-head--tight">
                 <h2 id="verdicts-h" className="fp-section-title">Fan verdicts</h2>
-                <Link href="/fanpulse/verdicts" className="fp-link-chev">All verdicts <Chevron /></Link>
+                <Link href="/fanpulse/verdicts" className="fp-link-chev">View all fan verdicts <Chevron /></Link>
               </div>
               <div className="fp-grid-2">{verdicts.map((c) => <VerdictCardView key={c.discussion.id} card={c} />)}</div>
             </section>

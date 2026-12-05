@@ -91,7 +91,7 @@ export function ComparisonTable({ c, home, away, caption, canReply, bars }: { c:
                 <details className="fp-explain">
                   <summary>
                     <span>{r.metric.short}</span>
-                    <span className="fp-explain__hint">What&apos;s this?</span>
+                    <span className="fp-explain__hint">About this stat</span>
                   </summary>
                   <p>{r.metric.meaning} <a href={`/fanpulse/glossary#${r.metric.code}`}>All stat definitions</a></p>
                 </details>

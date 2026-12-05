@@ -8,7 +8,7 @@ import { TeamLogo } from "./TeamLogo";
  * built to start a fan conversation. Its headline is an h2 (the intro heading is the page h1).
  *
  * - `debate`: an open fan question on a game still to play. A short factual line, the vote (the primary
- *   action), real vote and comment counts, then "Join discussion" and "Compare teams" as secondary links.
+ *   action), real vote and comment counts, then "Join discussion" and "View team comparison" as secondary buttons.
  * - `matchup`: no open question, so the lead matchup with one or two real comparison numbers in `aside`.
  * - `question`: a fan question set in type only.
  */

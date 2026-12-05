@@ -36,7 +36,7 @@ export function TextSize() {
     track("text_size_changed", { size: next.id });
   }
   return (
-    <span className="fp-textsize" role="group" aria-label="Text size">
+    <span className="fp-textsize" role="group" aria-label="Adjust text size">
       <button type="button" className="fp-textsize__btn" onClick={() => step(-1)} disabled={idx === 0} aria-label="A− smaller text">
         A<span className="fp-textsize__sign">−</span>
       </button>

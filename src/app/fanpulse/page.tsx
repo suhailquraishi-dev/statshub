@@ -10,6 +10,7 @@ import { Poll } from "@/components/client/Poll";
 import { Freshness, SiteChrome, SiteFooter } from "@/components/Shell";
 import { AroundLeague } from "@/components/AroundLeague";
 import { Slate } from "@/components/GameRow";
+import { Icon } from "@/components/Icon";
 import { Chevron } from "@/components/Chevron";
 import { esGamesUrl } from "@/lib/time";
 import { Hero, HeroNumbers, HeroPlayers, type HeroNumber } from "@/components/Hero";
@@ -93,7 +94,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
   }
 
   const compareLink = (gameId: string) => (
-    <Link href={matchupPath(gameId)} className="fp-link-chev fp-link-chev--tap" data-track="featured_compare">Compare teams <Chevron /></Link>
+    <Link href={matchupPath(gameId)} className="fp-btn fp-btn--secondary" data-track="featured_compare"><Icon name="compare" />View team comparison</Link>
   );
 
   return (
@@ -129,8 +130,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
                 <span>{lead.comments > 0 ? `${lead.comments.toLocaleString("en-US")} comment${lead.comments === 1 ? "" : "s"}` : "No comments yet"}</span>
               </>}
               actions={<>
-                <Link href={discussionPath(lead.discussion)} className="fp-link-chev fp-link-chev--tap" data-track="featured_discussion">
-                  {lead.comments > 0 ? "Join discussion" : "Start the conversation"} <Chevron />
+                <Link href={discussionPath(lead.discussion)} className="fp-btn fp-btn--secondary" data-track="featured_discussion">
+                  <Icon name="discussion" />{lead.comments > 0 ? "Join discussion" : "Write the first comment"}
                 </Link>
                 {compareLink(lead.game.id)}
               </>}
@@ -156,13 +157,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               players={watch}
             >
               <div className="fp-btn-row">
-                <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary" data-track="featured_compare">Compare teams <Chevron /></Link>
+                <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary" data-track="featured_compare"><Icon name="compare" />View team comparison <Chevron /></Link>
               </div>
             </Hero>
           ) : (
             <Hero variant="question" titleId="lead-title" track="featured" kicker={week ? <span className="fp-spot__label">NFL · Week {week}</span> : undefined} title="Fan questions open before each game">
               <div className="fp-btn-row">
-                <Link href="/fanpulse/nfl/discussions" className="fp-btn fp-btn--primary" data-track="featured_discussions">See all discussions <Chevron /></Link>
+                <Link href="/fanpulse/nfl/discussions" className="fp-btn fp-btn--primary" data-track="featured_discussions">View all discussions <Chevron /></Link>
               </div>
             </Hero>
           )}

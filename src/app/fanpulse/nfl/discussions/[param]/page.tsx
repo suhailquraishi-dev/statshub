@@ -111,7 +111,7 @@ export default async function DiscussionPage({ params }: Params) {
                   <StatsBar samples={{ season: v.quick.season.sample, last5: v.quick.last5.sample }} homeAbbr={v.home.abbr} awayAbbr={v.away.abbr}><h2 id="stats-h" className="fp-section-title">Key stats</h2></StatsBar>
                   <KeyNumbers data={v.quick} home={v.home} away={v.away} homeForm={p.recentResults(v.home.id, 5)} awayForm={p.recentResults(v.away.id, 5)} abbr={Object.fromEntries(p.teams().map((t) => [t.id, t.abbr]))} canReply={!locked} />
                   <details className="fp-details">
-                    <summary>All stats <Chevron direction="down" /></summary>
+                    <summary>Show all stats <Chevron direction="down" /></summary>
                     <AllStats quick={v.quick} categories={v.categories} home={v.home} away={v.away} canReply={!locked} />
                   </details>
                   <Freshness />

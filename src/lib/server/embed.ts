@@ -44,5 +44,5 @@ export function iframeHtml(t: EmbedTarget, width?: number, height?: number): str
   const h = Math.max(240, Math.min(height ?? t.height, 1600));
   const w = width ? `${Math.max(280, Math.min(width, 1200))}` : "100%";
   const title = t.title.replace(/"/g, "&quot;");
-  return `<iframe class="fanpulse-embed-frame" src="${src}" title="${title} (ES FanPulse)" width="${w}" height="${h}" loading="lazy" style="border:0;width:100%;max-width:${width ? `${w}px` : "100%"}" allow="clipboard-write"></iframe><script async src="${siteOrigin()}/embed.js"></script>`;
+  return `<iframe class="fanpulse-embed-frame" src="${src}" title="${title} (FanPulse)" width="${w}" height="${h}" loading="lazy" style="border:0;width:100%;max-width:${width ? `${w}px` : "100%"}" allow="clipboard-write"></iframe><script async src="${siteOrigin()}/embed.js"></script>`;
 }

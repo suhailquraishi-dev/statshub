@@ -40,7 +40,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ code: s
               <StandingsTable rows={d.season} caption={`${d.league.name}: season`} viewerId={user?.id} />
             </section>
           </div>
-          <p><Link href="/fanpulse/picks" className="fp-btn">Make picks</Link></p>
+          <p><Link href="/fanpulse/picks" className="fp-btn">Make my predictions</Link></p>
         </div>
       </main>
       <SiteFooter user={user} />

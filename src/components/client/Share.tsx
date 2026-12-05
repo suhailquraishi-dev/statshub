@@ -26,7 +26,7 @@ export function ShareButtons({ path, title, what = "debate", id }: { path: strin
   }
   function email() {
     track("share_clicked", { method: "email", network: "email", path, discussion: id });
-    window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n\nSee the numbers and have your say on ES FanPulse:\n${url()}`)}`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n\nSee the numbers and have your say on FanPulse:\n${url()}`)}`;
   }
   return (
     <div className="fp-btn-row fp-share" role="group" aria-label={`Share this ${what}`}>

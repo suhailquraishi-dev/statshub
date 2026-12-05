@@ -1,6 +1,6 @@
 import {
   ALargeSmall, BadgeCheck, Baseball, Basketball, Bell, BookOpen, Bookmark, CalendarDays, ChartColumn, Check,
-  CircleCheck, CircleUser, CircleX, Clock, ExternalLink, FootballHelmet, Gavel, GitCompareArrows, House, Info,
+  CircleAlert, CircleCheck, CircleUser, CircleX, Clock, Copy, ExternalLink, FootballHelmet, Gavel, GitCompareArrows, House, Info,
   LandPlot, Lightbulb, Link as LinkIcon, ListOrdered, Lock, LogIn, LogOut, Mail, MapPin, Medal, Menu, MessageSquare,
   MessagesSquare, PenLine, Puzzle, Search, Settings, Shield, ShieldHalf, Star, Swords, Target, ThumbsUp,
   TrendingUp, User, WifiOff, X,
@@ -63,6 +63,8 @@ export const ICON_GROUPS = {
     agree: [ThumbsUp, "Agree with a comment"],
     goodPoint: [Lightbulb, "Good point on a comment"],
     copyLink: [LinkIcon, "Copy link"],
+    copy: [Copy, "Copy a code or invite"],
+    error: [CircleAlert, "Something went wrong"],
     email: [Mail, "Email"],
     external: [ExternalLink, "Opens another site"],
   },

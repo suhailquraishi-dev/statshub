@@ -2,6 +2,23 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: experience polish, first pass (branch suhail/experience-polish)
+Status: committed, not pushed to main (brief asks for a branch; branch pushed for review)
+- Audit and full change list: `project-docs/experience-polish-2026-12.md`.
+- Verified live: one shared nav on every route, Daily Huddle number the same on home, Play and the challenge.
+- Sunday Six progress counts open games only and names closed ones; six-character league code wording; busy labels,
+  kept selections on failure, copy-invite check.
+- My team: teams page opens with "Follow your favorite NFL team" (or "Following the …"); nav highlights it.
+- Copy: CTA labels per the brief (Write the first comment, View team comparison, Play today's challenge, Make my
+  predictions, View all division standings, About this stat, Sign in and continue, Privacy and your data), comment
+  posted/failed/held messages, contextual sign-in reasons. FanPulse name everywhere; About line in the footer.
+- CTA levels: new `fp-btn--secondary`; featured card's discussion and comparison actions are secondary buttons.
+- Motion tokens and small interactions in new `src/styles/polish.css` (all off under reduced motion). Icons: added
+  `copy`, `error` to the Lucide registry.
+- Tests: typecheck; npm test 111 passed; demo `npm run qa` (all routes, 6 widths, lg/xl text, axe, flow) no issues;
+  real-data QA on home/teams/picks/discussions/play 0 issues. Not tested: Safari/Firefox, devices, slow network,
+  Lighthouse, test:pg.
+
 ## 2026-12-05 — Suhail: home standings card tidy, globe Pause removed (branch suhail/fan-first-home)
 Status: pushed in 5253e9e
 - Standings card: compact bordered division picker, table inset so the rank and Pct are off the card edge,

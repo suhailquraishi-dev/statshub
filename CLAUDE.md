@@ -33,6 +33,13 @@ unverified.
 
 ## Code and design rules
 
+**Experience polish, 5 Dec 2026 (branch `suhail/experience-polish`, `project-docs/experience-polish-2026-12.md`).**
+- Product name is "FanPulse" everywhere (titles, lockups, embeds, email). CTA levels: primary (solid), secondary
+  (`fp-btn--secondary`, brand outline), default outline, tertiary text + chevron. Motion tokens `--fp-dur-*` in
+  `src/styles/polish.css`. Sunday Six progress counts open games only. "My team" before a choice leads to the teams
+  page, which opens with "Follow your favorite NFL team". Header team button reads "Choose team" (longer labels wrap
+  the header at 1024px).
+
 **Fan-first home, 5 Dec 2026 (homepage positioning brief): wins over every older home note below.**
 - Home order: header, masthead (kept, Suhail's call), ticker, then the h1 "Where Fans Have Their Say" with one line
   under it (`.fp-intro`), the featured card, "What fans are talking about", Your team ("Follow your team" until

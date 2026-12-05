@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   const height = Math.min(t.height, maxH ?? t.height);
   return NextResponse.json(
     {
-      version: "1.0", type: "rich", provider_name: "ES FanPulse", provider_url: `${siteOrigin()}/fanpulse`,
+      version: "1.0", type: "rich", provider_name: "FanPulse", provider_url: `${siteOrigin()}/fanpulse`,
       title: t.title, html: iframeHtml(t, maxW, height), width: maxW ?? 600, height,
       cache_age: 300,
     },

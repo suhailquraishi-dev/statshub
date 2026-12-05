@@ -55,7 +55,7 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
         </ul>
       </div>
       <Link href={discussionPath(d)} className="fp-link-chev fp-link-chev--tap fp-disc-card__go">
-        {d.status === "locked" ? "Read fan comments" : card.comments > 0 ? "Join discussion" : "Start the conversation"}<span className="sr-only">: {d.question}</span> <Chevron />
+        {d.status === "locked" ? "Read fan comments" : card.comments > 0 ? "Join discussion" : "Write the first comment"}<span className="sr-only">: {d.question}</span> <Chevron />
       </Link>
     </article>
   );

@@ -23,7 +23,7 @@ export function SiteHeader({ user, current, gameId, masthead }: { user: User | n
           <Link href="/fanpulse" className="fp-lockup fp-lockup--bar">
             {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
             <img className="fp-lockup__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" />
-            <span className="fp-lockup__name">Fan Pulse</span>
+            <span className="fp-lockup__name">FanPulse</span>
             <span className="sr-only"> home</span>
           </Link>
         )}
@@ -115,7 +115,7 @@ export function SiteFooter({ user }: { user?: User | null }) {
           <Link href="/fanpulse" className="fp-lockup fp-lockup--sm">
             {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
             <img className="fp-lockup__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" loading="lazy" />
-            <span className="fp-lockup__name">Fan Pulse</span>
+            <span className="fp-lockup__name">FanPulse</span>
             <span className="sr-only"> home</span>
           </Link>
           <nav aria-label="Footer">
@@ -129,14 +129,17 @@ export function SiteFooter({ user }: { user?: User | null }) {
               <li><Link href="/fanpulse/picks">Sunday Six</Link></li>
               <li><Link href="/fanpulse/verdicts">Fan verdicts</Link></li>
               <li><Link href="/fanpulse/glossary">Stat glossary</Link></li>
-              <li><Link href="/fanpulse/privacy">Your data</Link></li>
+              <li><Link href="/fanpulse/privacy">Privacy and your data</Link></li>
               {user && <li><Link href="/fanpulse/account">My account</Link></li>}
               {user?.role === "editor" && <li><Link href="/fanpulse/editor">Editor tools</Link></li>}
             </ul>
           </nav>
         </div>
+        <p className="fp-foot__about">
+          FanPulse is a football fan experience from EssentiallySports, where you can compare teams, explore statistics and share your opinions.
+        </p>
         <p className="fp-foot__legal">
-          Stats come from {getProvider().freshness().source}{demo ? " (fictional sample data)" : ""} and are checked every 10 minutes. Stat explanations are written by software from those numbers only and are not editorial endorsements. A prototype from EssentiallySports. Not a betting, fantasy or gambling product.
+          Stats come from {getProvider().freshness().source}{demo ? " (fictional sample data)" : ""} and are checked every 10 minutes. Stat explanations are written by software from those numbers only and are not editorial endorsements. Not a betting, fantasy or gambling product.
         </p>
       </div>
     </footer>

@@ -22,7 +22,7 @@ export function Masthead() {
           <p className="fp-lockup">
             {/* eslint-disable-next-line @next/next/no-img-element -- local SVG wordmark, fixed size */}
             <img className="fp-lockup__es" src="/brand/es-wordmark.svg" width={296} height={35} alt="EssentiallySports" />
-            <span className="fp-lockup__name">Fan Pulse</span>
+            <span className="fp-lockup__name">FanPulse</span>
           </p>
           {/* eslint-disable-next-line @next/next/no-img-element -- local art from the design team's frame, decorative */}
           <img className="fp-masthead__art" src="/brand/masthead-players.webp" width={1044} height={684} alt="" decoding="async" />

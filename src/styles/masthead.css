@@ -163,6 +163,7 @@
 .fp-foot__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--es-ink); font-size: var(--fp-text-sm); font-weight: 500; text-decoration: none; }
 .fp-foot__links a:hover { color: var(--es-brand-text); text-decoration: underline; text-underline-offset: 3px; }
 .fp-foot__legal { margin: 0; max-width: 110ch; font-size: var(--fp-text-xs); line-height: 1.6; color: var(--es-ink-2); }
+.fp-foot__about { margin: 0; max-width: 80ch; font-size: var(--fp-text-sm); line-height: 1.6; color: var(--es-ink); }
 @media (max-width: 640px) {
   .fp-footer { padding: var(--es-space-8) 0 var(--es-space-6); }
   .fp-foot__links { gap: 0 var(--es-space-5); }

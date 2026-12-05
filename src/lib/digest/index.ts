@@ -103,7 +103,7 @@ export async function buildDigest(user: User, now = new Date()): Promise<{ subje
   const html = `<!doctype html><html><body style="margin:0;background:#f7f7f8;font-family:Roboto,Arial,sans-serif;color:#0e1014">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px">
-<tr><td style="padding:28px 28px 8px;font-size:22px;font-weight:800;color:#0a6fde;text-transform:uppercase">ES FanPulse</td></tr>
+<tr><td style="padding:28px 28px 8px;font-size:22px;font-weight:800;color:#0a6fde;text-transform:uppercase">FanPulse</td></tr>
 <tr><td style="padding:0 28px 8px;font-size:20px">Hi ${esc(user.displayName)}, here's your week.</td></tr>
 ${sections.map((s) => `<tr><td style="padding:16px 28px 4px;font-size:20px;font-weight:700">${esc(s.title)}</td></tr>
 ${s.lines.map((l) => `<tr><td style="padding:2px 28px;font-size:18px;line-height:1.5">${esc(l)}</td></tr>`).join("")}

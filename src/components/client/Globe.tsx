@@ -268,7 +268,7 @@ export function LeagueGlobe({ items }: { items: Highlight[] }) {
   useEffect(() => { stage.current?.dispatchEvent(new Event("fp-globe-wake")); }, [paused, active]);
 
   if (items.length === 0) return null;
-  const cta = (href: string) => (href.includes("/discussions/") ? "Join discussion" : href.includes("/matchups/") ? "Compare teams" : "Team page");
+  const cta = (href: string) => (href.includes("/discussions/") ? "Join discussion" : href.includes("/matchups/") ? "View team comparison" : "Team page");
   const card = (it: Highlight) => {
     const i = order.indexOf(it);
     const props = {

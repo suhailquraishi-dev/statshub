@@ -106,7 +106,7 @@ export function AuthProvider({ initialUser, config = { mode: "prototype" }, chil
           {error && <p id="si-err" className="fp-error" role="alert">{error}</p>}
           <p className="fp-hint">We only use your email to sign you in. It is never shown to other fans, never sold, and creating an account does not sign you up for newsletters. <a href="/fanpulse/privacy">How we use your data</a>. Prototype sign-in: no email is sent.</p>
           <div className="fp-btn-row">
-            <button className="fp-btn fp-btn--primary" type="submit" disabled={busy}>{busy ? "Signing in…" : "Continue"}</button>
+            <button className="fp-btn fp-btn--primary" type="submit" disabled={busy}>{busy ? "Signing you in…" : "Sign in and continue"}</button>
             <button className="fp-btn fp-btn--ghost" type="button" onClick={() => dialog.current?.close()}>Cancel</button>
           </div>
         </form>

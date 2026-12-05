@@ -142,7 +142,7 @@ try {
   await page.screenshot({ path: `${OUT}/flow-signin-390.png` });
   await page.getByLabel("Email").fill("pat@example.com");
   await page.getByLabel("Display name").fill("Pat from Ohio");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Sign in and continue" }).click();
   await page.getByText("Vote counted.").waitFor();
   step("vote counted once");
   await page.getByText("1 FanPulse vote · one per account").first().waitFor();
@@ -185,7 +185,7 @@ try {
   await p2.getByRole("button", { name: "Sign in", exact: true }).click();
   await p2.getByLabel("Email").fill("lee@example.com");
   await p2.getByLabel("Display name").fill("Lee");
-  await p2.getByRole("button", { name: "Continue" }).click();
+  await p2.getByRole("button", { name: "Sign in and continue" }).click();
   await p2.waitForLoadState("networkidle");
   await p2.locator(".fp-comment").first().getByRole("button", { name: "Report" }).click();
   await p2.getByRole("button", { name: "Off topic" }).click();
@@ -198,7 +198,7 @@ try {
   await p3.getByRole("button", { name: "Sign in", exact: true }).click();
   await p3.getByLabel("Email").fill("qa.editor@essentiallysports.com");
   await p3.getByLabel("Display name").fill("QA Editor");
-  await p3.getByRole("button", { name: "Continue" }).click();
+  await p3.getByRole("button", { name: "Sign in and continue" }).click();
   await p3.getByRole("link", { name: "Editor tools" }).click();
   await p3.waitForURL("**/editor");
   await p3.getByText("Reports: Off topic").waitFor();

@@ -392,3 +392,10 @@
 .fp-inner .fp-qhead__tools > .fp-share { margin-right: calc(-1 * var(--es-space-3)); }
 /* A one-line empty state that opens a list has no padding above it. */
 .fp-inner .fp-disc-list > .fp-quiet:first-child { padding-top: 0; }
+
+/* Teams page: follow your team (the "My team" destination before one is chosen). */
+.fp-inner .fp-follow { display: grid; gap: var(--es-space-3); padding: var(--es-space-5); border: 1px solid var(--es-line); border-radius: 12px; background: var(--es-surface); }
+.fp-follow p { margin: 0; max-width: 60ch; color: var(--es-ink-2); }
+.fp-follow .fp-follow__id { display: flex; align-items: center; gap: var(--es-space-3); color: var(--es-ink); }
+.fp-follow__id > span { display: grid; }
+.fp-follow__id b { font-size: var(--fp-text-lg); }

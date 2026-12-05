@@ -52,10 +52,13 @@ export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger prim
   const mine = teams.find((s) => s.team.id === myId) ?? null;
   const sorted = [...teams].sort((a, b) => `${a.team.city} ${a.team.name}`.localeCompare(`${b.team.city} ${b.team.name}`));
 
+  const [said, setSaid] = useState("");
   const open = () => { setPickerOpen(true); dialog.current?.showModal(); };
   const choose = (id: string) => {
     setMyId(id);
     track("my_team_selected", { team: id });
+    const t = teams.find((s) => s.team.id === id)?.team;
+    setSaid(t ? `You're now following the ${t.name}.` : "");
     dialog.current?.close();
   };
 
@@ -64,16 +67,18 @@ export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger prim
       <button type="button" className={cta && !mine ? "fp-btn fp-btn--primary" : "fp-btn fp-btn--sm fp-myteam-btn"} onClick={open} aria-haspopup="dialog">
         {cta && !mine ? <>{cta}</> : mine ? (
           <><span className="fp-myteam-btn__k">Your team</span><TeamLogo team={mine.team} size="xs" />{mine.team.name}</>
-        ) : <>Pick your team</>}
+        ) : <>Choose team</>}
         <Chevron direction="down" />
       </button>
+      <span className="sr-only" role="status">{said}</span>
 
       <dialog ref={dialog} className="fp-dialog fp-dialog--wide" aria-labelledby={titleId} onClose={() => setPickerOpen(false)}>
         {pickerOpen && <div className="fp-dialog__body">
           <div className="fp-section-head" style={{ marginBottom: 0 }}>
-            <h2 id={titleId} className="fp-card-title">{mine ? "My team" : "Pick your team"}</h2>
-            <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => dialog.current?.close()}>Close</button>
+            <h2 id={titleId} className="fp-card-title">{mine ? `Following the ${mine.team.name}` : "Choose your favorite team"}</h2>
+            <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => dialog.current?.close()}><Icon name="close" />Close</button>
           </div>
+          {!mine && <p className="fp-meta">See its next game, recent results and fan discussions first on FanPulse. Your choice is saved on this device; no account needed.</p>}
           {mine && (
             <div className="fp-myteam">
               <p className="fp-myteam__id">
@@ -102,7 +107,7 @@ export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger prim
               </li>
             ))}
           </ul>
-          {mine && <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => { setMyId(null); dialog.current?.close(); }}>Clear my team</button>}
+          {mine && <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => { setMyId(null); setSaid("You're no longer following a team."); dialog.current?.close(); }}>Stop following</button>}
         </div>}
       </dialog>
     </>
@@ -120,6 +125,34 @@ export function MyTeamShortcut({ teams }: { teams: TeamSummary[] }) {
       <span><span className="fp-kicker">Your team</span><b>{mine.team.name} {mine.next.label}</b> <span className="fp-meta">{mine.next.when}</span></span>
       <Chevron />
     </Link>
+  );
+}
+
+/**
+ * Teams page header: the "My team" destination for a reader who has not chosen one yet, so the link leads to a
+ * clear choice; once chosen, it says which team is followed with a link to its page and a way to change it.
+ */
+export function TeamFollow({ teams }: { teams: TeamSummary[] }) {
+  const [myId] = useMyTeam();
+  const mine = teams.find((s) => s.team.id === myId) ?? null;
+  return (
+    <section className="fp-rail fp-follow" aria-labelledby="follow-h">
+      {mine ? (
+        <>
+          <p className="fp-follow__id"><TeamLogo team={mine.team} size="md" /><span><span className="fp-kicker">Your team</span><b id="follow-h">Following the {mine.team.city} {mine.team.name}</b></span></p>
+          <div className="fp-btn-row">
+            <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-btn fp-btn--primary">View my team <Chevron /></Link>
+            <MyTeam teams={teams} />
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 id="follow-h" className="fp-section-title fp-section-title--sm">Follow your favorite NFL team</h2>
+          <p>See its upcoming games, recent results and fan discussions in one place. Opening a team page below does not follow it.</p>
+          <div><MyTeam teams={teams} cta="Choose your team" /></div>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -234,7 +267,7 @@ export function Standings({ divisions, fallback }: { divisions: Record<string, S
         </select>
       </div>
       <DivisionTable division={division} rows={rows} myId={myId} />
-      <Link href="/fanpulse/nfl/standings" className="fp-link-chev fp-link-chev--tap fp-rail__more">All divisions <Chevron /></Link>
+      <Link href="/fanpulse/nfl/standings" className="fp-link-chev fp-link-chev--tap fp-rail__more">View all division standings <Chevron /></Link>
     </section>
   );
 }

@@ -29,7 +29,7 @@ export default async function PicksPage() {
           <div className="fp-hero">
             <p className="fp-eyebrow">Week {w.week} · Sunday Six</p>
             <h1 className="fp-page-title">Pick this week&apos;s winners</h1>
-            <p className="fp-lede">Picks lock at kickoff. No prizes, no betting.</p>
+            <p className="fp-lede">Choose the teams you think will win. Each pick locks when its game kicks off. Free to play: no prizes, no betting.</p>
           </div>
           <div className="fp-layout">
             <section className="fp-stack-sm" aria-labelledby="slate-h">
@@ -42,7 +42,7 @@ export default async function PicksPage() {
             <aside className="fp-aside" aria-label="Leagues">
               <section className="fp-rail fp-stack-sm" aria-labelledby="lg-h">
                 <h2 id="lg-h" className="fp-section-title fp-section-title--sm">Your leagues</h2>
-                <p className="fp-meta">Play with family and friends. Share a 6-letter code.</p>
+                <p className="fp-meta">Play with family and friends. Share a six-character code.</p>
                 <LeagueTools leagues={leagues.map((l) => ({ name: l.league.name, code: l.league.code, members: l.members }))} />
               </section>
             </aside>

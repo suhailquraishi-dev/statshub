@@ -36,7 +36,7 @@ export function EmbedFrame({ kind, id, children }: { kind: string; id: string; c
 export function EmbedLink({ href, label, kind, id }: { href: string; label: string; kind: string; id: string }) {
   return (
     <a className="fp-embed__cta" href={href} target="_blank" rel="noopener" onClick={() => track("embed_clickthrough", { embed: kind, discussion: id, host: hostPage() })}>
-      {label}<span className="sr-only"> (opens ES FanPulse in a new tab)</span>
+      {label}<span className="sr-only"> (opens FanPulse in a new tab)</span>
     </a>
   );
 }
