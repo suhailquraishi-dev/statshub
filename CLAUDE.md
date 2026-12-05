@@ -33,6 +33,24 @@ unverified.
 
 ## Code and design rules
 
+**Fan-first home, 5 Dec 2026 (homepage positioning brief): wins over every older home note below.**
+- Home order: header, masthead (kept, Suhail's call), ticker, then the h1 "Where Fans Have Their Say" with one line
+  under it (`.fp-intro`), the featured card, "What fans are talking about", Your team ("Follow your team" until
+  chosen), this week's fan verdicts, "Matchups worth watching" (up to six games between the best records, link to
+  all games and to ES for live scores), then the rail (Play: Sunday Six and Daily Huddle; standings; leaders).
+- The featured card (`Hero.tsx`, `.fp-spot`) is white with a 1px line and 12px radius, no navy, no shadow. Its
+  headline is an h2. Debate variant: question, factual line, the vote (primary), real counts, then "Join
+  discussion" / "Start the conversation" and "Compare teams". There is no dark band on the site any more.
+- Every game still to play this week gets one neutral question, "Can the X upset the Y?" or "Who wins: X or Y?"
+  (`lib/server/autoquestions.ts`, run from the home page at most every 10 min per instance; real data only;
+  `AUTO_QUESTIONS=off` disables). Posted as a stat-signal question (`source: "signal"`, `signalId: winner-<gameId>`),
+  published without editor review (Suhail's call), no seeded votes or comments; the discussion page says it was
+  written by FanPulse. Editors can still feature, lock or archive.
+- Featured pick: editor-featured first, then most votes + comments, then the game between the best records.
+- Home analytics: `client/HomeTracker.tsx` sends `home_cta_clicked` (section from `data-track-section`, name from
+  `data-track` or the path); `Poll` sends `poll_vote_started`; `page_viewed` carries `returning` and `visits`
+  (a per-device day count in localStorage, nothing else stored).
+
 **Visual refinement, 5 Dec 2026: where this note and an older line below disagree, this note wins.**
 Spec: `project-docs/visual-refinement-spec-2026-12.md`.
 - Headings (h1–h4, page, section and card titles) are the UI face in sentence case, 700/600. The condensed

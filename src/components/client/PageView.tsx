@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { track, type FanPulseEvent } from "@/lib/analytics";
+import { track, visitCount, type FanPulseEvent } from "@/lib/analytics";
 import { useAuth } from "./AuthProvider";
 
 const IDLE_MS = 30_000;
@@ -13,7 +13,8 @@ const IDLE_MS = 30_000;
 export function PageView({ event = "page_viewed", props }: { event?: FanPulseEvent; props?: Record<string, string> }) {
   const { user } = useAuth();
   useEffect(() => {
-    track(event, { ...props, auth: user ? "signed_in" : "anonymous" });
+    const visits = visitCount();
+    track(event, { ...props, auth: user ? "signed_in" : "anonymous", returning: visits > 1, visits });
     let active = 0;
     let last = Date.now();
     let lastInput = Date.now();

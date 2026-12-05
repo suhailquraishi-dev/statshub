@@ -137,7 +137,7 @@ try {
   if (before === after) throw new Error("key stats did not update with the period");
   step("vote while signed out opens sign-in");
   await page.locator(".fp-poll__opt").first().click();
-  await page.getByRole("button", { name: "Vote", exact: true }).click();
+  await page.getByRole("button", { name: "Cast your vote", exact: true }).click();
   await page.getByRole("dialog").waitFor();
   await page.screenshot({ path: `${OUT}/flow-signin-390.png` });
   await page.getByLabel("Email").fill("pat@example.com");

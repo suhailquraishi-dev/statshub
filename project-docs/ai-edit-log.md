@@ -2,6 +2,23 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: fan-first home page (branch suhail/fan-first-home)
+Status: in progress
+- Homepage positioning brief: "Where Fans Have Their Say" intro under the ticker; the featured card is now white
+  and starts a vote (factual line, vote first, real counts, Join discussion / Compare teams); new "What fans are
+  talking about" section; Your team says "Follow your team" with a primary "Choose your team" button until chosen;
+  "Matchups worth watching" shows up to six games (best records) instead of the whole week; CTA copy (Cast your
+  vote, Start the conversation, Read fan comments).
+- Auto questions (`lib/server/autoquestions.ts`, Suhail's call): one neutral who-wins question per open game,
+  published as a software-written stat-signal question; discussion page says "written by FanPulse".
+- Earlier in the same branch: Your team as one compact row, games list without per-row chevrons (records in the
+  right column), standings picker in the heading row, League leaders with ESPN photos.
+- Analytics: home_cta_clicked, poll_vote_started, returning flag on page_viewed.
+- Tests: tests/autoquestions.test.ts (4); 111 pass. typecheck, build, full demo QA with flow ("No issues found"),
+  real-data layout QA on home, a discussion and discussions (0 issues). Looked at 1440/390 and 320 XL myself.
+- Not verified: `npm run test:pg` (no Postgres on this machine); Safari/Firefox; whether production keeps
+  discussions and votes across server instances (depends on DATABASE_URL in Vercel, which I can't read).
+
 ## 2026-12-05 — Suhail: ESPN player headshots (branch suhail/espn-headshots)
 Status: pushed in 583b7b3
 - New `src/lib/data/es/espn.ts`: reads each club's public ESPN roster (site.api.espn.com, one request per club,

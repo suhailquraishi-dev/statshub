@@ -3,6 +3,7 @@ import type { DiscussionCard as Card } from "@/lib/server/view";
 import { discussionPath, matchupPath } from "@/lib/server/view";
 import { Crest } from "./Team";
 import { Chevron } from "./Chevron";
+import { Icon } from "./Icon";
 
 const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
 
@@ -48,17 +49,13 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
         <p className="fp-disc-card__ctx">{d.context}</p>
         <ul className="fp-disc-card__meta">
           {lead && <li>Leading: <b>{lead.label}</b>, {lead.pct}%</li>}
-          {votes === 0 && card.comments === 0 ? <li>No votes yet</li> : (
-            <>
-              <li>{votes.toLocaleString("en-US")} vote{votes === 1 ? "" : "s"}</li>
-              <li>{card.comments.toLocaleString("en-US")} comment{card.comments === 1 ? "" : "s"}</li>
-            </>
-          )}
-          <li><time dateTime={d.createdAt}>{since(d.createdAt, now)}</time></li>
+          <li>{votes > 0 ? `${votes.toLocaleString("en-US")} vote${votes === 1 ? "" : "s"}` : "No votes yet"}</li>
+          <li className="fp-disc-card__talk"><Icon name="discussion" size="sm" />{card.comments > 0 ? `${card.comments.toLocaleString("en-US")} comment${card.comments === 1 ? "" : "s"}` : "No comments yet"}</li>
+          <li>Posted <time dateTime={d.createdAt}>{since(d.createdAt, now)}</time></li>
         </ul>
       </div>
       <Link href={discussionPath(d)} className="fp-link-chev fp-link-chev--tap fp-disc-card__go">
-        {d.status === "locked" ? "Read discussion" : "Join discussion"}<span className="sr-only">: {d.question}</span> <Chevron />
+        {d.status === "locked" ? "Read fan comments" : card.comments > 0 ? "Join discussion" : "Start the conversation"}<span className="sr-only">: {d.question}</span> <Chevron />
       </Link>
     </article>
   );

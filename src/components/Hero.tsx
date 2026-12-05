@@ -4,25 +4,29 @@ import { PlayerAvatar } from "./client/PlayerAvatar";
 import { TeamLogo } from "./TeamLogo";
 
 /**
- * The home page's featured block: one navy panel, one headline (the page h1), one primary action.
+ * The home page's featured card (Dec 2026 brief): a white card under the "Where Fans Have Their Say" heading,
+ * built to start a fan conversation. Its headline is an h2 (the intro heading is the page h1).
  *
- * - `debate`: an open fan question on a game still to play. The vote sits under the headline and the
- *   player art is layered at the right on wide screens (it is decorative and the panel is complete without it).
+ * - `debate`: an open fan question on a game still to play. A short factual line, the vote (the primary
+ *   action), real vote and comment counts, then "Join discussion" and "Compare teams" as secondary links.
  * - `matchup`: no open question, so the lead matchup with one or two real comparison numbers in `aside`.
- * - `question`: a fan question set in type only. No photo.
- *
- * Colours inside come from the navy token set in `styles/masthead.css` (`.fp-spot` remaps the neutral and
- * brand tokens), so `Poll`, buttons and links placed in it need no variant of their own.
+ * - `question`: a fan question set in type only.
  */
 export type HeroVariant = "debate" | "matchup" | "question";
 
-export function Hero({ variant, titleId, kicker, title, meta, aside, players, children }: {
+export function Hero({ variant, titleId, kicker, title, lede, meta, actions, aside, players, track, children }: {
   variant: HeroVariant;
   titleId: string;
   /** Small line above the headline: what this is, and the game it belongs to. */
   kicker?: ReactNode;
-  /** The headline. Rendered as the page h1. */
+  /** The headline (h2). */
   title: ReactNode;
+  /** One or two factual sentences under the headline. */
+  lede?: ReactNode;
+  /** Secondary links under the vote (join the discussion, compare the teams). */
+  actions?: ReactNode;
+  /** Analytics section name for clicks inside the card (`data-track-section`). */
+  track?: string;
   /** Quiet line under the headline: real counts, kickoff. Left out when empty. */
   meta?: ReactNode;
   /** Right-hand column on wide screens (matchup numbers). */
@@ -33,12 +37,14 @@ export function Hero({ variant, titleId, kicker, title, meta, aside, players, ch
   players?: ReactNode;
 }) {
   return (
-    <section className={`fp-spot fp-spot--${variant}${aside ? " has-aside" : ""}${players ? " has-players" : ""}`} aria-labelledby={titleId}>
+    <section className={`fp-spot fp-spot--${variant}${aside ? " has-aside" : ""}${players ? " has-players" : ""}`} aria-labelledby={titleId} data-track-section={track}>
       <div className="fp-spot__body">
         {kicker && <div className="fp-spot__kicker">{kicker}</div>}
-        <h1 id={titleId} className="fp-spot__title">{title}</h1>
-        {meta && <div className="fp-spot__meta">{meta}</div>}
+        <h2 id={titleId} className="fp-spot__title">{title}</h2>
+        {lede && <p className="fp-spot__lede">{lede}</p>}
         {children && <div className="fp-spot__act">{children}</div>}
+        {meta && <div className="fp-spot__meta">{meta}</div>}
+        {actions && <div className="fp-spot__links">{actions}</div>}
       </div>
       {aside && <div className="fp-spot__aside">{aside}</div>}
       {players}
@@ -79,7 +85,7 @@ export function HeroPlayers({ players }: { players: WatchPlayer[] }) {
   // Each player's headshot where the provider has one; otherwise the club logo in the same circle.
   return (
     <div className="fp-spot__players">
-      <h2 className="fp-spot__label fp-spot__players-h">Players to watch <span>Season numbers</span></h2>
+      <h3 className="fp-spot__label fp-spot__players-h">Players to watch <span>Season numbers</span></h3>
       <ul>
         {players.map(({ player, team, stats }) => (
           <li key={player.id} className="fp-spot__player">

@@ -7,6 +7,7 @@ import { TeamLogo } from "@/components/TeamLogo";
 import { Chevron } from "@/components/Chevron";
 import { track } from "@/lib/analytics";
 import { Icon } from "../Icon";
+import { PlayerAvatar } from "./PlayerAvatar";
 
 /* ───── "My team": one choice per device, shared by every home section ───── */
 
@@ -41,7 +42,7 @@ export interface TeamSummary {
   form: TeamResult[];
 }
 
-export function MyTeam({ teams }: { teams: TeamSummary[] }) {
+export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger primary button with this label, for the home "Follow your team" block. */ cta?: string }) {
   const [myId, setMyId] = useMyTeam();
   const dialog = useRef<HTMLDialogElement>(null);
   // The picker's 32 logos load only while the dialog is open.
@@ -60,8 +61,8 @@ export function MyTeam({ teams }: { teams: TeamSummary[] }) {
 
   return (
     <>
-      <button type="button" className="fp-btn fp-btn--sm fp-myteam-btn" onClick={open} aria-haspopup="dialog">
-        {mine ? (
+      <button type="button" className={cta && !mine ? "fp-btn fp-btn--primary" : "fp-btn fp-btn--sm fp-myteam-btn"} onClick={open} aria-haspopup="dialog">
+        {cta && !mine ? <>{cta}</> : mine ? (
           <><TeamLogo team={mine.team} size="xs" /><span className="sr-only">My team: </span>{mine.team.name}</>
         ) : <>Pick your team</>}
         <Chevron direction="down" />
@@ -132,42 +133,42 @@ export function YourTeam({ teams, talk }: { teams: TeamSummary[]; talk: Record<s
   const abbr = Object.fromEntries(teams.map((s) => [s.team.id, s.team.abbr]));
   const q = mine ? talk[mine.team.id] : undefined;
   return (
-    <section className="fp-rail fp-yourteam" aria-labelledby="yourteam-h">
+    <section className="fp-rail fp-yourteam" aria-labelledby="yourteam-h" data-track-section="your_team">
       <div className="fp-section-head">
-        <h2 id="yourteam-h" className="fp-section-title fp-section-title--sm">Your team</h2>
+        <h2 id="yourteam-h" className="fp-section-title fp-section-title--sm">{mine ? "Your team" : "Follow your team"}</h2>
         {mine && <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-link-chev fp-link-chev--tap">{mine.team.name} page <Chevron /></Link>}
       </div>
       {!mine ? (
         <div className="fp-yourteam__pick">
-          <p>Pick your team to see its next game and its fan discussions here.</p>
-          <MyTeam teams={teams} />
+          <p>See upcoming matchups, team discussions and what other fans are saying.</p>
+          <MyTeam teams={teams} cta="Choose your team" />
         </div>
       ) : (
         <div className="fp-yourteam__body">
-          <p className="fp-myteam__id">
+          <p className="fp-yourteam__id">
             <TeamLogo team={mine.team} size="md" />
-            <span><b>{mine.team.city} {mine.team.name}</b><br /><span className="fp-meta">{mine.record}{mine.division ? ` · ${mine.division}` : ""}</span></span>
+            <span><b>{mine.team.city} {mine.team.name}</b><span className="fp-meta">{mine.record}{mine.division ? ` · ${mine.division}` : ""}</span></span>
           </p>
           {mine.form.length > 0 && (
-            <p className="fp-myteam__form" aria-label={`Last ${mine.form.length} games, newest first: ${mine.form.map((r) => `${r.result} ${r.pf} to ${r.pa} ${r.home ? "against" : "at"} ${abbr[r.opponentId] ?? r.opponentId}`).join(", ")}`}>
-              <span className="fp-meta">Last {mine.form.length}:</span>
-              {mine.form.map((r) => <span key={r.gameId} aria-hidden="true" className={`fp-mybar__r fp-mybar__r--${r.result.toLowerCase()}`}>{r.result}</span>)}
-            </p>
+            <div className="fp-yourteam__cell">
+              <span className="fp-yourteam__k">Last {mine.form.length}</span>
+              <span className="fp-yourteam__form" role="img" aria-label={`Last ${mine.form.length} games, newest first: ${mine.form.map((r) => `${r.result === "W" ? "won" : r.result === "L" ? "lost" : "tied"} ${r.pf} to ${r.pa} ${r.home ? "against" : "at"} ${abbr[r.opponentId] ?? r.opponentId}`).join(", ")}`}>
+                {mine.form.map((r) => <span key={r.gameId} className={`fp-yourteam__r is-${r.result.toLowerCase()}`}>{r.result}</span>)}
+              </span>
+            </div>
           )}
-          <ul className="fp-yourteam__links">
-            <li>
-              <span className="fp-kicker">Next game</span>
-              {mine.next
-                ? <Link href={mine.next.href} className="fp-link-chev"><b>{mine.next.label}</b> <span className="fp-meta">{mine.next.when}</span> <Chevron /></Link>
-                : <span className="fp-meta">No game scheduled.</span>}
-            </li>
-            {q && (
-              <li>
-                <span className="fp-kicker">Fan discussion</span>
-                <Link href={q.href} className="fp-link-chev"><b>{q.question}</b> <Chevron /></Link>
-              </li>
-            )}
-          </ul>
+          <div className="fp-yourteam__cell">
+            <span className="fp-yourteam__k">Next game</span>
+            {mine.next
+              ? <Link href={mine.next.href} className="fp-yourteam__next"><b>{mine.next.label}</b><Chevron /><span className="fp-yourteam__when"> {mine.next.when}</span></Link>
+              : <span className="fp-meta">No game scheduled.</span>}
+          </div>
+          {q && (
+            <div className="fp-yourteam__cell fp-yourteam__q">
+              <span className="fp-yourteam__k">Fan discussion</span>
+              <Link href={q.href} className="fp-yourteam__next"><b>{q.question}</b><Chevron /></Link>
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -203,7 +204,7 @@ export function DivisionTable({ division, rows, myId, head = "Team" }: { divisio
             <th scope="row">
               <Link href={`/fanpulse/nfl/teams/${r.team.id}`} className="fp-standings__team">
                 <span className="fp-standings__rank">{r.rank}</span><TeamLogo team={r.team} size="xs" />
-                <span>{r.team.name}{r.team.id === myId && <span className="fp-standings__mine"> · your team</span>}</span>
+                <span>{r.team.name}{r.team.id === myId && <span className="sr-only">, your team</span>}</span>
               </Link>
             </th>
             <td>{r.w}</td><td>{r.l}</td><td>{r.t}</td><td>{pct(r)}</td>
@@ -227,15 +228,13 @@ export function Standings({ divisions, fallback }: { divisions: Record<string, S
     <section className="fp-rail" aria-labelledby={`${id}-t`}>
       <div className="fp-section-head fp-section-head--tight">
         <h2 id={`${id}-t`} className="fp-section-title fp-section-title--sm">Standings</h2>
-        <Link href="/fanpulse/nfl/standings" className="fp-link-chev fp-link-chev--tap">All divisions <Chevron /></Link>
-      </div>
-      <div className="fp-field fp-field--inline">
-        <label className="fp-label" htmlFor={`${id}-d`}>Division</label>
-        <select id={`${id}-d`} className="fp-select" value={division} onChange={(e) => setPicked(e.target.value)}>
+        <label className="sr-only" htmlFor={`${id}-d`}>Division</label>
+        <select id={`${id}-d`} className="fp-select fp-standings__pick" value={division} onChange={(e) => setPicked(e.target.value)}>
           {names.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
       <DivisionTable division={division} rows={rows} myId={myId} />
+      <Link href="/fanpulse/nfl/standings" className="fp-link-chev fp-link-chev--tap fp-rail__more">All divisions <Chevron /></Link>
     </section>
   );
 }
@@ -324,6 +323,8 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
   if (boards.length === 0) return null;
   const b = boards[Math.min(i, boards.length - 1)];
   const team = (tid: string) => teams.find((t) => t.id === tid);
+  // Photos only when every player on the board has one; otherwise club logos for all (one look per list).
+  const photos = b.rows.every((r) => !!r.imageUrl);
   // "Passing yards" → "yds"; "Sacks" → "sacks".
   const unit = /yards/i.test(b.label) ? "yds" : b.label.toLowerCase();
   function onKey(e: React.KeyboardEvent, idx: number) {
@@ -355,7 +356,8 @@ export function Leaders({ boards, teams }: { boards: Leaderboard[]; teams: Team[
           return (
             <li key={`${r.rank}-${r.playerName}`}>
               <span className="fp-leaders__rank" aria-hidden="true">{r.rank}</span>
-              <span className="fp-leaders__who"><b>{r.playerName}</b><span className="fp-meta">{t ? t.abbr : r.teamId.toUpperCase()}</span></span>
+              <PlayerAvatar name={r.playerName} imageUrl={r.imageUrl} team={t} size="sm" photo={photos} />
+              <span className="fp-leaders__who"><b>{r.playerName}</b><span className="fp-meta">{t ? `${t.city} ${t.name}` : r.teamId.toUpperCase()}</span></span>
               <span className="fp-leaders__val">{r.value.toLocaleString()}<span className="fp-leaders__unit"> {unit}</span></span>
             </li>
           );

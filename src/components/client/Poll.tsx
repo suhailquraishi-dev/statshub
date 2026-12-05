@@ -125,14 +125,14 @@ export function Poll({ discussionId, question, initial, locked, gameId, kind = "
         <legend className="sr-only">{question}</legend>
         {poll.options.map((o) => (
           <label key={o.id} className="fp-poll__opt">
-            <input type="radio" name={name} value={o.id} checked={choice === o.id} onChange={() => { setChoice(o.id); setError(""); }} />
+            <input type="radio" name={name} value={o.id} checked={choice === o.id} onChange={() => { if (!choice) track("poll_vote_started", { matchup: gameId, discussion: discussionId }); setChoice(o.id); setError(""); }} />
             <span>{o.label}</span>
           </label>
         ))}
       </fieldset>
       {error && <p id={`${name}-err`} className="fp-error" role="alert">{error}</p>}
       <div className="fp-btn-row">
-        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy}>{busy ? "Saving…" : poll.myVote ? "Update vote" : "Vote"}</button>
+        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy}>{busy ? "Saving…" : poll.myVote ? "Update vote" : "Cast your vote"}</button>
         <button type="button" className="fp-btn fp-btn--ghost" onClick={() => setShowResults(true)}>See results</button>
       </div>
     </form>

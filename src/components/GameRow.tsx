@@ -2,14 +2,13 @@ import Link from "next/link";
 import type { Game, Team } from "@/lib/data/types";
 import { matchupPath } from "@/lib/server/view";
 import { Crest, record } from "./Team";
-import { Chevron } from "./Chevron";
 
 const TZ = "America/New_York";
 const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: TZ });
 const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 
 /**
- * One matchup entry: kickoff, teams stacked, scores in one right-aligned column. The whole entry is one link.
+ * One matchup entry: kickoff, teams stacked, records (or final scores) in one right-aligned column. The whole entry is one link.
  * `talking` adds a quiet "Discussion open" line when the game has an open fan question.
  */
 export function GameRow({ g, home, away, talking = false }: { g: Game; home: Team; away: Team; talking?: boolean }) {
@@ -20,9 +19,11 @@ export function GameRow({ g, home, away, talking = false }: { g: Game; home: Tea
     const win = !!final && !tie && score === Math.max(g.score!.home, g.score!.away);
     return (
       <span className={`fp-game-row__team${win ? " is-win" : ""}`}>
-        <Crest team={t} size="sm" />
-        <span className="fp-game-row__name">{t.city} {t.name} <span className="fp-meta fp-nowrap">{record(t)}</span></span>
-        <span className="fp-game-row__score">{final ? <><span className="sr-only">, </span>{score}</> : ""}</span>
+        <Crest team={t} size="xs" />
+        <span className="fp-game-row__name">{t.city} {t.name}</span>
+        {final
+          ? <span className="fp-game-row__score"><span className="sr-only">, </span>{score}</span>
+          : <span className="fp-game-row__rec"><span className="sr-only">, record </span>{record(t)}</span>}
       </span>
     );
   };
@@ -36,7 +37,6 @@ export function GameRow({ g, home, away, talking = false }: { g: Game; home: Tea
           {side(home, g.score?.home)}
           {talking && <span className="fp-game-row__talk"><span className="sr-only">. </span>Discussion open</span>}
         </span>
-        <Chevron className="fp-game-row__chev" />
       </Link>
     </li>
   );

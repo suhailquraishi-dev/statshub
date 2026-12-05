@@ -94,7 +94,7 @@ export default async function DiscussionPage({ params }: Params) {
 
                 <section className="fp-card fp-stack-sm" aria-label="Vote">
                   <Poll discussionId={d.id} question={d.question} initial={poll} locked={locked} gameId={gameId} />
-                  <p className="fp-hint">Question by ES Editorial. Results reflect FanPulse voters, not all fans.</p>
+                  <p className="fp-hint">{d.signalId?.startsWith("winner-") ? "Question written by FanPulse from the schedule and season stats." : d.source === "signal" ? "Question drafted from the stats and approved by ES Editorial." : "Question by ES Editorial."} Results reflect FanPulse voters, not all fans.</p>
                   <div className="fp-qhead__tools">
                     <FollowButton discussionId={d.id} initial={following} postgame={v.game.status === "scheduled"} />
                     <ShareButtons path={discussionPath(d)} title={d.question} id={d.id} />
