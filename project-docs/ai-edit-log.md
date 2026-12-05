@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: shorter, full-width team poll
-Status: in progress
+Status: pushed in fee97df
 - `masthead.css`: removed the 880px cap on the featured poll body, so the poll fills the card.
 - `polish.css`: from 641px up, team cards lie flat (radio, 56px logo, name over record), 88px tall instead of
   140+; phones keep the stacked card (min 120px). Results no longer capped at 640px. Same on discussion pages.
