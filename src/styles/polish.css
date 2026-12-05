@@ -102,7 +102,23 @@
 .fp-result:not(.is-lead) .fp-result__row strong { font-weight: 600; color: var(--es-ink-2); }
 .fp-vote__closed { display: inline-flex; align-items: center; gap: var(--es-space-2); margin: 0; }
 @media (max-width: 380px) { .fp-vote__teams { gap: var(--es-space-2); } .fp-vote__opt--team .fp-vote__name { overflow-wrap: anywhere; } }
-.fp-vote .fp-vote-results { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-auto-columns: auto; max-width: 640px; }
+/* From tablet up, team cards lie flat: radio, logo, then name over record. Half the height, full width. */
+@media (min-width: 641px) {
+  .fp-vote__opt--team {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center;
+    column-gap: var(--es-space-4); row-gap: 2px; text-align: left;
+    min-height: 88px; padding: var(--es-space-3) var(--es-space-5) var(--es-space-3) calc(var(--es-space-4) + 22px + var(--es-space-4));
+  }
+  .fp-vote__opt--team .fp-vote__dot { top: 50%; left: var(--es-space-4); transform: translateY(-50%); }
+  .fp-vote__opt--team .fp-vote__logo { grid-row: 1 / span 2; margin: 0; }
+  .fp-vote__opt.fp-vote__opt--team .fp-vote__logo { width: 56px; height: 56px; }
+  .fp-vote__opt--team .fp-vote__name, .fp-vote__opt--team .fp-vote__rec { grid-column: 2; }
+  .fp-vote__opt--team .fp-vote__name { align-self: end; }
+  .fp-vote__opt--team .fp-vote__rec { align-self: start; }
+  .fp-vote__opt--team .fp-vote__was { top: 50%; transform: translateY(-50%); right: var(--es-space-4); }
+}
+@media (max-width: 640px) { .fp-vote__opt--team { min-height: 120px; padding-block: var(--es-space-4); } }
+.fp-vote .fp-vote-results { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-auto-columns: auto; }
 
 /* ───── Discussion previews: the question is the row's one link (the whole row is its target) ───── */
 .fp-disc-row { position: relative; grid-template-columns: minmax(0, 1fr) auto; }

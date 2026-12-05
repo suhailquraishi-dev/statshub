@@ -262,8 +262,6 @@
 }
 @media (min-width: 1024px) {
   .fp-spot { padding: var(--es-space-6) var(--es-space-8); }
-  .fp-spot--debate .fp-spot__body, .fp-spot--question .fp-spot__body { max-width: 880px; }
-  .fp-spot--question .fp-spot__body { max-width: 880px; }
   .fp-spot.has-aside { grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: var(--es-space-12); }
   .fp-spot--matchup .fp-spot__title { font-size: var(--fp-text-3xl); }
   .fp-spot__num { font-size: var(--fp-text-3xl); }
