@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: ES stories on the globe, players in the hero, ESPN logos, lockup spacing (branch suhail/es-content)
-Status: committed, not pushed.
+Status: pushed in 952679d.
 What and why: Suhail said home looked bland and asked for player data with photos, the globe to carry EssentiallySports stories (to send traffic there) and look cleaner, all logos from ESPN, and the Fan Pulse lockup's uneven padding fixed.
 - Lockup: padding measured in the browser so the capitals sit with equal space on all four sides at 112/44/30px (was 17/13/10/21 at masthead size).
 - Logos: `espnLogo()` in `es/map.ts` (ESPN codes LAR, WSH), used for every real club; NFL.com logo only as fallback. Tests updated.
