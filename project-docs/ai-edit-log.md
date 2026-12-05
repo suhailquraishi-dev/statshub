@@ -17,6 +17,8 @@ Status: pushed in 9428b3f
 - Favorite team: "Your team" / "Choose your favorite NFL team" / "Choose team" before choosing; "View team" /
   "Change team" after; searchable picker with a no-match message.
 - QA: typecheck, npm test (112 passed, 1 skipped), build, demo `npm run qa` No issues found, picker search checked.
+- Follow-up 015b957: live discussions page showed "No open questions" on a fresh server instance (only home created
+  the week's questions). The discussions and matchup pages now call `ensureWeekQuestions()` too; checked live: 13 open.
 
 ## 2026-12-05 — Suhail: voting states finished, embed on the shared poll (branch suhail/voting-states)
 Status: pushed in 165cfe9
