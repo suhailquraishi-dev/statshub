@@ -363,3 +363,13 @@
 @media (max-width: 640px) { .fp-home .fp-layout .fp-section-title:not(.fp-section-title--sm) { font-size: var(--fp-text-xl); } }
 .fp-disc-card__talk { display: inline-flex; align-items: center; gap: 6px; }
 .fp-disc-card__talk svg { flex: none; color: var(--es-ink-2); }
+
+/* Home rail (5 Dec 2026): Play, Standings and League leaders each sit in their own white card, like Your team. */
+.fp-home .fp-aside { gap: var(--es-space-5); align-content: start; }
+.fp-home .fp-aside > .fp-rail,
+.fp-home .fp-aside > .fp-rail:first-child {
+  padding: var(--es-space-5); border: 1px solid var(--es-line); border-top: 1px solid var(--es-line); border-radius: 12px; background: var(--es-surface, #fff);
+}
+.fp-home .fp-aside > .fp-rail > .fp-section-head, .fp-home .fp-aside > .fp-rail > .fp-section-title { margin-bottom: var(--es-space-3); }
+.fp-home .fp-aside .fp-acts__list > .fp-act:last-child, .fp-home .fp-aside .fp-leaders { padding-bottom: 0; margin-bottom: 0; }
+.fp-home .fp-aside .fp-rail__more { margin-top: var(--es-space-3); }

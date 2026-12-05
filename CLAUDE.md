@@ -46,6 +46,7 @@ unverified.
   `AUTO_QUESTIONS=off` disables). Posted as a stat-signal question (`source: "signal"`, `signalId: winner-<gameId>`),
   published without editor review (Suhail's call), no seeded votes or comments; the discussion page says it was
   written by FanPulse. Editors can still feature, lock or archive.
+- Home rail modules (Play, Standings, League leaders) are white cards like Your team (Suhail, 5 Dec).
 - Featured pick: editor-featured first, then most votes + comments, then the game between the best records.
 - Home analytics: `client/HomeTracker.tsx` sends `home_cta_clicked` (section from `data-track-section`, name from
   `data-track` or the path); `Poll` sends `poll_vote_started`; `page_viewed` carries `returning` and `visits`

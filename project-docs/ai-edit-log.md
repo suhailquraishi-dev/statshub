@@ -2,6 +2,11 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: home rail modules in cards (branch suhail/fan-first-home)
+Status: in progress
+- Play, Standings and League leaders on the home page each sit in a white card (1px line, 12px radius, 20px
+  padding, 20px apart), like Your team. CSS only (`masthead.css`, end). Real-data layout QA on home: 0 issues.
+
 ## 2026-12-05 — Suhail: fan-first home page (branch suhail/fan-first-home)
 Status: pushed in 6b368e9
 - Homepage positioning brief: "Where Fans Have Their Say" intro under the ticker; the featured card is now white
