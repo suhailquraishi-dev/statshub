@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: spacing and alignment audit across the site (branch suhail/spacing-audit)
-Status: committed, not pushed.
+Status: pushed in b0903d3 (merged into suhail/es-content; globe Pause button also given its own pill there).
 What and why: Suhail asked to check the whole site for uneven spacing, padding and misalignment. Every page (home, discussions, a thread, matchups, a matchup, a final, teams, a team, standings, Daily Huddle, Sunday Six, Play, verdicts, glossary, account, sign-in, privacy, 404) measured at 390 / 768 / 1024 / 1440 with getBoundingClientRect and glyph-ink pixel checks, header menus open. Built on `suhail/es-content` (lockup fix). CSS only (`app.css`, `pages.css`, `masthead.css` lockup rules); no copy, colour, font or structure changes.
 - Lockup: Fan Pulse capitals now have equal space on all four sides of the grey block at the header (30px and 25px) and footer (44px) sizes, measured at 1x, 2x and 3x (e.g. phone header was top 2.6 / bottom 4.8px, now 3.7 / 3.7).
 - Phone and tablet header: opening the menu no longer shrinks the first row from 60 to 44px (buttons were touching the top edge).
