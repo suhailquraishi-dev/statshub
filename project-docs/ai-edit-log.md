@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: auto questions spread across themes
-Status: in progress
+Status: pushed in cca85b4
 - `autoquestions.ts`: each game looks at its six widest real gaps and takes the first whose theme (defense,
   turnovers, passing, ground game, money downs) this week has used fewer than 2 times (`THEME_CAP`); none left
   gives the upset or winner question. "Can the X upset the Y?" capped at 3 a week (`UPSET_CAP`), then "Who wins".
