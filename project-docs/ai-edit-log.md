@@ -2,6 +2,11 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: browser tab icon is the ES mark (branch suhail/tab-icon)
+Status: committed, not pushed.
+What and why: Suhail asked for the old pulse logo to go everywhere; the tab icon was the last place it showed. `src/app/icon.svg` is now the ES mark from `public/brand/es-mark.svg`, centred on a square in the same blue. No other change.
+Tests: `npm run build`; the icon rendered to a PNG and looked at by eye. Not checked: how each browser shows it at 16px in a real tab.
+
 ## 2026-12-05 — Suhail: visual refinement across the site, navy home hero, league globe (branch suhail/fanpulse-visual)
 Status: pushed in 2613dc4.
 What and why: Suhail's brief "Advanced Visual Design Refinement" (premium sports editorial look, fewer boxes, top navigation kept) and his request for a draggable 3D globe of league highlights, placed above the footer. Spec in `project-docs/visual-refinement-spec-2026-12.md`. Two subagents did the design pass in separate worktrees (A: tokens, header, home; B: inner pages); the globe and the merge are mine.
