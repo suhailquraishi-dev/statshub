@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: header tools and home nav alignment (branch suhail/fan-first-home)
-Status: in progress
+Status: pushed in ed4f333
 - Home header (no lockup there): the links start at the left edge, their text in line with the masthead logo
   (`.fp-header--home`, from 1024px). The tools stay at the right.
 - Text size is now two buttons, A− and A+ (`client/TextSize.tsx`), stepping Standard / Large / Extra large, with the
