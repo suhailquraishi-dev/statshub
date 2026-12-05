@@ -16,7 +16,7 @@ export type NavKey = "home" | "editor" | "verdicts" | "daily" | "picks" | "accou
 export function SiteHeader({ user, current, gameId, masthead }: { user: User | null; current?: NavKey; gameId?: string; masthead?: boolean }) {
   return (
     <>
-    <header className="fp-header">
+    <header className={`fp-header${masthead ? " fp-header--home" : ""}`}>
       <div className="fp-container fp-header__row">
         {/* Home carries the brand in its masthead, so the header shows none there. */}
         {!masthead && (

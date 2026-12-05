@@ -63,7 +63,7 @@ export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger prim
     <>
       <button type="button" className={cta && !mine ? "fp-btn fp-btn--primary" : "fp-btn fp-btn--sm fp-myteam-btn"} onClick={open} aria-haspopup="dialog">
         {cta && !mine ? <>{cta}</> : mine ? (
-          <><TeamLogo team={mine.team} size="xs" /><span className="sr-only">My team: </span>{mine.team.name}</>
+          <><span className="fp-myteam-btn__k">Your team</span><TeamLogo team={mine.team} size="xs" />{mine.team.name}</>
         ) : <>Pick your team</>}
         <Chevron direction="down" />
       </button>

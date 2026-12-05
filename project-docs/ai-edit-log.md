@@ -2,6 +2,15 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: header tools and home nav alignment (branch suhail/fan-first-home)
+Status: in progress
+- Home header (no lockup there): the links start at the left edge, their text in line with the masthead logo
+  (`.fp-header--home`, from 1024px). The tools stay at the right.
+- Text size is now two buttons, A− and A+ (`client/TextSize.tsx`), stepping Standard / Large / Extra large, with the
+  size announced; names include the visible text (axe label-in-name).
+- The team button reads "YOUR TEAM [logo] Falcons" once a team is chosen; Sign in has the sign-in icon.
+- Layout QA (real data) on home and standings: 0 issues. Checked 1440/1100/1024 and the phone menu.
+
 ## 2026-12-05 — Suhail: home rail modules in cards (branch suhail/fan-first-home)
 Status: pushed in cbfd8cc
 - Play, Standings and League leaders on the home page each sit in a white card (1px line, 12px radius, 20px

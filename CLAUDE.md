@@ -47,6 +47,8 @@ unverified.
   published without editor review (Suhail's call), no seeded votes or comments; the discussion page says it was
   written by FanPulse. Editors can still feature, lock or archive.
 - Home rail modules (Play, Standings, League leaders) are white cards like Your team (Suhail, 5 Dec).
+- Header tools (5 Dec): A− / A+ text size buttons (no menu), "YOUR TEAM" label on the team button, Sign in with
+  its icon. On home the nav links start at the left content edge, in line with the masthead logo.
 - Featured pick: editor-featured first, then most votes + comments, then the game between the best records.
 - Home analytics: `client/HomeTracker.tsx` sends `home_cta_clicked` (section from `data-track-section`, name from
   `data-track` or the path); `Poll` sends `poll_vote_started`; `page_viewed` carries `returning` and `visits`

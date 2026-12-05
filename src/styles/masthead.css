@@ -373,3 +373,23 @@
 .fp-home .fp-aside > .fp-rail > .fp-section-head, .fp-home .fp-aside > .fp-rail > .fp-section-title { margin-bottom: var(--es-space-3); }
 .fp-home .fp-aside .fp-acts__list > .fp-act:last-child, .fp-home .fp-aside .fp-leaders { padding-bottom: 0; margin-bottom: 0; }
 .fp-home .fp-aside .fp-rail__more { margin-top: var(--es-space-3); }
+
+/* Home header (5 Dec 2026): no lockup there, so the links start at the left edge, their text lined up with the
+   masthead logo (the links have 12px side padding), and the tools stay at the right. */
+@media (min-width: 1024px) {
+  .fp-header--home .fp-nav { margin-left: calc(-1 * var(--es-space-3)); margin-right: 0; }
+  .fp-header--home .fp-header__tools { margin-left: auto; }
+}
+
+/* Header tools (5 Dec 2026): A− / A+ text size buttons, and "Your team" marked on the team button. */
+.fp-textsize { display: inline-flex; align-items: center; gap: 2px; }
+.fp-textsize__btn {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 6px; border: 0; border-radius: var(--es-radius-control); white-space: nowrap;
+  background: none; color: var(--es-ink-2); font: inherit; font-weight: 700; font-size: var(--fp-text-md); line-height: 1; cursor: pointer;
+}
+.fp-textsize__btn--up { font-size: var(--fp-text-lg); }
+.fp-textsize__sign { margin-left: 1px; font-size: .8em; }
+.fp-textsize__btn:hover:not(:disabled) { color: var(--es-ink); background: var(--es-sunk); }
+.fp-textsize__btn:disabled { color: var(--es-ink-3); opacity: .55; cursor: default; }
+@media (max-width: 1023px) { .fp-textsize__btn { min-width: 44px; min-height: 44px; } }
+.fp-myteam-btn__k { font-size: var(--fp-text-xs); font-weight: 600; color: var(--es-ink-2); text-transform: uppercase; letter-spacing: .04em; }
