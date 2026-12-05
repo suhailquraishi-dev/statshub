@@ -2,6 +2,16 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: auto questions spread across themes
+Status: in progress
+- `autoquestions.ts`: each game looks at its six widest real gaps and takes the first whose theme (defense,
+  turnovers, passing, ground game, money downs) this week has used fewer than 2 times (`THEME_CAP`); none left
+  gives the upset or winner question. "Can the X upset the Y?" capped at 3 a week (`UPSET_CAP`), then "Who wins".
+  Themes already posted this week are counted from their wording. Existing questions are not rewritten (their
+  links include the question).
+- Local real-data run for week 13: 4 who-wins, 3 upsets, 2 each of money downs, defense, turnovers (was 7 of 13
+  "turnover battle" live). Tests: theme cap, fallback, week-level cap check; 113 passed, 1 skipped.
+
 ## 2026-12-05 — Suhail: discussions, matchup, Sunday Six and team copy (brief §13–18, branch suhail/voting-states)
 Status: pushed in 9428b3f
 - Discussion previews: compact kicker (logos, "Away at Home · day/Final"), the question as the row's one link (whole

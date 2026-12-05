@@ -3,7 +3,7 @@ import { demoProvider } from "@/lib/data/demo-provider";
 import { setProviderForTests, type StatsProvider } from "@/lib/data/provider";
 import type { Game, Team } from "@/lib/data/types";
 import { listDiscussions, pollResults, resetDB } from "@/lib/store/store";
-import { ensureWeekQuestions, openGames, questionFor, signalIdFor, winnerContext, winnerQuestion } from "@/lib/server/autoquestions";
+import { ensureWeekQuestions, openGames, pickGap, questionFor, signalIdFor, THEME_CAP, themeOfQuestion, UPSET_CAP, winnerContext, winnerQuestion } from "@/lib/server/autoquestions";
 
 beforeEach(async () => { await resetDB(); setProviderForTests(null); });
 afterEach(() => setProviderForTests(null));
@@ -37,6 +37,16 @@ describe("auto 'who wins' questions", () => {
     expect(questionFor(team("Giants", 3, 8), team("49ers", 10, 1), "pts_allowed_pg")).toBe("Can the Giants upset the 49ers?");
   });
 
+  it("spreads themes: skips a theme already used THEME_CAP times this week, falls back to the winner question", () => {
+    const gaps = [{ code: "turnover_diff" }, { code: "pts_pg" }, { code: "rush_yds_pg" }];
+    expect(pickGap(gaps, new Map())?.code).toBe("turnover_diff");
+    expect(pickGap(gaps, new Map([["turnovers", THEME_CAP]]))?.code).toBe("rush_yds_pg");
+    expect(pickGap(gaps, new Map([["turnovers", THEME_CAP], ["ground", THEME_CAP]]))).toBeUndefined();
+    expect(themeOfQuestion("Who wins the turnover battle: the A or the B?")).toBe("turnovers");
+    expect(themeOfQuestion("Can the A upset the B?")).toBe("upset");
+    expect(themeOfQuestion("Who wins: A or B?")).toBeUndefined();
+  });
+
   it("states records and one real gap, nothing else", () => {
     const a = team("Giants", 7, 3, 1), h = team("49ers", 10, 1);
     expect(winnerContext(a, h)).toBe("The Giants are 7-3-1 and the 49ers are 10-1 this season.");
@@ -55,6 +65,9 @@ describe("auto 'who wins' questions", () => {
     const auto = (await listDiscussions()).filter((d) => d.signalId?.startsWith("winner-"));
     expect(auto).toHaveLength(games.length);
     expect((await listDiscussions()).length).toBe(before + games.length);
+    const counts = new Map<string, number>();
+    for (const d of auto) { const t = themeOfQuestion(d.question); if (t) counts.set(t, (counts.get(t) ?? 0) + 1); }
+    for (const [t, n] of counts) expect(n).toBeLessThanOrEqual(t === "upset" ? UPSET_CAP : THEME_CAP);
     for (const d of auto) {
       expect(d.status).toBe("published");
       expect(d.source).toBe("signal");
