@@ -8,6 +8,7 @@ import { DiscussionCardView } from "@/components/DiscussionCard";
 import { VerdictCardView } from "@/components/VerdictCard";
 import { Chevron } from "@/components/Chevron";
 import { PageView } from "@/components/client/PageView";
+import { ensureWeekQuestions } from "@/lib/server/autoquestions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Fan discussions", alternates: { canonical: "/fanpulse/nfl/discussions" } };
@@ -15,6 +16,8 @@ export const metadata: Metadata = { title: "Fan discussions", alternates: { cano
 export default async function DiscussionsPage() {
   await ensureStats();
   const user = await currentUser();
+  // Same as home: a fresh server instance creates this week's questions before listing them.
+  await ensureWeekQuestions();
   const [cards, verdicts] = await Promise.all([rankedDiscussions(user?.id), verdictCards(user?.id, 2)]);
   const open = cards.filter((c) => c.discussion.status !== "locked");
   const closed = cards.filter((c) => c.discussion.status === "locked");

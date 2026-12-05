@@ -10,6 +10,7 @@ import { MatchHero } from "@/components/MatchHero";
 import { AdSlot, RelatedCoverage } from "@/components/Misc";
 import { Crest, day } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
+import { ensureWeekQuestions } from "@/lib/server/autoquestions";
 import { AllStats, GameStats, KeyNumbers, PeriodProvider, PlayerSpotlight } from "@/components/client/Stats";
 import { StatsBar } from "@/components/client/StatsBar";
 import { ReportCardBlock } from "@/components/client/ReportCard";
@@ -47,6 +48,7 @@ export default async function MatchupPage({ params }: Params) {
   const v = matchupView(gameId);
   if (!v) notFound();
   const user = await currentUser();
+  await ensureWeekQuestions();
   const { game, home, away } = v;
   const cards = await discussionCards({ gameId, viewerId: user?.id });
   const featured = cards.find((c) => c.discussion.featured) ?? cards[0];
