@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: fan-first home page (branch suhail/fan-first-home)
-Status: in progress
+Status: pushed in 6b368e9
 - Homepage positioning brief: "Where Fans Have Their Say" intro under the ticker; the featured card is now white
   and starts a vote (factual line, vote first, real counts, Join discussion / Compare teams); new "What fans are
   talking about" section; Your team says "Follow your team" with a primary "Choose your team" button until chosen;
