@@ -104,7 +104,7 @@ export function gameId(g: Pick<RawGame, "season" | "week" | "home" | "away">): s
 
 /* ───── Teams and games ───── */
 
-/** Team logos are shown only from the league's own image host. Any other address falls back to the drawn monogram. */
+/** Fallback for a club ESPN has no logo for: the feed's logo, only from the league's own image host. Anything else falls back to the drawn monogram. */
 const LOGO_HOSTS = new Set(["static.www.nfl.com"]);
 export function trustedLogo(url?: string | null): string | undefined {
   if (!url) return undefined;
@@ -116,6 +116,18 @@ export function trustedLogo(url?: string | null): string | undefined {
   }
 }
 
+/**
+ * ESPN's team logo for an NFL abbreviation (resized by ESPN's own image service, 160px square), or undefined
+ * for an abbreviation that is not one of the 32 clubs. ESPN uses LAR and WSH where the stats feed may say LA and WAS.
+ */
+const ESPN_CODE: Record<string, string> = { LA: "lar", LAR: "lar", WAS: "wsh", WSH: "wsh", JAC: "jax" };
+const NFL_ABBRS = new Set("ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LV LAC LAR MIA MIN NE NO NYG NYJ PHI PIT SF SEA TB TEN WSH".split(" "));
+export function espnLogo(abbr: string): string | undefined {
+  const code = ESPN_CODE[abbr.toUpperCase()] ?? abbr.toLowerCase();
+  if (!NFL_ABBRS.has(code.toUpperCase())) return undefined;
+  return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${code}.png&w=160&h=160`;
+}
+
 export function mapTeam(t: RawTeam, record: { w: number; l: number; t: number }): Team {
   const colors = (t.colors ?? []).filter((c) => /^#[0-9a-f]{6}$/i.test(c));
   return {
@@ -125,7 +137,7 @@ export function mapTeam(t: RawTeam, record: { w: number; l: number; t: number })
     name: t.name,
     abbr: t.abbr,
     colors: [colors[0] ?? "#1f2126", colors[1] ?? "#ffffff"],
-    logoUrl: trustedLogo(t.logo),
+    logoUrl: espnLogo(t.abbr) ?? trustedLogo(t.logo),
     record,
   };
 }

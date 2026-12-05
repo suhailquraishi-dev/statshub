@@ -3,6 +3,8 @@ import type { Team } from "@/lib/data/types";
 import { teamSpot } from "@/lib/geo/cities";
 import { etFormatter } from "@/lib/time";
 import { discussionPath, matchupPath, type DiscussionCard } from "./view";
+import { espnLogo } from "@/lib/data/es/map";
+import { esStories, type EsStory } from "@/lib/news/es";
 
 export interface Highlight {
   id: string;
@@ -12,6 +14,8 @@ export interface Highlight {
   text: string;
   /** Official headshot from the stats provider, for player items that have one. */
   imageUrl?: string;
+  /** An EssentiallySports story: its lead photo, its publish time, and `href` goes to essentiallysports.com. */
+  story?: { photo?: string; published: string; ago: string };
   href: string;
   lon: number;
   lat: number;
@@ -26,7 +30,50 @@ const LEADER_WORDS: Record<string, string> = {
  * The few things most worth knowing around the league right now, each tied to a team's home on the globe.
  * Every item is read from the stats provider or from real fan activity; a kind with nothing to show is left out.
  */
-export function leagueHighlights(discussions: DiscussionCard[], max = 6): Highlight[] {
+export async function leagueHighlights(discussions: DiscussionCard[], max = 6): Promise<Highlight[]> {
+  const stats = statHighlights(discussions, max);
+  const stories = storyHighlights(await esStories());
+  // EssentiallySports stories lead (up to four, one per club first); stats fill the rest.
+  const picked = spread(stories).slice(0, Math.min(4, max));
+  return spread([...picked, ...stats]).slice(0, max);
+}
+
+/** One item per team first, so the callouts spread over the map; then the rest in order. */
+function spread(list: Highlight[]): Highlight[] {
+  const seen = new Set<string>();
+  const first = list.filter((h) => (seen.has(h.team.id) ? false : (seen.add(h.team.id), true)));
+  return [...first, ...list.filter((h) => !first.includes(h))];
+}
+
+/** "12 min ago", "3 hr ago", "2 days ago". */
+function since(iso: string, now: number) {
+  const mins = Math.max(0, Math.round((now - Date.parse(iso)) / 60000));
+  if (mins < 60) return mins < 1 ? "just now" : `${mins} min ago`;
+  const h = Math.floor(mins / 60);
+  if (h < 24) return `${h} hr ago`;
+  const d = Math.floor(h / 24);
+  return `${d} day${d === 1 ? "" : "s"} ago`;
+}
+
+/** Stories from the EssentiallySports NFL feed, placed at their club's home city. */
+export function storyHighlights(stories: EsStory[]): Highlight[] {
+  const p = getProvider();
+  const teams = p.teams();
+  const ids = teams.map((t) => t.id);
+  const alias: Record<string, string[]> = { LAR: ["lar", "la"], WSH: ["wsh", "was"], JAX: ["jax", "jac"] };
+  const now = Date.now();
+  return stories.map((s) => {
+    const keys = alias[s.team.abbr] ?? [s.team.abbr.toLowerCase()];
+    const known = p.isDemo ? undefined : teams.find((t) => keys.includes(t.id));
+    const team = known
+      ? { id: known.id, abbr: known.abbr, city: known.city, name: known.name, colors: known.colors, logoUrl: known.logoUrl }
+      : { id: keys[0], abbr: s.team.abbr, city: s.team.city, name: s.team.name, colors: ["#1746A2", "#ffffff"] as [string, string], logoUrl: espnLogo(s.team.abbr) };
+    const [lon, lat] = teamSpot(keys[0], ids);
+    return { id: s.id, kind: s.team.name, team, text: s.title, href: s.href, lon, lat, story: { photo: s.imageUrl, published: s.published, ago: s.published ? since(s.published, now) : "" } };
+  });
+}
+
+function statHighlights(discussions: DiscussionCard[], max: number): Highlight[] {
   const p = getProvider();
   const teams = p.teams();
   const ids = teams.map((t) => t.id);
@@ -91,9 +138,5 @@ export function leagueHighlights(discussions: DiscussionCard[], max = 6): Highli
     add("win", "Biggest win this week", w, `The ${w.name} beat the ${l.name} ${hi}-${lo}.`, matchupPath(blowout.id));
   }
 
-  // One item per team first, so the callouts spread over the map; then fill up to the limit.
-  const seen = new Set<string>();
-  const first = out.filter((h) => (seen.has(h.team.id) ? false : (seen.add(h.team.id), true)));
-  const rest = out.filter((h) => !first.includes(h));
-  return [...first, ...rest].slice(0, max);
+  return spread(out).slice(0, max);
 }

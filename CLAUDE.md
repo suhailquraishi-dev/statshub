@@ -48,8 +48,16 @@ Spec: `project-docs/visual-refinement-spec-2026-12.md`.
   `.fp-spot` the tokens are remapped to on-navy values. The hero is the only dark band.
 - Inner pages carry `fp-inner` on `<main>`; their styles are in `src/styles/pages.css`.
 - Home ends with "Around the league" (`components/AroundLeague.tsx`, `client/Globe.tsx`, `styles/globe.css`):
-  a canvas globe with callouts built by `lib/server/highlights.ts` from provider data and real fan activity
-  only. Land outlines in `lib/geo/land.ts` are hand-drawn and approximate. No raw `<svg>` in it.
+  a canvas globe with callouts built by `lib/server/highlights.ts`. Up to four callouts are the latest
+  EssentiallySports NFL stories (`lib/news/es.ts`, the site's public NFL RSS feed, cached 15 min, links carry
+  `utm_source=fanpulse`, photos only from `image-cdn.essentiallysports.com`, `ES_NEWS=off` disables it); the rest
+  come from provider data and real fan activity. Land outlines in `lib/geo/land.ts` are hand-drawn and
+  approximate. No raw `<svg>` in it.
+- Team logos for the 32 real clubs come from ESPN (`espnLogo` in `lib/data/es/map.ts`, ESPN's resized
+  160px image); the feed's NFL.com logo is only a fallback. Demo teams keep their drawn emblems.
+- The home hero shows "Players to watch" for its game (`lib/server/players.ts`, `HeroPlayers` in `Hero.tsx`):
+  each team's QB and top skill player with two season numbers. Headshot per player where the provider has one,
+  else the club logo in the same circle (an exception to the all-or-none headshot rule for lists).
 - `?hero=matchup|question|none` on home is a QA-only switch (off in production unless `FANPULSE_QA_ROUTES=1`).
 - Stack: Next.js 15 (App Router) + React 19 + TypeScript. Stay on Next 15.5.x: Next 16.4.6 threw an
   intermittent hydration error (#418) on every page, even a bare one, after a second full page load.
@@ -151,9 +159,8 @@ Spec: `project-docs/visual-refinement-spec-2026-12.md`.
   discussion and Sunday Six pages use the same open layout as home: headings on a 2px ink rule (`fp-ruled`), rail
   modules (`fp-rail`), no breadcrumbs, a card only for the vote, a form or the report card. Empty modules are left
   out; a page-level empty state is one line and one link (`fp-quiet`).
-- Team logos come from the stats provider and are shown only when the address is on the league's own image host
-  (`trustedLogo` in `src/lib/data/es/map.ts`, currently `static.www.nfl.com`). Anything else falls back to the
-  drawn monogram. Add a host there only after checking who runs it.
+- Team logos come from ESPN for the 32 clubs (see the 5 Dec note above); otherwise the provider's logo, shown
+  only from the league's own image host (`trustedLogo`, `static.www.nfl.com`), else the drawn monogram.
 - Team colour: logos, plus the 3px band on a team page header (`--team`). Nowhere else.
 
 ## Checks before asking to push

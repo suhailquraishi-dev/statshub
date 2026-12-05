@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import type { WatchPlayer } from "@/lib/server/players";
+import { PlayerAvatar } from "./client/PlayerAvatar";
+import { TeamLogo } from "./TeamLogo";
 
 /**
  * The home page's featured block: one navy panel, one headline (the page h1), one primary action.
@@ -13,7 +16,7 @@ import type { ReactNode } from "react";
  */
 export type HeroVariant = "debate" | "matchup" | "question";
 
-export function Hero({ variant, titleId, kicker, title, meta, aside, children }: {
+export function Hero({ variant, titleId, kicker, title, meta, aside, players, children }: {
   variant: HeroVariant;
   titleId: string;
   /** Small line above the headline: what this is, and the game it belongs to. */
@@ -26,9 +29,11 @@ export function Hero({ variant, titleId, kicker, title, meta, aside, children }:
   aside?: ReactNode;
   /** The vote, or the one action. */
   children?: ReactNode;
+  /** Full-width row under everything: the game's players to watch. */
+  players?: ReactNode;
 }) {
   return (
-    <section className={`fp-spot fp-spot--${variant}${aside ? " has-aside" : ""}`} aria-labelledby={titleId}>
+    <section className={`fp-spot fp-spot--${variant}${aside ? " has-aside" : ""}${players ? " has-players" : ""}`} aria-labelledby={titleId}>
       <div className="fp-spot__body">
         {kicker && <div className="fp-spot__kicker">{kicker}</div>}
         <h1 id={titleId} className="fp-spot__title">{title}</h1>
@@ -36,6 +41,7 @@ export function Hero({ variant, titleId, kicker, title, meta, aside, children }:
         {children && <div className="fp-spot__act">{children}</div>}
       </div>
       {aside && <div className="fp-spot__aside">{aside}</div>}
+      {players}
     </section>
   );
 }
@@ -61,5 +67,38 @@ export function HeroNumbers({ rows, away, home }: { rows: HeroNumber[]; away: { 
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Players to watch, under the hero: headshot with the club logo, name, position and team, and two season
+ * numbers. Away team's players first. Every number is from the provider; nothing shows without data.
+ */
+export function HeroPlayers({ players }: { players: WatchPlayer[] }) {
+  if (players.length < 2) return null;
+  // Each player's headshot where the provider has one; otherwise the club logo in the same circle.
+  return (
+    <div className="fp-spot__players">
+      <h2 className="fp-spot__label fp-spot__players-h">Players to watch <span>Season numbers</span></h2>
+      <ul>
+        {players.map(({ player, team, stats }) => (
+          <li key={player.id} className="fp-spot__player">
+            <span className={`fp-spot__head${player.imageUrl ? "" : " is-logo"}`}>
+              <PlayerAvatar name={player.name} imageUrl={player.imageUrl} team={team} />
+              {player.imageUrl && <TeamLogo team={team} size="xs" />}
+            </span>
+            <span className="fp-spot__who-is">
+              <b>{player.name}</b>
+              <span>{player.position} · {team.abbr}</span>
+            </span>
+            <span className="fp-spot__pstats">
+              {stats.map((st) => (
+                <span key={st.code}><b>{st.value}</b> <span>{st.label}</span></span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

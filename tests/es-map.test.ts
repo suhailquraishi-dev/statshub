@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  espnLogo,
   completedFor, currentWeek, gameId, headToHead, imageMap, mapPlayer, mapGame, mapLeaders, mapStandings, mapTeam, nextGameFor, recentResults, parseSeason, passerRating, pickSpotlight, playerValues,
   teamBoxValues, teamSeasonValues, teamValuesFromScores, type RawBoxscore, type RawGame, type RawPlayerStats,
 } from "@/lib/data/es/map";
@@ -28,13 +29,20 @@ describe("ES Stats mapping: seasons, teams, games", () => {
     expect(upcoming.score).toBeUndefined();
   });
 
-  it("uses the provider logo and falls back on bad colours", () => {
+  it("team logos come from ESPN, with ESPN's codes for the Rams and Commanders", () => {
+    expect(espnLogo("KC")).toBe("https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/kc.png&w=160&h=160");
+    expect(espnLogo("LA")).toContain("/500/lar.png");
+    expect(espnLogo("WAS")).toContain("/500/wsh.png");
+    expect(espnLogo("ZZZ")).toBeUndefined();
+  });
+
+  it("uses the ESPN logo and falls back on bad colours", () => {
     const t = mapTeam({ team_id: 76, abbr: "ARI", city: "Arizona", name: "Cardinals", colors: ["#97233f", "nope"], logo: "https://static.www.nfl.com/league/api/clubs/logos/ARI.svg" }, { w: 1, l: 2, t: 0 });
     expect(t.id).toBe("ari");
-    expect(t.logoUrl).toBe("https://static.www.nfl.com/league/api/clubs/logos/ARI.svg");
+    expect(t.logoUrl).toBe("https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/ari.png&w=160&h=160");
     // Logos from any other host are dropped (the page draws a monogram instead).
     for (const logo of ["https://x/ARI.svg", "http://static.www.nfl.com/a.svg", "https://static.www.nfl.com.evil.io/a.svg", "nope", null]) {
-      expect(mapTeam({ team_id: 76, abbr: "ARI", city: "Arizona", name: "Cardinals", logo }, { w: 0, l: 0, t: 0 }).logoUrl).toBeUndefined();
+      expect(mapTeam({ team_id: 76, abbr: "XYZ", city: "Nowhere", name: "Test", logo }, { w: 0, l: 0, t: 0 }).logoUrl).toBeUndefined();
     }
     expect(t.colors).toEqual(["#97233f", "#ffffff"]);
   });

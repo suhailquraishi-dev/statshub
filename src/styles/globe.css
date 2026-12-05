@@ -1,68 +1,82 @@
 /* League globe (Dec 2026): a dotted, draggable globe with a callout for each league highlight. */
 .fp-globe {
-  --globe-ink: var(--es-ink, #182230);
-  --globe-line: var(--es-ink-3, #8a97a8);
+  --globe-ink: var(--fp-navy, #112B50);
+  --globe-action: var(--es-brand-text, #1746A2);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 320px);
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr) minmax(0, 340px);
   align-items: center;
-  min-height: 540px;
-  overflow: hidden;
+  min-height: 620px;
+  padding: var(--es-space-6) 0 var(--es-space-10);
 }
 .fp-globe__col { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--es-space-4); position: relative; z-index: 2; }
-/* Wide screens: the globe fills the stage behind the two columns of callouts. */
+.fp-globe__col--right { grid-column: 3; }
+/* Wide screens: the canvas spans the whole stage (for the leader lines); the globe sits between the columns. */
 .fp-globe__ball { position: absolute; inset: 0; }
 .fp-globe__canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .fp-globe__canvas[data-drag] { cursor: grabbing; }
 .fp-globe__pause {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2; min-width: 44px; min-height: 44px; padding: 0 var(--es-space-2);
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2; min-width: 44px; min-height: 44px; padding: 0 var(--es-space-3);
   border: 0; background: none; cursor: pointer; color: var(--es-ink-2); font: inherit; font-size: var(--fp-text-xs); font-weight: 500;
-  text-shadow: 0 0 6px #fff, 0 0 6px #fff, 0 0 6px #fff;
 }
 .fp-globe__pause:hover { color: var(--es-ink); text-decoration: underline; text-underline-offset: 3px; }
 
-/* Callouts float over the globe's edge, so they carry a soft shadow instead of a border. */
+/* Callouts: white cards with a hairline and a soft lift; the active one gets an action-blue edge. */
 .fp-globe__card {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--es-space-3);
-  min-height: 68px; padding: var(--es-space-3) var(--es-space-4);
+  padding: var(--es-space-3);
   background: var(--es-bg, #fff); border-radius: 12px;
-  box-shadow: 0 0 0 1px rgba(17, 43, 80, .08), 0 6px 18px -8px rgba(17, 43, 80, .22);
+  box-shadow: 0 0 0 1px var(--es-line, #dde3eb), 0 8px 20px -12px rgba(17, 43, 80, .28);
   color: var(--es-ink); text-decoration: none;
   transition: box-shadow 200ms ease;
 }
-.fp-globe__card.is-active, .fp-globe__card:hover { box-shadow: 0 0 0 1.5px var(--es-ink), 0 8px 22px -8px rgba(17, 43, 80, .3); }
+.fp-globe__card.is-active, .fp-globe__card:hover { box-shadow: 0 0 0 1.5px var(--es-brand-text, #1746A2), 0 10px 24px -12px rgba(17, 43, 80, .32); }
 .fp-globe__card:hover .fp-globe__text { text-decoration: underline; text-underline-offset: 3px; }
 .fp-globe__n {
-  display: none; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-  border: 1.5px solid var(--es-ink); font-size: var(--fp-text-xs); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1;
+  display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--fp-navy, #112B50); color: var(--fp-navy, #112B50);
+  font-size: var(--fp-text-xs); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1;
 }
-.fp-globe__card > .fp-logo { width: 44px; height: 44px; padding: 3px; object-fit: contain; }
-.fp-globe__face { position: relative; display: block; width: 44px; height: 44px; }
-.fp-globe__face .fp-avatar { width: 44px; height: 44px; }
-.fp-globe__face > .fp-logo { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; object-fit: contain; background: var(--es-bg, #fff); border-radius: 50%; padding: 1px; }
-.fp-globe__body { display: grid; gap: 2px; min-width: 0; }
-.fp-globe__kind { font-size: var(--fp-text-xs); font-weight: 500; color: var(--es-ink-2); }
+.fp-globe__card.is-active .fp-globe__n { background: var(--es-brand-text, #1746A2); border-color: var(--es-brand-text, #1746A2); color: #fff; }
+/* Story photo, player photo or club logo: the same 96x72 box on every card so the text columns line up. */
+.fp-globe__thumb { position: relative; display: grid; place-items: center; width: 96px; height: 72px; border-radius: 8px; background: var(--es-sunk, #f4f5f7); align-self: start; }
+.fp-globe__thumb > img:not(.fp-logo) { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.fp-globe__thumb--logo > .fp-logo { width: 48px; height: 48px; object-fit: contain; }
+.fp-globe__thumb--face .fp-avatar { width: 60px; height: 60px; }
+.fp-globe__thumb > .fp-logo--xs, .fp-globe__thumb--face > .fp-logo {
+  position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; object-fit: contain;
+  background: var(--es-bg, #fff); border-radius: 50%; padding: 2px; box-shadow: 0 0 0 1px var(--es-line, #dde3eb);
+}
+.fp-globe__body { display: grid; gap: 4px; min-width: 0; }
+.fp-globe__kind { font-size: var(--fp-text-xs); font-weight: 600; color: var(--es-ink-2); }
 .fp-globe__text { font-size: var(--fp-text-md); line-height: 1.35; font-weight: 600; }
+.fp-globe__card--story .fp-globe__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.fp-globe__src { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fp-text-xs); font-weight: 600; color: var(--es-brand-text, #1746A2); }
 
 /* The section that holds the globe: a full-width band just above the footer. */
 .fp-league { background: linear-gradient(180deg, var(--es-bg, #fff), var(--es-sunk, #f4f5f7)); border-top: 1px solid var(--es-line, #dde3eb); padding: var(--es-space-12) 0 0; }
-.fp-league__head { text-align: center; display: grid; gap: var(--es-space-2); justify-items: center; margin-bottom: var(--es-space-2); }
+.fp-league__head { text-align: center; display: grid; gap: var(--es-space-2); justify-items: center; margin-bottom: 0; }
 .fp-league__head h2 { margin: 0; font-family: var(--es-font-display); font-weight: 800; font-size: clamp(30px, 4vw, 44px); line-height: 1.05; letter-spacing: 0; color: var(--es-ink); }
 .fp-league__head p { margin: 0; color: var(--es-ink-2); font-size: var(--fp-text-md); }
 
 /* Below desktop width: a window onto the globe first, the callouts as a list under it, no leader lines
    (the numbers link the two). */
 @media (max-width: 999px) {
-  .fp-globe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--es-space-4); min-height: 0; overflow: visible; align-items: start; }
+  .fp-globe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--es-space-4); min-height: 0; padding: var(--es-space-4) 0 0; align-items: start; }
+  .fp-globe__col--right { grid-column: auto; }
   .fp-globe__ball { position: relative; inset: auto; grid-column: 1 / -1; order: -1; border-radius: 16px; overflow: hidden; background: var(--es-sunk, #eef1f5); }
   .fp-globe__canvas { height: auto; aspect-ratio: 1 / 0.72; max-height: 420px; }
   .fp-globe__pause { left: auto; right: var(--es-space-2); transform: none; }
+  .fp-globe__card { grid-template-columns: auto auto minmax(0, 1fr); }
   .fp-globe__n { display: inline-grid; }
-  .fp-globe__card { grid-template-columns: auto auto minmax(0, 1fr); box-shadow: 0 0 0 1px rgba(17, 43, 80, .1); }
   .fp-league { padding-bottom: var(--es-space-10); }
 }
-@media (max-width: 640px) { .fp-globe { grid-template-columns: minmax(0, 1fr); gap: var(--es-space-3); } .fp-globe__col { gap: var(--es-space-3); } }
+@media (max-width: 640px) {
+  .fp-globe { grid-template-columns: minmax(0, 1fr); gap: var(--es-space-3); }
+  .fp-globe__col { gap: var(--es-space-3); }
+  .fp-globe__thumb { width: 80px; height: 64px; }
+  .fp-globe__thumb--face .fp-avatar { width: 52px; height: 52px; }
+}
 @media (prefers-reduced-motion: reduce) { .fp-globe__pause { display: none; } .fp-globe__card { transition: none; } }
 
 /* The band is the last thing in the page body and meets the footer directly. */

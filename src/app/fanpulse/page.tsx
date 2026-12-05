@@ -12,12 +12,13 @@ import { AroundLeague } from "@/components/AroundLeague";
 import { Slate } from "@/components/GameRow";
 import { Chevron } from "@/components/Chevron";
 import { esGamesUrl } from "@/lib/time";
-import { Hero, HeroNumbers, type HeroNumber } from "@/components/Hero";
+import { Hero, HeroNumbers, HeroPlayers, type HeroNumber } from "@/components/Hero";
 import { Crest, kickoffBrief, record } from "@/components/Team";
 import { DiscussionCardView } from "@/components/DiscussionCard";
 import { AdSlot } from "@/components/Misc";
 import { PageView } from "@/components/client/PageView";
 import { Leaders, Standings, YourTeam, type StandingRow } from "@/components/client/Home";
+import { playersToWatch } from "@/lib/server/players";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
     note: r.metric.higherIsBetter ? leadCmp.periodLabel : `${leadCmp.periodLabel} · lower is better`,
   })) : [];
   const rest = discussions.filter((c) => c !== lead).slice(0, 4);
+  // Players to watch in the featured game (the debate's game, or the lead matchup).
+  const watchGame = lead?.game.status === "scheduled" ? lead.game.id : leadGame?.id;
+  // Player lines are loaded per team, so load the featured game's two teams first.
+  if (watchGame) await ensureStats({ gameId: watchGame });
+  const watchList = watchGame ? playersToWatch(watchGame) : [];
+  const watch = watchList.length >= 2 ? <HeroPlayers players={watchList} /> : undefined;
   // Matchups on the home page: the games still to play. Once the week is over, the whole week.
   const slate = upcoming.length > 0 ? upcoming : thisWeek;
   // Games with an open fan question: the matchup rows say so.
@@ -92,6 +99,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
                 <span className="fp-spot__when">{lead.game.status === "final" ? "Final" : lead.game.status === "postponed" ? "Postponed" : `${kickoffBrief(lead.game.kickoff)} ET`}</span>
               </>}
               title={lead.discussion.question}
+              players={watch}
               meta={<>
                 {lead.poll.total > 0 && <span className="fp-spot__votes">{lead.poll.total.toLocaleString("en-US")} vote{lead.poll.total === 1 ? "" : "s"}</span>}
                 {lead.comments > 0 && <span>{lead.comments.toLocaleString("en-US")} comment{lead.comments === 1 ? "" : "s"}</span>}
@@ -115,6 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               </>}
               meta={<span>{lv.away.abbr} {record(lv.away)} · {lv.home.abbr} {record(lv.home)}</span>}
               aside={leadTape.length > 0 ? <HeroNumbers rows={leadTape} away={lv.away} home={lv.home} /> : undefined}
+              players={watch}
             >
               <div className="fp-btn-row">
                 <Link href={matchupPath(leadGame.id)} className="fp-btn fp-btn--primary">Compare teams <Chevron /></Link>

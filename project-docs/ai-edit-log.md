@@ -2,6 +2,17 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: ES stories on the globe, players in the hero, ESPN logos, lockup spacing (branch suhail/es-content)
+Status: committed, not pushed.
+What and why: Suhail said home looked bland and asked for player data with photos, the globe to carry EssentiallySports stories (to send traffic there) and look cleaner, all logos from ESPN, and the Fan Pulse lockup's uneven padding fixed.
+- Lockup: padding measured in the browser so the capitals sit with equal space on all four sides at 112/44/30px (was 17/13/10/21 at masthead size).
+- Logos: `espnLogo()` in `es/map.ts` (ESPN codes LAR, WSH), used for every real club; NFL.com logo only as fallback. Tests updated.
+- Globe stories: `lib/news/es.ts` reads the ES NFL RSS feed (no dependency), keeps NFL stories with a club tag (the club named in the headline wins), ES links with UTM tags, ES-hosted photos only; empty on any error. Up to four story callouts, stats fill the rest. Tests in `tests/es-news.test.ts`.
+- Globe polish: whole sphere centred between the columns with a ground shadow, finer land dots on a faint ocean grid, club-logo markers that push apart when close (with a tick to the true city), quiet grey leader lines (blue when active), every card with the same 96x72 picture box and a footer link.
+- Hero: "Players to watch" row (QB plus top skill player per team, two season numbers each). The stats API has headshots for only some players (e.g. SF 2 of 3, NYG none), so photo where available and club logo otherwise.
+Tests: typecheck, 104 unit tests, build, real-data screenshots of hero and globe at 390/1100/1440 looked at by eye, full demo visual QA "No issues found" (after letting player names wrap on phones).
+Not checked: ES feed outages in production (falls back to stats callouts by design); photos for players the API has none for.
+
 ## 2026-12-05 — Suhail: home masthead restored (branch suhail/masthead-back)
 Status: pushed in 2f3a2a9.
 What and why: Suhail said the old masthead was right and asked for it back. `Masthead.tsx` and `client/TeamCluster.tsx` restored from 7343599 and shown on home between the header and the ticker (the header lockup is hidden there again, as before). The player art left the navy hero so it shows once. Masthead styles back in `masthead.css`.

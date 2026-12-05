@@ -62,3 +62,16 @@ export function landDots(step = 2): [number, number][] {
   }
   return dots;
 }
+
+/** `n` points spread evenly over the whole sphere (a Fibonacci lattice), as [lon, lat]. Drawn faintly for the sea. */
+export function oceanDots(n: number): [number, number][] {
+  const out: [number, number][] = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (2 * (i + 0.5)) / n;
+    const lat = (Math.asin(y) * 180) / Math.PI;
+    const lon = ((((i * golden * 180) / Math.PI) % 360) + 540) % 360 - 180;
+    out.push([lon, lat]);
+  }
+  return out;
+}
