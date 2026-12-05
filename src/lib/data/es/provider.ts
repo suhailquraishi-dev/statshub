@@ -5,6 +5,7 @@ import {
   playerValues, recordFrom, sumStats, TEAM_FIELDS, teamBoxValues, teamId, teamSeasonValues, teamValuesFromScores,
   type RawBoxscore, type RawGame, type RawLeaders, type RawPlayerInfo, type RawStanding, type RawPlayerStats, type RawSeason, type RawTeam, type RawTeamStats,
 } from "./map";
+import { espnRoster, normName } from "./espn";
 
 /**
  * ES Stats API adapter (es-stats.duckdns.org, MySportsFeeds-backed).
@@ -117,7 +118,7 @@ async function loadBase(): Promise<Base> {
     games,
     window,
     teamStats,
-    leaders: leaderRaw.map((x) => mapLeaders(x.raw, x.label, 5, leaderImages)),
+    leaders: await withEspnLeaders(leaderRaw.map((x) => mapLeaders(x.raw, x.label, 5, leaderImages)), teams),
   };
 }
 
@@ -136,21 +137,41 @@ export async function ensureEsData(): Promise<void> {
   }
 }
 
+/** Leader rows get ESPN's headshot where their club's ESPN roster has the name (the API has few photos). */
+async function withEspnLeaders(boards: Leaderboard[], teams: Team[]): Promise<Leaderboard[]> {
+  const abbrOf = new Map(teams.map((t) => [t.id, t.abbr]));
+  const abbrs = [...new Set(boards.flatMap((b) => b.rows.map((r) => abbrOf.get(r.teamId)).filter((a): a is string => !!a)))];
+  const rosters = new Map(await Promise.all(abbrs.map(async (a) => [a, await espnRoster(a)] as const)));
+  return boards.map((b) => ({
+    ...b,
+    rows: b.rows.map((r) => {
+      const img = rosters.get(abbrOf.get(r.teamId) ?? "")?.get(normName(r.playerName));
+      return img ? { ...r, imageUrl: img } : r;
+    }),
+  }));
+}
+
 async function loadTeam(b: Base, abbr: string): Promise<TeamExtras> {
   const recent = completedFor(b.rawGames, abbr).slice(0, 5);
-  const [playersRes, boxes] = await Promise.all([
+  const [playersRes, boxes, espn] = await Promise.all([
     call<RawPlayerStats[]>(`/v1/${LEAGUE}/player-stats?team=${abbr}&fields=${PLAYER_FIELDS.join(",")}`),
     // The API keeps box scores only from 2026-11-08 on (MySportsFeeds serves game data for 7 days),
     // so older games return 403. Missing boxes are skipped, never estimated.
     Promise.all(recent.map((g) => call<RawBoxscore>(`/v1/${LEAGUE}/boxscores/${g.game_id}`, FINAL_REVALIDATE_S)
       .then((r) => r.data).catch(() => null))),
+    espnRoster(abbr),
   ]);
   const picks = pickSpotlight(playersRes.data);
   const images = imageMap(picks.length
     ? await call<RawPlayerInfo[]>(`/v1/${LEAGUE}/players?ids=${picks.map((r) => r.player_id).join(",")}`).then((r) => r.data).catch(() => [])
     : []);
   return {
-    players: picks.map((r) => mapPlayer(r, images)),
+    // ESPN's headshot first (one consistent style), the API's own photo when ESPN has none.
+    players: picks.map((r) => {
+      const pl = mapPlayer(r, images);
+      const img = espn.get(normName(pl.name));
+      return img ? { ...pl, imageUrl: img } : pl;
+    }),
     season: new Map(picks.map((r) => [mapPlayer(r).id, r])),
     boxes: boxes.filter((x): x is RawBoxscore => x !== null),
     recentCount: recent.length,

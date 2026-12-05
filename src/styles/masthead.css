@@ -311,7 +311,7 @@
 .fp-spot__pstats > span > span { font-size: var(--fp-text-xs); color: var(--es-ink-2); white-space: nowrap; }
 @media (max-width: 640px) {
   .fp-spot__players ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fp-spot__player { grid-template-columns: minmax(0, 1fr); justify-items: start; padding: var(--es-space-3); row-gap: var(--es-space-2); }
+  .fp-spot__player { grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: start; padding: var(--es-space-3); row-gap: var(--es-space-2); }
   .fp-spot__head { grid-row: auto; }
   .fp-spot__head .fp-avatar { width: 56px; height: 56px; }
   .fp-spot__who-is b { white-space: normal; overflow-wrap: anywhere; }

@@ -122,9 +122,14 @@ export function trustedLogo(url?: string | null): string | undefined {
  */
 const ESPN_CODE: Record<string, string> = { LA: "lar", LAR: "lar", WAS: "wsh", WSH: "wsh", JAC: "jax" };
 const NFL_ABBRS = new Set("ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LV LAC LAR MIA MIN NE NO NYG NYJ PHI PIT SF SEA TB TEN WSH".split(" "));
-export function espnLogo(abbr: string): string | undefined {
+/** ESPN's lower-case team code for an NFL abbreviation, or undefined for anything that is not one of the 32 clubs. */
+export function espnCode(abbr: string): string | undefined {
   const code = ESPN_CODE[abbr.toUpperCase()] ?? abbr.toLowerCase();
-  if (!NFL_ABBRS.has(code.toUpperCase())) return undefined;
+  return NFL_ABBRS.has(code.toUpperCase()) ? code : undefined;
+}
+export function espnLogo(abbr: string): string | undefined {
+  const code = espnCode(abbr);
+  if (!code) return undefined;
   return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${code}.png&w=160&h=160`;
 }
 

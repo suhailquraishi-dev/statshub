@@ -56,8 +56,9 @@ Spec: `project-docs/visual-refinement-spec-2026-12.md`.
 - Team logos for the 32 real clubs come from ESPN (`espnLogo` in `lib/data/es/map.ts`, ESPN's resized
   160px image); the feed's NFL.com logo is only a fallback. Demo teams keep their drawn emblems.
 - The home hero shows "Players to watch" for its game (`lib/server/players.ts`, `HeroPlayers` in `Hero.tsx`):
-  each team's QB and top skill player with two season numbers. Headshot per player where the provider has one,
-  else the club logo in the same circle (an exception to the all-or-none headshot rule for lists).
+  each team's QB and top skill player with two season numbers. Headshot per player from ESPN (`lib/data/es/espn.ts`: each club's public
+  ESPN roster, matched by normalised name within the team, cached a day, `ESPN_HEADSHOTS=off` disables it), then the
+  provider's photo, else the club logo in the same circle (an exception to the all-or-none headshot rule for lists).
 - `?hero=matchup|question|none` on home is a QA-only switch (off in production unless `FANPULSE_QA_ROUTES=1`).
 - Stack: Next.js 15 (App Router) + React 19 + TypeScript. Stay on Next 15.5.x: Next 16.4.6 threw an
   intermittent hydration error (#418) on every page, even a bare one, after a second full page load.

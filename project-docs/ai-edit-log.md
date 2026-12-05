@@ -2,6 +2,18 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: ESPN player headshots (branch suhail/espn-headshots)
+Status: in progress
+- New `src/lib/data/es/espn.ts`: reads each club's public ESPN roster (site.api.espn.com, one request per club,
+  cached 24h), matches players by normalised name within their team (accents, punctuation and Jr./III removed;
+  a name that appears twice on a roster is skipped), keeps only `a.espncdn.com` headshots, resized to 200px.
+- ES provider: team spotlight players and league leaders use ESPN's photo first, the API's own photo second,
+  else the club logo as before. `espnCode` split out of `espnLogo` in map.ts.
+- Phone hero player cards align to the top.
+- Tests: `tests/espn-headshots.test.ts` (3). typecheck, 107 tests, build, real-data layout QA on home and
+  2026-w13-la-kc (0 issues); looked at the hero at 1440/390 and the matchup spotlight: all photos load.
+- Not verified: a name spelled differently by the two sources gets no photo (falls back as before).
+
 ## 2026-12-05 — Suhail: spacing and alignment audit across the site (branch suhail/spacing-audit)
 Status: pushed in b0903d3 (merged into suhail/es-content; globe Pause button also given its own pill there).
 What and why: Suhail asked to check the whole site for uneven spacing, padding and misalignment. Every page (home, discussions, a thread, matchups, a matchup, a final, teams, a team, standings, Daily Huddle, Sunday Six, Play, verdicts, glossary, account, sign-in, privacy, 404) measured at 390 / 768 / 1024 / 1440 with getBoundingClientRect and glyph-ink pixel checks, header menus open. Built on `suhail/es-content` (lockup fix). CSS only (`app.css`, `pages.css`, `masthead.css` lockup rules); no copy, colour, font or structure changes.
