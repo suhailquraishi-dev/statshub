@@ -79,10 +79,10 @@ function Composer({
       setEvidence(null);
       track(parentId ? "reply_published" : "comment_published", { matchup: gameId, discussion: discussionId, has_evidence: !!comment.evidence, auth: "signed_in" });
       if (comment.evidence) track("stat_attached", { matchup: gameId, discussion: discussionId, metric: comment.evidence.metricCode });
-      setNotice(comment.status === "held" ? "Thanks. Your comment will appear after a moderator reviews it." : parentId ? "" : "Your comment has been posted.");
+      setNotice(comment.status === "held" ? "Thanks. Your comment will appear after a moderator reviews it." : parentId ? "" : "Comment posted.");
       onPosted(comment);
     } catch (err) {
-      setError(`${err instanceof ApiError ? err.message : "We couldn't post your comment."} Your text has been kept, so you can try again.`);
+      setError(`${err instanceof ApiError ? err.message : "Couldn't post your comment."} Your text is kept. Try again.`);
     } finally {
       setBusy(false);
     }
@@ -90,16 +90,15 @@ function Composer({
 
   return (
     <form onSubmit={submit} className="fp-stack-sm" noValidate>
-      {!parentId && <p className="fp-guideline">Keep it about the play, not the person.</p>}
       <div className="fp-field">
-        <label htmlFor={id} className={parentId ? "sr-only" : "fp-label"}>{parentId ? "Your reply" : `Your take, ${user.displayName}`}</label>
+        <label htmlFor={id} className={parentId ? "sr-only" : "fp-label"}>{parentId ? "Your reply" : "Write a comment"}</label>
         <textarea
           id={id} ref={box} className="fp-textarea" value={text} maxLength={2000} autoFocus={autoFocus}
           onChange={(e) => { setText(e.target.value); setError(""); setNotice(""); }}
-          placeholder={parentId ? "Reply with your reasoning" : "Their pass rush has been better lately, and here's why…"}
+          placeholder={parentId ? "Write a reply…" : "Write a comment…"}
           aria-invalid={!!error || undefined} aria-describedby={`${id}-hint${error ? ` ${id}-err` : ""}`}
         />
-        <span id={`${id}-hint`} className="fp-hint">{2000 - text.length} characters left. Keep it civil; disagreements are welcome.</span>
+        <span id={`${id}-hint`} className={text.length > 0 ? "fp-hint" : "sr-only"}>{text.length > 1500 ? `${2000 - text.length} characters left. ` : ""}Keep it about the play, not the person.</span>
       </div>
       {evidence && (
         <div className="fp-stack-sm">
@@ -113,7 +112,7 @@ function Composer({
       {error && <p id={`${id}-err`} className="fp-error" role="alert">{error}</p>}
       <p className={notice ? "fp-confirm" : "sr-only"} role="status">{notice && <><Icon name="correct" size="sm" />{notice}</>}</p>
       <div className="fp-btn-row">
-        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy} aria-busy={busy || undefined}>{busy ? (parentId ? "Posting your reply…" : "Posting your comment…") : parentId ? "Post reply" : "Post comment"}</button>
+        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy || text.trim().length < 2} aria-busy={busy || undefined}>{busy ? "Posting…" : parentId ? "Post reply" : "Post comment"}</button>
         {!evidence && !building && (
           <button type="button" className="fp-btn" onClick={() => setBuilding(true)}>
             Add a stat
@@ -268,18 +267,18 @@ export function Conversation({
   return (
     <div className="fp-stack-sm">
       <div className="fp-section-head" style={{ marginBottom: 0 }}>
-        <h2 className="fp-section-title fp-conv__title fp-anchor" id="conversation">Fan discussion <span className="fp-conv__count">{visibleCount} comment{visibleCount === 1 ? "" : "s"}</span></h2>
-        <div className="fp-field fp-field--inline">
+        <h2 className="fp-section-title fp-conv__title fp-anchor" id="conversation">Comments{visibleCount > 0 && <span className="fp-conv__count">{visibleCount}</span>}</h2>
+        {top.length > 1 && <div className="fp-field fp-field--inline">
           <label htmlFor={`sort-${discussionId}`} className="fp-label">Sort</label>
           <select id={`sort-${discussionId}`} className="fp-select" value={sort} onChange={(e) => changeSort(e.target.value as Sort)} style={{ width: "auto" }}>
             <option value="newest">Newest first</option>
             <option value="top">Most helpful</option>
             <option value="oldest">Oldest first</option>
           </select>
-        </div>
+        </div>}
       </div>
       {locked ? (
-        <p className="fp-alert fp-alert--warn" role="status">An editor has closed this discussion to new comments. You can still read it.</p>
+        <p className="fp-meta fp-vote__closed"><Icon name="locked" size="sm" />Closed to new comments</p>
       ) : (
         <Composer discussionId={discussionId} gameId={gameId} evidenceOpts={evidenceOpts} preset={preset} onPosted={(c) => { upsert(c); setPosted(true); setPreset(null); }} />
       )}
@@ -298,8 +297,7 @@ export function Conversation({
       )}
       {loading ? null : top.length === 0 ? (
         <div className="fp-empty">
-          <p className="fp-empty__title">No comments yet</p>
-          <p>{locked ? "This discussion closed before anyone commented." : "Be the first to share your thoughts on this matchup. You can add a stat to back up your take."}</p>
+          <p className="fp-empty__title">{locked ? "No comments" : "No comments yet. Be the first."}</p>
         </div>
       ) : (
         <ul className="fp-comments">

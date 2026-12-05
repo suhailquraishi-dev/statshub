@@ -3,7 +3,7 @@ import { demoProvider } from "@/lib/data/demo-provider";
 import { setProviderForTests, type StatsProvider } from "@/lib/data/provider";
 import type { Game, Team } from "@/lib/data/types";
 import { listDiscussions, pollResults, resetDB } from "@/lib/store/store";
-import { ensureWeekQuestions, openGames, signalIdFor, winnerContext, winnerQuestion } from "@/lib/server/autoquestions";
+import { ensureWeekQuestions, openGames, questionFor, signalIdFor, winnerContext, winnerQuestion } from "@/lib/server/autoquestions";
 
 beforeEach(async () => { await resetDB(); setProviderForTests(null); });
 afterEach(() => setProviderForTests(null));
@@ -25,6 +25,16 @@ describe("auto 'who wins' questions", () => {
     expect(winnerQuestion(team("Giants", 7, 3, 1), team("49ers", 10, 1))).toBe("Can the Giants upset the 49ers?");
     expect(winnerQuestion(team("Lions", 8, 3), team("Falcons", 3, 8))).toBe("Can the Falcons upset the Lions?");
     expect(winnerQuestion(team("Lions", 8, 3), team("Jaguars", 8, 3))).toBe("Who wins: Lions or Jaguars?");
+  });
+
+  it("asks about the widest real gap when the records are close, else the winner", () => {
+    const a = team("Lions", 8, 3), h = team("Jaguars", 7, 4);
+    expect(questionFor(a, h, "pts_allowed_pg")).toBe("Which defense wins this matchup: the Lions or the Jaguars?");
+    expect(questionFor(a, h, "turnover_diff")).toBe("Who wins the turnover battle: the Lions or the Jaguars?");
+    expect(questionFor(a, h, "rush_yds_pg")).toBe("Who controls the ground game: the Lions or the Jaguars?");
+    expect(questionFor(a, h, "pts_pg")).toBe("Who wins: Lions or Jaguars?");
+    expect(questionFor(a, h)).toBe("Who wins: Lions or Jaguars?");
+    expect(questionFor(team("Giants", 3, 8), team("49ers", 10, 1), "pts_allowed_pg")).toBe("Can the Giants upset the 49ers?");
   });
 
   it("states records and one real gap, nothing else", () => {

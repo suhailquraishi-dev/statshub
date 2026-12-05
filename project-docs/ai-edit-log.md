@@ -2,6 +2,22 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: discussions, matchup, Sunday Six and team copy (brief §13–18, branch suhail/voting-states)
+Status: in progress
+- Discussion previews: compact kicker (logos, "Away at Home · day/Final"), the question as the row's one link (whole
+  row clickable), records line, one engagement line; context paragraph, posted time and duplicate CTA removed.
+- Auto questions vary by the matchup's biggest real stat gap (defense, turnovers, passing, ground game, money
+  downs); big record gaps and missing data keep the winner question. Nothing invented. Test added.
+- Discussion page: "All discussions" back link; Comments heading with count only when non-zero; "Write a comment…"
+  composer, Post disabled when empty, hint shown only while typing; "No comments yet. Be the first."; "Comment
+  posted." / "Couldn't post your comment. Your text is kept. Try again."
+- Matchup stats: info icon instead of repeated "What's this"; automatic tally sentences removed.
+- Sunday Six: unsaved picks kept in sessionStorage across opening a comparison and coming back; Saved / Not saved
+  tag per pick; "Missed: closed at kickoff"; "Save picks", "Picks saved (n of m)."
+- Favorite team: "Your team" / "Choose your favorite NFL team" / "Choose team" before choosing; "View team" /
+  "Change team" after; searchable picker with a no-match message.
+- QA: typecheck, npm test (112 passed, 1 skipped), build, demo `npm run qa` No issues found, picker search checked.
+
 ## 2026-12-05 — Suhail: voting states finished, embed on the shared poll (branch suhail/voting-states)
 Status: pushed in 165cfe9
 - `client/Poll.tsx` is now the only poll (site and embed, `channel="embed"`): pending choice separate from the

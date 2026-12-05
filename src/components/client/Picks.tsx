@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "../Icon";
 import { Chevron } from "../Chevron";
@@ -23,7 +23,24 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
 }) {
   const { user, requireAuth } = useAuth();
   const router = useRouter();
-  const [picks, setPicks] = useState<Record<string, string>>(Object.fromEntries(games.filter((g) => g.myPick).map((g) => [g.id, g.myPick!])));
+  const saved = Object.fromEntries(games.filter((g) => g.myPick).map((g) => [g.id, g.myPick!])) as Record<string, string>;
+  const [picks, setPicks] = useState<Record<string, string>>(saved);
+  // Unsaved choices survive a trip to a matchup page and back (this tab only), for games still open.
+  const draftKey = `fp-picks-draft:${tiebreak.gameId}`;
+  useEffect(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(draftKey) ?? "{}") as Record<string, string>;
+      const ok = Object.fromEntries(Object.entries(d).filter(([id, t]) => games.some((g) => g.id === id && !g.locked && (g.home.id === t || g.away.id === t))));
+      if (Object.keys(ok).length) setPicks((p) => ({ ...p, ...ok }));
+    } catch { /* storage off: picks still work, just not kept across pages */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const unsaved = Object.fromEntries(Object.entries(picks).filter(([id, t]) => saved[id] !== t));
+    try { if (Object.keys(unsaved).length) sessionStorage.setItem(draftKey, JSON.stringify(unsaved)); else sessionStorage.removeItem(draftKey); } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picks]);
+  const unsavedCount = Object.entries(picks).filter(([id, t]) => saved[id] !== t && games.some((g) => g.id === id && !g.locked)).length;
   const [total, setTotal] = useState(tiebreak.total === null ? "" : String(tiebreak.total));
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -38,7 +55,7 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
 
   function save(e: React.FormEvent) {
     e.preventDefault();
-    requireAuth("Sign in to save your predictions and see them again later. It's free: no prizes, no betting.", async () => {
+    requireAuth("Sign in to save your picks. Your choices are kept.", async () => {
       setBusy(true); setError(""); setMsg("");
       try {
         const body: { picks: Record<string, string>; tiebreak?: number } = { picks: Object.fromEntries(Object.entries(picks).filter(([id]) => open.some((g) => g.id === id))) };
@@ -46,10 +63,11 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
         await api("/api/v1/picks", { body });
         track("pickem_submitted", { picks: Object.keys(body.picks).length });
         const n = Object.keys(body.picks).length;
-        setMsg(`Your picks are saved: ${n} of ${open.length} open game${open.length === 1 ? "" : "s"}. You can change a pick until its game kicks off.`);
+        setMsg(`Picks saved (${n} of ${open.length}).`);
+        try { sessionStorage.removeItem(draftKey); } catch { /* ignore */ }
         router.refresh();
       } catch (err) {
-        setError(`${err instanceof ApiError ? err.message : "We couldn't save your picks."} Your selections are still here. Try again.`);
+        setError(`${err instanceof ApiError ? err.message : "Couldn't save your picks."} Your selections are kept. Try again.`);
       } finally {
         setBusy(false);
       }
@@ -64,7 +82,7 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
             <fieldset className="fp-poll" disabled={g.locked}>
               <legend className="fp-pick__legend">
                 <span>{g.away.city} {g.away.name} at {g.home.city} {g.home.name}</span>
-                <span className="fp-meta">{g.locked ? <><Icon name="locked" size="sm" /> Picks closed at kickoff</> : g.kickoffText}</span>
+                <span className="fp-meta">{g.locked ? <><Icon name="locked" size="sm" /> {g.myPick || g.result ? "Closed" : "Missed: closed at kickoff"}</> : g.kickoffText}</span>
               </legend>
               <div className="fp-pick__choices">
                 {[g.away, g.home].map((t, k) => {
@@ -75,13 +93,14 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
                       <input type="radio" name={`pick-${g.id}`} value={t.id} checked={chosen} onChange={() => { setPicks((p) => ({ ...p, [g.id]: t.id })); setMsg(""); }} />
                       <TeamLogo team={t} size="sm" />
                       <span className="fp-pick__team"><strong>{t.name}</strong><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""} · {k === 0 ? "away" : "home"}</span></span>
+                      {!g.locked && chosen && <span className="fp-pick__state">{saved[g.id] === t.id ? "Saved" : "Not saved"}</span>}
                       {res && <span className="fp-pick__res">{res === "Winner" && <Icon name="check" size="sm" />}{res}</span>}
                     </label>
                   );
                 })}
               </div>
               {g.correct !== null && <p className={`fp-pick__grade${g.correct ? " is-right" : ""}`}><Icon name={g.correct ? "correct" : "wrong"} size="sm" />{g.correct ? "Correct pick" : "Missed"}</p>}
-              <a className="fp-link-chev fp-link-chev--tap" href={g.matchupHref}>View team comparison<span className="sr-only">: {g.away.name} at {g.home.name}</span> <Chevron /></a>
+              <a className="fp-link-chev fp-link-chev--tap" href={g.matchupHref}>Compare teams<span className="sr-only">: {g.away.name} at {g.home.name}</span> <Chevron /></a>
             </fieldset>
           </li>
         ))}
@@ -89,13 +108,13 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
       <div className="fp-field" style={{ maxWidth: 420 }}>
         <label className="fp-label" htmlFor="tb">Tiebreaker: total points in {tiebreak.label}</label>
         <input id="tb" className="fp-input" inputMode="numeric" pattern="[0-9]*" value={total} disabled={tiebreak.locked} onChange={(e) => setTotal(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))} placeholder="44" />
-        <span className="fp-hint">Only used to break ties in the {weekLabel} standings.</span>
+        <span className="fp-hint">Breaks ties in the {weekLabel} standings.</span>
       </div>
       {error && <p className="fp-error" role="alert">{error}</p>}
       {msg && <p className="fp-alert fp-alert--good" role="status">{msg}</p>}
       <div className="fp-btn-row">
-        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy || open.length === 0}>{busy ? "Saving your picks…" : open.length === 0 ? "Picks closed" : user ? "Save my picks" : "Sign in to save my picks"}</button>
-        <span className="fp-meta" aria-live="polite">{progress}</span>
+        <button type="submit" className="fp-btn fp-btn--primary" disabled={busy || open.length === 0}>{busy ? "Saving…" : open.length === 0 ? "Picks closed" : user ? "Save picks" : "Sign in to save picks"}</button>
+        <span className="fp-meta" aria-live="polite">{progress}{unsavedCount > 0 && open.length > 0 ? ` · ${unsavedCount} not saved yet` : ""}</span>
       </div>
     </form>
   );

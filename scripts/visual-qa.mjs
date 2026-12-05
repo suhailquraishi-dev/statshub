@@ -151,9 +151,10 @@ try {
   await page.getByText("Your vote is counted.").waitFor();
   step("vote counted once");
   await page.getByText("1 vote · one per account").first().waitFor();
-  step("explore all stats keeps every row and an honest summary");
+  step("explore all stats keeps every row");
   await page.getByText("All stats").first().click();
-  await page.getByText(/available comparisons/).first().waitFor();
+  await page.locator("[role=tabpanel] .fp-compare tbody tr").first().waitFor();
+  if (await page.locator("[role=tabpanel] .fp-compare tbody tr").count() < 3) throw new Error("all stats table lost rows");
   step("see the games behind a number");
   await page.getByRole("button", { name: "Show games" }).first().click();
   await page.locator(".fp-behind__list li").first().waitFor();
@@ -164,7 +165,7 @@ try {
   const flowIssues = await audit(page);
   if (flowIssues.length) { problems += flowIssues.length; console.log(`✗ matchup (stats open) 390\n   ${flowIssues.join("\n   ")}`); }
   step("comment with stat evidence");
-  await page.getByLabel(/Your take/).fill("The Mariners have scored more lately, and it shows on third down.");
+  await page.getByLabel("Write a comment").fill("The Mariners have scored more lately, and it shows on third down.");
   await page.getByRole("button", { name: "Add a stat" }).click();
   await page.getByRole("button", { name: "Preview stat" }).click();
   await page.getByText("Preview · Stat evidence").waitFor();

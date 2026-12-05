@@ -42,18 +42,27 @@ export interface TeamSummary {
   form: TeamResult[];
 }
 
-export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger primary button with this label, for the home "Follow your team" block. */ cta?: string }) {
+export function MyTeam({ teams, cta, change }: {
+  teams: TeamSummary[];
+  /** A bigger primary button with this label, for the home "Follow your team" block. */
+  cta?: string;
+  /** Once a team is chosen, show a plain "Change team" button instead of the team chip. */
+  change?: boolean;
+}) {
   const [myId, setMyId] = useMyTeam();
   const dialog = useRef<HTMLDialogElement>(null);
   // The picker's 32 logos load only while the dialog is open.
   const [pickerOpen, setPickerOpen] = useState(false);
   const titleId = useId();
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
   const abbr = Object.fromEntries(teams.map((s) => [s.team.id, s.team.abbr]));
   const mine = teams.find((s) => s.team.id === myId) ?? null;
   const sorted = [...teams].sort((a, b) => `${a.team.city} ${a.team.name}`.localeCompare(`${b.team.city} ${b.team.name}`));
+  const shown = needle ? sorted.filter((s) => `${s.team.city} ${s.team.name} ${s.team.abbr}`.toLowerCase().includes(needle)) : sorted;
 
   const [said, setSaid] = useState("");
-  const open = () => { setPickerOpen(true); dialog.current?.showModal(); };
+  const open = () => { setQ(""); setPickerOpen(true); dialog.current?.showModal(); };
   const choose = (id: string) => {
     setMyId(id);
     track("my_team_selected", { team: id });
@@ -64,8 +73,8 @@ export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger prim
 
   return (
     <>
-      <button type="button" className={cta && !mine ? "fp-btn fp-btn--primary" : "fp-btn fp-btn--sm fp-myteam-btn"} onClick={open} aria-haspopup="dialog">
-        {cta && !mine ? <>{cta}</> : mine ? (
+      <button type="button" className={cta && !mine ? "fp-btn fp-btn--primary" : change && mine ? "fp-btn" : "fp-btn fp-btn--sm fp-myteam-btn"} onClick={open} aria-haspopup="dialog">
+        {cta && !mine ? <>{cta}</> : change && mine ? <>Change team</> : mine ? (
           <><span className="fp-myteam-btn__k">Your team</span><TeamLogo team={mine.team} size="xs" />{mine.team.name}</>
         ) : <>Choose team</>}
         <Chevron direction="down" />
@@ -75,10 +84,13 @@ export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger prim
       <dialog ref={dialog} className="fp-dialog fp-dialog--wide" aria-labelledby={titleId} onClose={() => setPickerOpen(false)}>
         {pickerOpen && <div className="fp-dialog__body">
           <div className="fp-section-head" style={{ marginBottom: 0 }}>
-            <h2 id={titleId} className="fp-card-title">{mine ? `Following the ${mine.team.name}` : "Choose your favorite team"}</h2>
+            <h2 id={titleId} className="fp-card-title">{mine ? `Following the ${mine.team.name}` : "Choose your favorite NFL team"}</h2>
             <button type="button" className="fp-btn fp-btn--ghost fp-btn--sm" onClick={() => dialog.current?.close()}><Icon name="close" />Close</button>
           </div>
-          {!mine && <p className="fp-meta">See its next game, recent results and fan discussions first on FanPulse. Your choice is saved on this device; no account needed.</p>}
+          <div className="fp-field">
+            <label className="sr-only" htmlFor={`${titleId}-q`}>Search teams</label>
+            <input id={`${titleId}-q`} className="fp-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by city or name" autoComplete="off" />
+          </div>
           {mine && (
             <div className="fp-myteam">
               <p className="fp-myteam__id">
@@ -97,8 +109,9 @@ export function MyTeam({ teams, cta }: { teams: TeamSummary[]; /** A bigger prim
               <h3 className="fp-eyebrow">Change team</h3>
             </div>
           )}
+          {shown.length === 0 && <p className="fp-meta" role="status">No team matches “{q.trim()}”.</p>}
           <ul className="fp-teampick">
-            {sorted.map((s) => (
+            {shown.map((s) => (
               <li key={s.team.id}>
                 <button type="button" className="fp-teampick__btn" aria-pressed={s.team.id === myId} onClick={() => choose(s.team.id)}>
                   <TeamLogo team={s.team} size="sm" />
@@ -141,15 +154,15 @@ export function TeamFollow({ teams }: { teams: TeamSummary[] }) {
         <>
           <p className="fp-follow__id"><TeamLogo team={mine.team} size="md" /><span><span className="fp-kicker">Your team</span><b id="follow-h">Following the {mine.team.city} {mine.team.name}</b></span></p>
           <div className="fp-btn-row">
-            <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-btn fp-btn--primary">View my team <Chevron /></Link>
-            <MyTeam teams={teams} />
+            <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-btn fp-btn--primary">View team <Chevron /></Link>
+            <MyTeam teams={teams} change />
           </div>
         </>
       ) : (
         <>
-          <h2 id="follow-h" className="fp-section-title fp-section-title--sm">Follow your favorite NFL team</h2>
-          <p>See its upcoming games, recent results and fan discussions in one place. Opening a team page below does not follow it.</p>
-          <div><MyTeam teams={teams} cta="Choose your team" /></div>
+          <h2 id="follow-h" className="fp-section-title fp-section-title--sm">Your team</h2>
+          <p>Choose your favorite NFL team. Opening a team page below does not follow it.</p>
+          <div><MyTeam teams={teams} cta="Choose team" /></div>
         </>
       )}
     </section>
@@ -169,11 +182,11 @@ export function YourTeam({ teams, talk }: { teams: TeamSummary[]; talk: Record<s
     <section className="fp-rail fp-yourteam" aria-labelledby="yourteam-h" data-track-section="your_team">
       <div className="fp-section-head">
         <h2 id="yourteam-h" className="fp-section-title fp-section-title--sm">Your team</h2>
-        {mine && <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-link-chev fp-link-chev--tap">{mine.team.name} page <Chevron /></Link>}
+        {mine && <Link href={`/fanpulse/nfl/teams/${mine.team.id}`} className="fp-link-chev fp-link-chev--tap">View team <Chevron /></Link>}
       </div>
       {!mine ? (
         <div className="fp-yourteam__pick">
-          <p>Follow your favorite NFL team.</p>
+          <p>Choose your favorite NFL team.</p>
           <MyTeam teams={teams} cta="Choose team" />
         </div>
       ) : (

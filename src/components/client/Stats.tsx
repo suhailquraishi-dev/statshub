@@ -2,10 +2,11 @@
 
 import { createContext, useContext, useId, useState } from "react";
 import type { Period, Player, PlayerStatLine, Team, TeamResult } from "@/lib/data/types";
-import { keyNumbers, tallySentence, type Comparison } from "@/lib/stats/compare";
+import { keyNumbers, type Comparison } from "@/lib/stats/compare";
 import { formatValue, PERIOD_LABEL, PLAYER_METRICS } from "@/lib/data/metrics";
 import { track } from "@/lib/analytics";
 import { TeamLogo } from "@/components/TeamLogo";
+import { Icon } from "@/components/Icon";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { Tape } from "../MatchHero";
 
@@ -90,8 +91,7 @@ export function ComparisonTable({ c, home, away, caption, canReply, bars }: { c:
               <th scope="row" className="fp-compare__metric" style={{ textAlign: "center" }}>
                 <details className="fp-explain">
                   <summary>
-                    <span>{r.metric.short}</span>
-                    <span className="fp-explain__hint">About this stat</span>
+                    <span className="fp-explain__label">{r.metric.short}<Icon name="info" size="xs" /><span className="sr-only">: about this stat</span></span>
                   </summary>
                   <p>{r.metric.meaning} <a href={`/fanpulse/glossary#${r.metric.code}`}>All stat definitions</a></p>
                 </details>
@@ -276,7 +276,6 @@ export function AllStats({ quick, categories, home, away, canReply }: {
         ))}
       </div>
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${view}`} className="fp-stack-sm" aria-live="polite">
-        <p className="fp-tally-line">{tallySentence(c, home, away)}</p>
         <ComparisonTable c={c} home={home} away={away} canReply={canReply} caption={`${VIEWS.find((x) => x.key === view)!.label}: ${away.name} at ${home.name}`} />
         <SampleLine c={c} home={home} away={away} />
       </div>
@@ -288,7 +287,6 @@ export function AllStats({ quick, categories, home, away, canReply }: {
 export function GameStats({ c, home, away }: { c: Comparison; home: Team; away: Team }) {
   return (
     <div className="fp-stack-sm">
-      <p className="fp-tally-line">{tallySentence(c, home, away)}</p>
       <ComparisonTable c={c} home={home} away={away} caption={`This game: ${away.name} at ${home.name}`} />
     </div>
   );

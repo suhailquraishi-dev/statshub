@@ -28,6 +28,23 @@ export function winnerQuestion(away: Team, home: Team): string {
   return `Who wins: ${away.name} or ${home.name}?`;
 }
 
+/**
+ * Some variety (simplify brief, Dec 2026): when the widest real gap between the two teams is a clear football
+ * theme, ask about that theme; otherwise the upset or winner question. The answer is always one of the two teams,
+ * and the theme comes only from the provider's numbers, never an invented storyline.
+ */
+export function questionFor(away: Team, home: Team, gapCode?: string): string {
+  const big = Math.abs(winPct(home) - winPct(away)) >= 0.25;
+  if (!gapCode || big) return winnerQuestion(away, home);
+  const pair = `the ${away.name} or the ${home.name}`;
+  if (/^(pts_allowed|yds_allowed|sacks|takeaways)/.test(gapCode)) return `Which defense wins this matchup: ${pair}?`;
+  if (gapCode === "turnover_diff") return `Who wins the turnover battle: ${pair}?`;
+  if (/^(pass_|passer_rating)/.test(gapCode)) return `Whose passing game wins out: ${pair}?`;
+  if (gapCode.startsWith("rush_")) return `Who controls the ground game: ${pair}?`;
+  if (/^(third_down|red_zone)/.test(gapCode)) return `Who comes through on the money downs: ${pair}?`;
+  return winnerQuestion(away, home);
+}
+
 const rec = (t: Team) => `${t.record.w}-${t.record.l}${t.record.t ? `-${t.record.t}` : ""}`;
 
 /** Two short factual sentences: records, then the widest real gap in the season numbers when there is one. */
@@ -52,7 +69,7 @@ async function postFor(g: Game, p: StatsProvider): Promise<boolean> {
   try {
     const d = await createDiscussion(STAFF_USER.id, {
       gameId: g.id,
-      question: winnerQuestion(away, home),
+      question: questionFor(away, home, gap?.code),
       context: winnerContext(away, home, gap),
       options: [`${away.city} ${away.name}`, `${home.city} ${home.name}`],
       statCodes: gap ? [gap.code] : [],

@@ -81,6 +81,7 @@ export default async function DiscussionPage({ params }: Params) {
             <div className="fp-layout">
               <div className="fp-stack">
                 <header className="fp-qhead">
+                  <Link href="/fanpulse/nfl/discussions" className="fp-link-chev fp-back"><Chevron direction="left" />All discussions</Link>
                   <p className="fp-qhead__game">
                     <Link href={matchupPath(gameId)} className="fp-disc-card__game">
                       <span className="fp-logo-pair" aria-hidden="true"><Crest team={v.away} size="xs" /><Crest team={v.home} size="xs" /></span>
