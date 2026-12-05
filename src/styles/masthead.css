@@ -27,6 +27,76 @@
 .fp-lockup--bar .fp-lockup__name { font-size: 30px; }
 @media (max-width: 480px) { .fp-lockup--bar .fp-lockup__es { width: 66px; } .fp-lockup--bar .fp-lockup__name { font-size: 25px; } }
 
+/* ───── Home masthead (restored 5 Dec 2026): title band with player art, then the cycling team logos ───── */
+.fp-masthead { --ring-size: 52px; --ring-step: 34px; background: var(--es-bg); padding: var(--es-space-4) 0 var(--es-space-6); }
+/* The title and the player art share a band. The art stands on the rule that closes the band;
+   the logo cluster sits on that same rule at the left, and the rule starts after it. */
+.fp-masthead__band { position: relative; overflow: hidden; padding: var(--es-space-12) 0; }
+.fp-masthead__art {
+  position: absolute;
+  top: 4px;
+  right: 4%;
+  width: min(39%, 510px);
+  height: auto;
+  pointer-events: none;
+}
+@media (max-width: 760px) { .fp-masthead__art { display: none; } }
+.fp-masthead__foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--es-space-6);
+  margin-top: calc(var(--ring-size) / -2);
+}
+.fp-masthead__rule { flex: 1; height: 1px; background: var(--es-line); }
+.fp-masthead__teams {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--es-space-3);
+  min-height: var(--ring-size);
+  padding-right: var(--es-space-1);
+  background: var(--es-bg);
+  color: var(--es-ink-2);
+  font-size: .9375rem;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.fp-masthead__teams:hover { color: var(--es-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.fp-cluster {
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(var(--ring-size) + 3 * var(--ring-step));
+  height: var(--ring-size);
+}
+.fp-cluster__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  display: grid;
+  place-items: center;
+  background: var(--es-bg);
+  border: 1px solid color-mix(in srgb, var(--ring) 35%, transparent);
+  border-radius: 50%;
+  transform: translateX(calc(var(--slot) * var(--ring-step)));
+  transition: transform 520ms var(--es-ease), opacity 360ms ease, border-color 520ms ease;
+}
+.fp-cluster__item.is-off { opacity: 0; transform: translateX(calc(var(--slot) * var(--ring-step))) scale(.6); }
+.fp-cluster__item .fp-logo { width: 68%; height: 68%; object-fit: contain; }
+
+@media (max-width: 640px) {
+  .fp-masthead { --ring-size: 44px; --ring-step: 29px; padding: var(--es-space-2) 0 var(--es-space-4); }
+  .fp-masthead__band { padding: var(--es-space-6) 0 var(--es-space-10); }
+  .fp-masthead__foot { gap: var(--es-space-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-cluster__item { transition: none; }
+}
+
 /* ───── Week ticker: one moving line of games ───── */
 .fp-tick { background: var(--es-bg); border-bottom: 1px solid var(--es-line); }
 .fp-tick__row { display: flex; align-items: center; gap: var(--es-space-4); min-height: 48px; }
@@ -194,8 +264,6 @@
 .fp-spot__val.is-lead .fp-spot__num { color: var(--es-ink); border-bottom-color: var(--es-brand-text); }
 .fp-spot__who { font-size: var(--fp-text-xs); font-weight: 600; color: var(--es-ink-2); }
 
-/* Player art: wide screens only, behind the text column's right edge, faded into the navy at its left. */
-.fp-spot__art { display: none; }
 
 @media (max-width: 640px) {
   .fp-spot__kicker > .fp-spot__label { flex-basis: 100%; }
@@ -211,17 +279,9 @@
 @media (min-width: 1024px) {
   .fp-spot { min-height: 340px; padding: var(--es-space-8) var(--es-space-12); border-radius: var(--fp-radius-hero); }
   .fp-spot--question .fp-spot__body { max-width: 880px; }
-  .fp-spot.has-art .fp-spot__body { max-width: 58%; }
   .fp-spot.has-aside { grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: var(--es-space-12); }
   .fp-spot--matchup .fp-spot__title { font-size: var(--fp-text-3xl); }
   .fp-spot__num { font-size: var(--fp-text-3xl); }
-  .fp-spot__art {
-    display: block; position: absolute; z-index: 0; right: var(--es-space-6); bottom: 0;
-    height: 104%; width: auto; max-width: 40%; object-fit: contain; object-position: right bottom;
-    pointer-events: none; user-select: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%);
-    mask-image: linear-gradient(90deg, transparent, #000 22%);
-  }
 }
 
 /* ═════════ Home sections ═════════ */

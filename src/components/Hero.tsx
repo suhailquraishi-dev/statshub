@@ -27,9 +27,8 @@ export function Hero({ variant, titleId, kicker, title, meta, aside, children }:
   /** The vote, or the one action. */
   children?: ReactNode;
 }) {
-  const art = variant === "debate";
   return (
-    <section className={`fp-spot fp-spot--${variant}${art ? " has-art" : ""}${aside ? " has-aside" : ""}`} aria-labelledby={titleId}>
+    <section className={`fp-spot fp-spot--${variant}${aside ? " has-aside" : ""}`} aria-labelledby={titleId}>
       <div className="fp-spot__body">
         {kicker && <div className="fp-spot__kicker">{kicker}</div>}
         <h1 id={titleId} className="fp-spot__title">{title}</h1>
@@ -37,10 +36,6 @@ export function Hero({ variant, titleId, kicker, title, meta, aside, children }:
         {children && <div className="fp-spot__act">{children}</div>}
       </div>
       {aside && <div className="fp-spot__aside">{aside}</div>}
-      {art && (
-        // eslint-disable-next-line @next/next/no-img-element -- local art from the design team's frame, decorative
-        <img className="fp-spot__art" src="/brand/masthead-players.webp" width={1044} height={684} alt="" decoding="async" />
-      )}
     </section>
   );
 }

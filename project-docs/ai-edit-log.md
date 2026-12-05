@@ -2,6 +2,11 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: home masthead restored (branch suhail/masthead-back)
+Status: committed, not pushed.
+What and why: Suhail said the old masthead was right and asked for it back. `Masthead.tsx` and `client/TeamCluster.tsx` restored from 7343599 and shown on home between the header and the ticker (the header lockup is hidden there again, as before). The player art left the navy hero so it shows once. Masthead styles back in `masthead.css`.
+Tests: typecheck, 100 tests, build, full demo visual QA "No issues found"; home looked at by eye at 390 and 1440.
+
 ## 2026-12-05 — Suhail: browser tab icon is the ES mark (branch suhail/tab-icon)
 Status: pushed in cd5a796.
 What and why: Suhail asked for the old pulse logo to go everywhere; the tab icon was the last place it showed. `src/app/icon.svg` is now the ES mark from `public/brand/es-mark.svg`, centred on a square in the same blue. No other change.

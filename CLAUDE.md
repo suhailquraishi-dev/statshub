@@ -40,10 +40,11 @@ Spec: `project-docs/visual-refinement-spec-2026-12.md`.
 - Page canvas #F4F5F7 with white surfaces; sunk #E9EDF2; line #DDE3EB; ink #182230 / #536174 / #5B6878;
   action blue #1746A2; navy #112B50 (hero only, `--fp-navy`). Radius 8 controls / 12 cards / 16 feature /
   20 hero. Content width 1360. Rules are 1px `--es-line`, not 2px ink.
-- Header: 68px (60px under 1024px), white, hairline; the Fan Pulse lockup on every page, home included;
+- Header: 68px (60px under 1024px), white, hairline; the Fan Pulse lockup on every page except home, where the
+  restored masthead (`Masthead.tsx`, `client/TeamCluster.tsx`, Suhail's call on 5 Dec) carries the brand;
   links Home, Discussions, Matchups, My team, Play, More.
 - Home opens with the navy hero `src/components/Hero.tsx` (variants: debate, matchup, question). The old
-  masthead (`Masthead.tsx`, `TeamCluster.tsx`) is gone and `MatchHero` is on matchup pages only. Inside
+  masthead sits above the ticker and the hero below it; `MatchHero` is on matchup pages only. Inside
   `.fp-spot` the tokens are remapped to on-navy values. The hero is the only dark band.
 - Inner pages carry `fp-inner` on `<main>`; their styles are in `src/styles/pages.css`.
 - Home ends with "Around the league" (`components/AroundLeague.tsx`, `client/Globe.tsx`, `styles/globe.css`):
