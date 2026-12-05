@@ -2,6 +2,15 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: home standings card tidy, globe Pause removed (branch suhail/fan-first-home)
+Status: in progress
+- Standings card: compact bordered division picker, table inset so the rank and Pct are off the card edge,
+  "Team" over the logos, your team as a rounded soft row.
+- Around the league globe: the Pause button is gone (Suhail). So that nothing moves without a way to stop it
+  (WCAG 2.2.2), the globe no longer turns or cycles callouts on its own; it moves only when dragged or when a
+  callout is pointed at.
+- Tests: typecheck, npm test (111 passed). Real-data screenshots of the rail and globe at 1440/390.
+
 ## 2026-12-05 — Suhail: header tools and home nav alignment (branch suhail/fan-first-home)
 Status: pushed in ed4f333
 - Home header (no lockup there): the links start at the left edge, their text in line with the masthead logo

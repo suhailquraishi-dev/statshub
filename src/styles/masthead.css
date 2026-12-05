@@ -345,12 +345,27 @@
 .fp-game-row__talk { padding-left: calc(28px + var(--es-space-3)); }
 
 /* Standings: the division picker sits in the heading row; rows are compact; your team is a soft fill. */
-.fp-standings__pick { width: auto; min-height: 36px; padding-block: 4px; font-size: var(--fp-text-sm); }
-@media (max-width: 1023px) { .fp-standings__pick { min-height: 44px; } }
-.fp-home .fp-standings tr.is-mine, .fp-inner .fp-standings tr.is-mine { box-shadow: inset 0 1px 0 var(--es-line); background: var(--es-brand-soft); }
+.fp-section-head .fp-standings__pick {
+  width: auto; max-width: 60%; min-height: 36px; padding: 0 var(--es-space-8) 0 var(--es-space-3);
+  font-size: var(--fp-text-sm); font-weight: 600; color: var(--es-ink);
+  border: 1px solid var(--es-line-strong, #7B8494); border-radius: 8px; background-color: var(--es-surface, #fff);
+}
+@media (max-width: 1023px) { .fp-section-head .fp-standings__pick { min-height: 44px; font-size: var(--fp-text-base); } }
+.fp-home .fp-section-head--tight { align-items: center; }
+/* Home rail table: a little inset on both sides so the rank and the Pct column are not against the edge,
+   "Team" sits over the team names, and your team is a rounded soft row. */
+.fp-home .fp-rail .fp-standings { border-collapse: separate; border-spacing: 0; }
+.fp-home .fp-rail .fp-standings th:first-child, .fp-home .fp-rail .fp-standings td:first-child { padding-left: var(--es-space-2); }
+.fp-home .fp-rail .fp-standings th:last-child, .fp-home .fp-rail .fp-standings td:last-child { padding-right: var(--es-space-2); }
+.fp-home .fp-rail .fp-standings thead th:first-child { padding-left: calc(var(--es-space-2) + 1.2em + var(--es-space-2)); }
+.fp-home .fp-rail .fp-standings thead th { padding-bottom: var(--es-space-2); }
+.fp-home .fp-standings tr.is-mine, .fp-inner .fp-standings tr.is-mine { box-shadow: none; background: var(--es-brand-soft); }
+.fp-home .fp-rail .fp-standings tr.is-mine > :first-child { border-radius: 8px 0 0 8px; }
+.fp-home .fp-rail .fp-standings tr.is-mine > :last-child { border-radius: 0 8px 8px 0; }
+.fp-home .fp-rail .fp-standings tr.is-mine + tr { box-shadow: none; }
 .fp-standings tr.is-mine th[scope="row"] { font-weight: 700; }
-.fp-standings:not(.fp-table) tr.is-mine > :first-child { padding-left: 0; }
-@media (min-width: 1024px) { .fp-home .fp-standings__team { min-height: 36px; } }
+.fp-inner .fp-standings:not(.fp-table) tr.is-mine > :first-child { padding-left: 0; }
+@media (min-width: 1024px) { .fp-home .fp-standings__team { min-height: 40px; } }
 .fp-rail__more { margin-top: var(--es-space-2); }
 
 /* Leaders: rank, photo (or club logo), name over club, value. */

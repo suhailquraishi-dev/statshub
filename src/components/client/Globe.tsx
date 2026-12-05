@@ -23,15 +23,17 @@ function project(lon: number, lat: number, lon0: number, lat0: number) {
 }
 
 /**
- * League globe: a slowly swaying dotted globe with a numbered marker at each highlight's home city and a
+ * League globe: a dotted globe with a numbered marker at each highlight's home city and a
  * callout for each one beside it. Drag to turn it. The callouts are ordinary links, so the section reads
- * and works without the canvas (which is decorative), and the motion can be paused.
+ * and works without the canvas (which is decorative). It moves only when the reader drags it or points at a callout.
  */
 export function LeagueGlobe({ items }: { items: Highlight[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cards = useRef<(HTMLAnchorElement | null)[]>([]);
-  const [paused, setPaused] = useState(false);
+  // No Pause button (Suhail, 5 Dec 2026), so nothing moves on its own: the globe rests and the callouts do not
+  // take turns. It moves only when the reader drags it or points at a callout.
+  const paused = true;
   // The callout under the pointer or with focus; otherwise the one whose turn it is (they take turns).
   const [held, setHeld] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
@@ -316,9 +318,6 @@ export function LeagueGlobe({ items }: { items: Highlight[] }) {
       <ul className="fp-globe__col fp-globe__col--left">{left.map(card)}</ul>
       <div className="fp-globe__ball">
         <canvas ref={canvas} className="fp-globe__canvas" aria-hidden="true" />
-        <button type="button" className="fp-globe__pause" onClick={() => setPaused((v) => !v)}>
-          {paused ? "Play" : "Pause"}<span className="sr-only"> the globe&apos;s movement</span>
-        </button>
       </div>
       <ul className="fp-globe__col fp-globe__col--right">{right.map(card)}</ul>
     </div>
