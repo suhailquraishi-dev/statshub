@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: voting states finished, embed on the shared poll (branch suhail/voting-states)
-Status: in progress
+Status: pushed in 165cfe9
 - `client/Poll.tsx` is now the only poll (site and embed, `channel="embed"`): pending choice separate from the
   counted vote; sign-in asked only on Submit (dialog names the choice, closing it keeps the choice); "Sign in to
   vote" hint beside Submit when signed out; "Submitting…" with a fixed-width button and an in-flight guard (one
