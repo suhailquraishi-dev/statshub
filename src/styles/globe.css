@@ -17,7 +17,8 @@
 .fp-globe__canvas[data-drag] { cursor: grabbing; }
 .fp-globe__pause {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2; min-width: 44px; min-height: 44px; padding: 0 var(--es-space-3);
-  border: 0; background: none; cursor: pointer; color: var(--es-ink-2); font: inherit; font-size: var(--fp-text-xs); font-weight: 500;
+  border: 0; border-radius: 999px; background: var(--es-bg, #fff); box-shadow: 0 0 0 1px var(--es-line, #dde3eb), 0 2px 6px -2px rgba(17, 43, 80, .2);
+  cursor: pointer; color: var(--es-ink-2); font: inherit; font-size: var(--fp-text-xs); font-weight: 600;
 }
 .fp-globe__pause:hover { color: var(--es-ink); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -66,7 +67,7 @@
   .fp-globe__col--right { grid-column: auto; }
   .fp-globe__ball { position: relative; inset: auto; grid-column: 1 / -1; order: -1; border-radius: 16px; overflow: hidden; background: var(--es-sunk, #eef1f5); }
   .fp-globe__canvas { height: auto; aspect-ratio: 1 / 0.72; max-height: 420px; }
-  .fp-globe__pause { left: auto; right: var(--es-space-2); transform: none; }
+  .fp-globe__pause { left: auto; right: var(--es-space-2); bottom: var(--es-space-2); transform: none; }
   .fp-globe__card { grid-template-columns: auto auto minmax(0, 1fr); }
   .fp-globe__n { display: inline-grid; }
   .fp-league { padding-bottom: var(--es-space-10); }

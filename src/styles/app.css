@@ -1821,3 +1821,39 @@ h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
 .fp-standings tbody tr:hover, .fp-table tbody tr:hover { background: var(--es-sunk); }
 /* A list straight under a ruled heading does not draw a second line. */
 .fp-ruled + .fp-disc-list > .fp-disc-card:first-child { border-top: 0; }
+
+/* ───── Spacing and alignment pass (5 Dec 2026): every value measured in the browser, see the edit log ───── */
+/* Legends take the label's left edge, not the browser's 2px inset. */
+legend { padding: 0; }
+/* A tap-sized link beside a heading overhangs the heading's line instead of pushing the heading down,
+   so section and rail headings sit at the same distance from their rule whether or not they have a link. */
+.fp-section-head > .fp-link-chev--tap { margin-block: calc((1lh - var(--es-tap)) / 2); }
+.fp-section-head:last-child { margin-bottom: 0; }
+/* Quiet buttons at the start or end of a row hang into the padding, so their words line up with the text edge. */
+.fp-section-head > .fp-btn--ghost.fp-btn--sm:last-child { margin-inline-end: calc(-1 * var(--es-space-3) - 1px); }
+.fp-card .fp-btn-row:not(.fp-share) > .fp-btn--ghost.fp-btn--sm:first-child { margin-inline-start: calc(-1 * var(--es-space-3) - 1px); }
+/* An empty status line next to a button takes no room (it still announces when it fills). */
+.fp-btn-row > [role="status"]:empty { position: absolute; }
+/* Two players side by side start at the same height, whatever the length of their stat lists. */
+.fp-player { align-content: start; }
+/* Records next to team names use tabular figures, like every other number. */
+.fp-teamdir__team .fp-meta, .fp-game-row__name .fp-meta { font-variant-numeric: tabular-nums; }
+/* Play rows: the first row sits 12px under the heading (8px heading margin + 4px), like the rail's link lists,
+   and the last row has no padding below it, so the module ends where its text ends. */
+.fp-acts__list > .fp-act:first-child { padding-top: var(--es-space-1); }
+.fp-acts__list > .fp-act:last-child { padding-bottom: 0; }
+/* Division tables: no padding outside the first and last columns, so names and numbers line up with the heading
+   and the leaders list, and the row rules end with the text. Your team's row keeps room for its 3px marker. */
+.fp-standings:not(.fp-table) :is(th, td):first-child { padding-left: 0; }
+.fp-standings:not(.fp-table) :is(th, td):last-child { padding-right: 0; }
+.fp-standings:not(.fp-table) tr.is-mine > :first-child { padding-left: var(--es-space-2); }
+/* Team season stats: numbers right-aligned so the decimals line up; the last column ends on the content edge. */
+.fp-teamstats :is(th, td):not(:first-child) { text-align: right; }
+.fp-teamstats :is(th, td):last-child { padding-right: 0; }
+/* The "More" menu lines its labels up with the word "More". */
+.fp-nav .fp-menu__panel--left { left: calc(-1 * var(--es-space-2)); }
+/* Under 1024px the header keeps its height with the menu open: the menu button sets the first line's height. */
+@media (max-width: 1023px) { .fp-navm__btn { margin-block: calc((var(--fp-header-h) - var(--es-tap)) / 2); } }
+/* Narrow pages (discussions, Daily Huddle, account) use the full width until they can sit clearly centred,
+   instead of starting 20-30px in from the header and footer edges. */
+@media (max-width: 1199px) { .fp-narrow { max-width: none; } }
