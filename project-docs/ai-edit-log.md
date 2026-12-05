@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: experience polish, first pass (branch suhail/experience-polish)
-Status: in progress
+Status: pushed in 0f5ae67
 - Audit and full change list: `project-docs/experience-polish-2026-12.md`.
 - Verified live: one shared nav on every route, Daily Huddle number the same on home, Play and the challenge.
 - Sunday Six progress counts open games only and names closed ones; six-character league code wording; busy labels,
