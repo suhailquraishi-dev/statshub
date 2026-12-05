@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: home standings card tidy, globe Pause removed (branch suhail/fan-first-home)
-Status: in progress
+Status: pushed in 5253e9e
 - Standings card: compact bordered division picker, table inset so the rank and Pct are off the card edge,
   "Team" over the logos, your team as a rounded soft row.
 - Around the league globe: the Pause button is gone (Suhail). So that nothing moves without a way to stop it
