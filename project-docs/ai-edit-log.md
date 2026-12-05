@@ -3,7 +3,7 @@
 Newest first. See CLAUDE.md for the format.
 
 ## 2026-12-05 — Suhail: simpler copy and a two-step poll (branch suhail/simplify-voting)
-Status: in progress
+Status: pushed in be87bf6
 - Poll redesign (`client/Poll.tsx`, styles in `polish.css`): team cards with logo, name and record, plain cards
   for other options, select then "Submit vote" (shown only after a choice), "Your vote has been counted.",
   results with team logos. Teams passed in on home, discussion and matchup pages.
