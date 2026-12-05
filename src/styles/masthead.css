@@ -21,12 +21,14 @@
 /* Footer */
 .fp-lockup--sm { text-decoration: none; }
 .fp-lockup--sm .fp-lockup__es { width: 104px; }
-.fp-lockup--sm .fp-lockup__name { font-size: 44px; }
+/* At the small fixed sizes the capitals render lower in their line than at masthead size, so the top padding
+   and line height are measured per size (glyph ink to block edge, at 1x, 2x and 3x pixel density). */
+.fp-lockup--sm .fp-lockup__name { font-size: 44px; padding-top: .245em; line-height: .7; }
 /* Header, every page */
 .fp-lockup--bar { flex: none; text-decoration: none; }
 .fp-lockup--bar .fp-lockup__es { width: 78px; }
-.fp-lockup--bar .fp-lockup__name { font-size: 30px; }
-@media (max-width: 480px) { .fp-lockup--bar .fp-lockup__es { width: 66px; } .fp-lockup--bar .fp-lockup__name { font-size: 25px; } }
+.fp-lockup--bar .fp-lockup__name { font-size: 30px; padding-top: .23em; line-height: .7; }
+@media (max-width: 480px) { .fp-lockup--bar .fp-lockup__es { width: 66px; } .fp-lockup--bar .fp-lockup__name { font-size: 25px; padding-top: .3em; line-height: .66; } }
 
 /* ───── Home masthead (restored 5 Dec 2026): title band with player art, then the cycling team logos ───── */
 .fp-masthead { --ring-size: 52px; --ring-step: 34px; background: var(--es-bg); padding: var(--es-space-4) 0 var(--es-space-6); }

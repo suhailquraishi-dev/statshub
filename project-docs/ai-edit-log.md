@@ -2,6 +2,22 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-05 — Suhail: spacing and alignment audit across the site (branch suhail/spacing-audit)
+Status: committed, not pushed.
+What and why: Suhail asked to check the whole site for uneven spacing, padding and misalignment. Every page (home, discussions, a thread, matchups, a matchup, a final, teams, a team, standings, Daily Huddle, Sunday Six, Play, verdicts, glossary, account, sign-in, privacy, 404) measured at 390 / 768 / 1024 / 1440 with getBoundingClientRect and glyph-ink pixel checks, header menus open. Built on `suhail/es-content` (lockup fix). CSS only (`app.css`, `pages.css`, `masthead.css` lockup rules); no copy, colour, font or structure changes.
+- Lockup: Fan Pulse capitals now have equal space on all four sides of the grey block at the header (30px and 25px) and footer (44px) sizes, measured at 1x, 2x and 3x (e.g. phone header was top 2.6 / bottom 4.8px, now 3.7 / 3.7).
+- Phone and tablet header: opening the menu no longer shrinks the first row from 60 to 44px (buttons were touching the top edge).
+- "More" menu labels line up with the word "More" (were 8px to the right).
+- Headings with a tap-sized link ("All discussions", "All divisions") are no longer pushed down 4-7px; rail headings sit the same distance from their rule with or without a link.
+- Matchup player spotlight: the two players start at the same height (were 8px apart). Key stats: the column dividers meet the heading rule (stopped 12px short); phones had two rules 12px apart, now one.
+- Lists under a ruled heading (discussions index, glossary, Sunday Six) start one row-padding below the rule like the rows below them (were 12px further down). Play module and rail link lists lost the stray padding above the first and below the last row.
+- Division tables (home rail, standings page): names and numbers line up with the heading and the leaders list (were 4px in). Team season stats: number columns right-aligned so decimals line up.
+- Report-card legends lose the browser's 2px inset. "Make this my team" reaches the right edge (an empty status line was taking 8px). Quiet buttons at the start or end of a row ("Read the discussion", the dialog's Close, share links) line up with the text edge.
+- Matchups page: 16px of stray margin under the page heading removed. Verdicts: the empty line starts level with the rail heading. Discussions, Daily Huddle and account at 1024px start on the page gutter (were 20px in).
+- Records next to team names use tabular figures.
+Left for the owner of those files: globe "Pause" sits on the dot map, hero kicker row wraps unevenly at 390 (`Hero.tsx`, `.fp-spot*`, `globe.css`).
+Checks: typecheck, 100 tests, build, full demo visual QA "No issues found"; before/after screenshots looked at by eye at 390 and 1440 (and 768 / 1024 for the changed pages). Not checked: Safari and Firefox (`1lh` needs Safari 16.4+), real-data pages.
+
 ## 2026-12-05 — Suhail: home masthead restored (branch suhail/masthead-back)
 Status: pushed in 2f3a2a9.
 What and why: Suhail said the old masthead was right and asked for it back. `Masthead.tsx` and `client/TeamCluster.tsx` restored from 7343599 and shown on home between the header and the ticker (the header lockup is hidden there again, as before). The player art left the navy hero so it shows once. Masthead styles back in `masthead.css`.

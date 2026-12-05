@@ -334,7 +334,8 @@
 /* ───── 4e. Sunday Six ───── */
 .fp-inner .fp-picks { gap: 0; }
 .fp-inner .fp-pick { padding: var(--es-space-4) 0; box-shadow: none; border-bottom: 1px solid var(--es-line); }
-.fp-inner .fp-pick:first-child { padding-top: var(--es-space-2); }
+/* The stack's 12px gap plus 4px puts the first game 16px under the heading's rule, like every game under its divider. */
+.fp-inner .fp-pick:first-child { padding-top: var(--es-space-1); }
 .fp-inner .fp-pick > .fp-poll { grid-template-columns: minmax(0, 1fr); gap: var(--es-space-2); }
 @media (min-width: 641px) {
   .fp-inner .fp-pick > .fp-poll { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); align-items: center; column-gap: var(--es-space-5); }
@@ -376,3 +377,18 @@
 .fp-inner .fp-check input { margin-top: 3px; }
 .fp-inner .fp-check strong { font-weight: 600; }
 .fp-inner .fp-embed__brand span { font-family: var(--es-font-ui); font-weight: 700; text-transform: none; color: var(--es-ink-2); }
+
+/* ───── 5. Spacing and alignment pass (5 Dec 2026) ───── */
+/* A divided list straight under a ruled heading starts one row-padding below the rule, like the rows below it
+   (the stack's own gap would add 12px more above the first row only). */
+.fp-inner .fp-stack-sm > .fp-ruled + :is(.fp-disc-list, .fp-glossary) { margin-top: calc(-1 * var(--es-space-3)); }
+/* Key stats: the tape starts on the heading's rule, so the column dividers meet it and phones get one rule, not two. */
+.fp-inner .fp-statsbar + .fp-stack-sm:has(> .fp-keys:first-child) { margin-top: calc(-1 * var(--es-space-3)); }
+.fp-inner .fp-statsbar + .fp-stack-sm > .fp-keys:first-child > .fp-key:first-child { border-top: 0; }
+/* Rail link lists: no padding above the first or below the last headline. */
+.fp-inner .fp-rail .fp-list li:first-child { padding-top: 0; }
+.fp-inner .fp-rail .fp-list li:last-child { padding-bottom: 0; }
+/* Share links at the right end of the question tools hang into the padding, like they do at the left. */
+.fp-inner .fp-qhead__tools > .fp-share { margin-right: calc(-1 * var(--es-space-3)); }
+/* A one-line empty state that opens a list has no padding above it. */
+.fp-inner .fp-disc-list > .fp-quiet:first-child { padding-top: 0; }
