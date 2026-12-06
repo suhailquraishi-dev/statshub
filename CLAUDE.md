@@ -36,7 +36,7 @@ unverified.
 **Simplify and voting, 5 Dec 2026 (third brief that day): wins over the two notes below where they differ.**
 - Less copy: short headings (Fan discussions, Your team, Fan verdicts, Featured matchups), no subtitles under
   section headings, short CTAs (Join discussion, Compare teams, Choose team, Play now, Make picks, All standings,
-  All matchups), metadata on one line ("Week 13 · Sun, Dec 7 · 1:00 PM ET"), zero counts hidden rather than
+  All matchups), metadata on one line ("Week 13 | Sun, Dec 7 | 1:00 PM ET"; separators are always "|", never "·"), zero counts hidden rather than
   spelled out. The h1 is "Where fans have their say" with no line under it. Discussion cards show the question,
   non-zero counts and the time, no context paragraph.
 - One poll, `client/Poll.tsx`, everywhere: options that name a game team are two equal cards (logo, name,
