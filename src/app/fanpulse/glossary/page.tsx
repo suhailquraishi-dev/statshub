@@ -18,7 +18,7 @@ function List({ items, prefix }: { items: MetricDef[]; prefix: string }) {
         <div key={m.code} id={prefix ? `${prefix}-${m.code}` : m.code}>
           <dt>{m.label}</dt>
           <dd>{m.meaning}</dd>
-          <dd className="fp-meta">{m.higherIsBetter ? "Higher is better" : "Lower is better"} · shown as {unitWord(m)}{m.unit === "percent" ? " (percent)" : ""}</dd>
+          <dd className="fp-meta">{m.higherIsBetter ? "Higher is better" : "Lower is better"} | shown as {unitWord(m)}{m.unit === "percent" ? " (percent)" : ""}</dd>
         </div>
       ))}
     </dl>

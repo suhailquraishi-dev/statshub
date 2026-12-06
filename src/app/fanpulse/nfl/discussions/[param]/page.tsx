@@ -85,7 +85,7 @@ export default async function DiscussionPage({ params }: Params) {
                   <p className="fp-qhead__game">
                     <Link href={matchupPath(gameId)} className="fp-disc-card__game">
                       <span className="fp-logo-pair" aria-hidden="true"><Crest team={v.away} size="xs" /><Crest team={v.home} size="xs" /></span>
-                      {v.away.name} at {v.home.name} · Week {v.game.week}
+                      {v.away.name} at {v.home.name} | Week {v.game.week}
                     </Link>
                     {locked && <span className="fp-state"><Icon name="locked" size="sm" /> Closed</span>}
                   </p>
@@ -102,7 +102,7 @@ export default async function DiscussionPage({ params }: Params) {
                   </div>
                   {d.verdict && (
                     <div className="fp-verdict">
-                      <p className="fp-label">Editor&apos;s verdict · {d.verdict.by}</p>
+                      <p className="fp-label">Editor&apos;s verdict | {d.verdict.by}</p>
                       <p>{d.verdict.text}</p>
                     </div>
                   )}

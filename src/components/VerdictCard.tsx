@@ -11,7 +11,7 @@ export function VerdictCardView({ card }: { card: Card }) {
     <article className="fp-disc-card fp-vcard">
       <p className="fp-vcard__kicker">
         {card.teams.length > 0 && <span className="fp-logo-pair" aria-hidden="true">{card.teams.map((t) => <Crest key={t.id} team={t} size="xs" />)}</span>}
-        <span>Fan verdict{d.featured ? " · Featured" : ""}{d.status === "locked" ? " · Closed" : ""}</span>
+        <span>Fan verdict{d.featured ? " | Featured" : ""}{d.status === "locked" ? " | Closed" : ""}</span>
       </p>
       <h3 className="fp-disc-card__q"><Link href={verdictPath(d)}>{d.question}</Link></h3>
       {d.facts?.[0] && <p className="fp-meta">{d.facts[0].text}</p>}

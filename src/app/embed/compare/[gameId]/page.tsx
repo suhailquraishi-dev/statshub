@@ -17,7 +17,7 @@ export default async function EmbedComparePage({ params }: { params: Promise<{ g
   return (
     <main id="main">
       <EmbedFrame kind="compare" id={gameId}>
-        <p className="fp-embed__brand"><img src="/brand/es-mark.svg" alt="" width={28} height={24} /> <span>FanPulse</span> · Matchup stats</p>
+        <p className="fp-embed__brand"><img src="/brand/es-mark.svg" alt="" width={28} height={24} /> <span>FanPulse</span> | Matchup stats</p>
         <h1 className="fp-embed__q">{v.away.city} {v.away.name} at {v.home.city} {v.home.name}</h1>
         <PeriodProvider gameId={gameId}>
           <PeriodToggle label="Stats period" />

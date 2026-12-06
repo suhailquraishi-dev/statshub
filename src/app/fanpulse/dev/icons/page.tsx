@@ -56,7 +56,7 @@ export default async function IconShowcase() {
                 <li key={size}>
                   <Icon name="games" size={size} />
                   <code>{size}</code>
-                  <span className="fp-meta">{s.px}px · stroke {s.stroke}</span>
+                  <span className="fp-meta">{s.px}px | stroke {s.stroke}</span>
                   <span className="fp-meta">{s.use}</span>
                 </li>
               ))}

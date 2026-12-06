@@ -56,7 +56,7 @@ export function Results({ poll, teams }: { poll: PollResults; teams?: PollTeam[]
           </div>
         );
       })}
-      {poll.total > 0 && <p className="fp-meta">{poll.total.toLocaleString("en-US")} vote{poll.total === 1 ? "" : "s"} · one per account</p>}
+      {poll.total > 0 && <p className="fp-meta">{poll.total.toLocaleString("en-US")} vote{poll.total === 1 ? "" : "s"} | one per account</p>}
       {(poll.external ?? []).map((x) => <ExternalBlock key={x.channel} x={x} />)}
     </div>
   );
@@ -68,7 +68,7 @@ const SYNCED = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric"
 function ExternalBlock({ x }: { x: PollResults["external"][number] }) {
   return (
     <div className="fp-external" role="group" aria-label={x.label}>
-      <p className="fp-external__title">{x.label} · {x.total.toLocaleString("en-US")} vote{x.total === 1 ? "" : "s"}</p>
+      <p className="fp-external__title">{x.label} | {x.total.toLocaleString("en-US")} vote{x.total === 1 ? "" : "s"}</p>
       <ul className="fp-external__list">
         {x.options.map((o) => (
           <li key={o.id}>
@@ -78,7 +78,7 @@ function ExternalBlock({ x }: { x: PollResults["external"][number] }) {
           </li>
         ))}
       </ul>
-      <p className="fp-hint">Voted in the newsletter poll{x.syncedAt ? ` · updated ${SYNCED.format(new Date(x.syncedAt))}` : ""}. Counted separately from FanPulse accounts.</p>
+      <p className="fp-hint">Voted in the newsletter poll{x.syncedAt ? ` | updated ${SYNCED.format(new Date(x.syncedAt))}` : ""}. Counted separately from FanPulse accounts.</p>
     </div>
   );
 }

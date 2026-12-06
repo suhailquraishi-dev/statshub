@@ -51,7 +51,7 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
   const closed = games.length - open.length;
   const progress = open.length === 0
     ? "Every game has kicked off. Picks are closed for this week."
-    : `${pickedOpen} of ${open.length} open game${open.length === 1 ? "" : "s"} picked${closed ? ` · ${closed} already closed at kickoff` : ""}`;
+    : `${pickedOpen} of ${open.length} open game${open.length === 1 ? "" : "s"} picked${closed ? ` | ${closed} already closed at kickoff` : ""}`;
 
   function save(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +92,7 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
                     <label key={t.id} className={`fp-poll__opt fp-pick__opt${chosen ? " is-chosen" : ""}`}>
                       <input type="radio" name={`pick-${g.id}`} value={t.id} checked={chosen} onChange={() => { setPicks((p) => ({ ...p, [g.id]: t.id })); setMsg(""); }} />
                       <TeamLogo team={t} size="sm" />
-                      <span className="fp-pick__team"><strong>{t.name}</strong><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""} · {k === 0 ? "away" : "home"}</span></span>
+                      <span className="fp-pick__team"><strong>{t.name}</strong><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""} | {k === 0 ? "away" : "home"}</span></span>
                       {!g.locked && chosen && <span className="fp-pick__state">{saved[g.id] === t.id ? "Saved" : "Not saved"}</span>}
                       {res && <span className="fp-pick__res">{res === "Winner" && <Icon name="check" size="sm" />}{res}</span>}
                     </label>
@@ -114,7 +114,7 @@ export function PicksForm({ games, tiebreak, weekLabel }: {
       {msg && <p className="fp-alert fp-alert--good" role="status">{msg}</p>}
       <div className="fp-btn-row">
         <button type="submit" className="fp-btn fp-btn--primary" disabled={busy || open.length === 0}>{busy ? "Saving…" : open.length === 0 ? "Picks closed" : user ? "Save picks" : "Sign in to save picks"}</button>
-        <span className="fp-meta" aria-live="polite">{progress}{unsavedCount > 0 && open.length > 0 ? ` · ${unsavedCount} not saved yet` : ""}</span>
+        <span className="fp-meta" aria-live="polite">{progress}{unsavedCount > 0 && open.length > 0 ? ` | ${unsavedCount} not saved yet` : ""}</span>
       </div>
     </form>
   );
@@ -153,7 +153,7 @@ export function LeagueTools({ leagues }: { leagues: { name: string; code: string
     <div className="fp-stack-sm">
       {leagues.length > 0 && (
         <ul className="fp-list">
-          {leagues.map((l) => <li key={l.code}><a href={`/fanpulse/picks/leagues/${l.code}`}>{l.name}</a> <span className="fp-meta">· {l.members} member{l.members === 1 ? "" : "s"}</span></li>)}
+          {leagues.map((l) => <li key={l.code}><a href={`/fanpulse/picks/leagues/${l.code}`}>{l.name}</a> <span className="fp-meta">| {l.members} member{l.members === 1 ? "" : "s"}</span></li>)}
         </ul>
       )}
       <form className="fp-stack-sm" onSubmit={create}>

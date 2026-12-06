@@ -197,7 +197,7 @@
 .fp-spot__body > * { min-width: 0; max-width: 100%; }
 
 .fp-spot__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--es-space-3); font-size: var(--fp-text-sm); line-height: 1.4; color: var(--es-ink-2); }
-.fp-spot__kicker > :not(:last-child)::after { content: "·"; margin-left: var(--es-space-3); color: var(--es-ink-3); font-weight: 400; }
+.fp-spot__kicker > :not(:last-child)::after { content: "|"; margin-left: var(--es-space-3); color: var(--es-ink-3); font-weight: 400; }
 .fp-spot__label { font-weight: 700; color: var(--es-brand-text); }
 .fp-spot__game { display: inline-flex; align-items: center; gap: var(--es-space-2); min-height: var(--es-tap); margin-block: -8px; color: var(--es-ink); font-weight: 500; text-decoration: none; }
 .fp-spot__game:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -215,7 +215,7 @@
 .fp-spot__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--es-space-6); padding-top: var(--es-space-3); border-top: 1px solid var(--es-line); width: 100%; }
 .fp-spot__links .fp-link-chev { font-weight: 600; }
 .fp-spot__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--es-space-3); font-size: var(--fp-text-md); color: var(--es-ink-2); font-variant-numeric: tabular-nums; }
-.fp-spot__meta > :not(:last-child)::after { content: "·"; margin-left: var(--es-space-3); color: var(--es-ink-3); }
+.fp-spot__meta > :not(:last-child)::after { content: "|"; margin-left: var(--es-space-3); color: var(--es-ink-3); }
 .fp-spot__meta .fp-link-chev { margin-block: -8px; }
 /* After a vote the results state the live total, so the count from page load steps aside. */
 .fp-spot:has([aria-label="Poll results"]) .fp-spot__votes { display: none; }

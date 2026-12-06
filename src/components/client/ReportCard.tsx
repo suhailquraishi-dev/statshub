@@ -44,7 +44,7 @@ export function ReportCardBlock({ initial, teamName, gameLabel }: { initial: Rep
     <div className="fp-stack-sm fp-rc">
       <div className="fp-rc__head">
         <h3 className="fp-card-title">{teamName} report card</h3>
-        <span className="fp-meta">{gameLabel} · {summary.count} fan{summary.count === 1 ? "" : "s"} graded</span>
+        <span className="fp-meta">{gameLabel} | {summary.count} fan{summary.count === 1 ? "" : "s"} graded</span>
       </div>
       {summary.count > 0 && (
         <dl className="fp-rc__results">

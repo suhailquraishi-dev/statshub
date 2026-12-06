@@ -24,13 +24,13 @@ export default async function EmbedPollPage({ params }: { params: Promise<{ id: 
   return (
     <main id="main">
       <EmbedFrame kind={d.kind} id={d.id}>
-        <p className="fp-embed__brand"><img src="/brand/es-mark.svg" alt="" width={28} height={24} /> <span>FanPulse</span> · {d.kind === "verdict" ? "Fan verdict" : "Fan poll"}</p>
+        <p className="fp-embed__brand"><img src="/brand/es-mark.svg" alt="" width={28} height={24} /> <span>FanPulse</span> | {d.kind === "verdict" ? "Fan verdict" : "Fan poll"}</p>
         <h1 className="fp-embed__q">{d.question}</h1>
         {fact && <p className="fp-meta">{fact.text} <a href={fact.sourceUrl} target="_blank" rel="noreferrer">Source: {hostOf(fact.sourceUrl)}</a></p>}
         <EmbedPoll discussionId={d.id} question={d.question} initial={poll} locked={d.status === "locked"} kind={d.kind} teams={teams} signedIn={!!user} />
         <p className="fp-embed__foot">
           <EmbedLink href={href} label={d.kind === "verdict" ? "See all the facts and the debate" : "See the stats and the debate"} kind={d.kind} id={d.id} />
-          {prov.isDemo && <span className="fp-hint"> · Demo data</span>}
+          {prov.isDemo && <span className="fp-hint"> | Demo data</span>}
         </p>
       </EmbedFrame>
     </main>

@@ -26,7 +26,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ code: s
         <div className="fp-container fp-stack">
           <nav aria-label="Breadcrumb" className="fp-meta"><Link href="/fanpulse/picks">Sunday Six</Link> / League</nav>
           <div className="fp-hero">
-            <p className="fp-eyebrow">Sunday Six league · {d.memberCount} member{d.memberCount === 1 ? "" : "s"}</p>
+            <p className="fp-eyebrow">Sunday Six league | {d.memberCount} member{d.memberCount === 1 ? "" : "s"}</p>
             <h1 className="fp-page-title">{d.league.name}</h1>
           </div>
           <section className="fp-card"><LeagueMembership leagueId={d.league.id} code={d.league.code} name={d.league.name} isMember={d.isMember} /></section>

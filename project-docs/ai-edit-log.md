@@ -2,6 +2,12 @@
 
 Newest first. See CLAUDE.md for the format.
 
+## 2026-12-07 — Suhail: "|" instead of "·" as the text separator
+Status: in progress
+- Every middle-dot separator in visible text (103 across pages, components, OG images, share text, page title
+  template, CSS `content`) is now a vertical bar. Code comments unchanged. Tests and QA script updated.
+- QA: typecheck, npm test (113 passed, 1 skipped), build, demo `npm run qa` No issues found.
+
 ## 2026-12-05 — Suhail: shorter, full-width team poll
 Status: pushed in fee97df
 - `masthead.css`: removed the 880px cap on the featured poll body, so the poll fills the card.

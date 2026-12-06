@@ -21,7 +21,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ commentI
       <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", background: OG.bg, padding: 56 * s, fontFamily: "Roboto", color: OG.ink, gap: 20 * s }}>
         <OgBrand s={s} note="Stat evidence" />
         <div style={{ display: "flex", fontSize: 48 * s, fontWeight: 700 }}>{ev.metricLabel}</div>
-        <div style={{ display: "flex", fontSize: 24 * s, color: OG.ink3 }}>{ev.windowLabel} · {ev.season} {ev.seasonType === "regular" ? "regular season" : "postseason"} · {ev.higherIsBetter ? "higher is better" : "lower is better"}</div>
+        <div style={{ display: "flex", fontSize: 24 * s, color: OG.ink3 }}>{ev.windowLabel} | {ev.season} {ev.seasonType === "regular" ? "regular season" : "postseason"} | {ev.higherIsBetter ? "higher is better" : "lower is better"}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 * s, marginTop: 10 * s }}>
           {ev.entities.map((e) => (
             <div key={e.id} style={{ display: "flex", flexDirection: "column", gap: 8 * s }}>
@@ -35,7 +35,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ commentI
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", marginTop: "auto", fontSize: 20 * s, color: OG.ink3 }}>Source: {ev.provider}{ev.isDemo ? " (fictional demo data)" : ""} · Evidence supports an argument; it doesn&apos;t prove it.</div>
+        <div style={{ display: "flex", marginTop: "auto", fontSize: 20 * s, color: OG.ink3 }}>Source: {ev.provider}{ev.isDemo ? " (fictional demo data)" : ""} | Evidence supports an argument; it doesn&apos;t prove it.</div>
       </div>
     ),
     { width, height, fonts: await ogFonts(), headers: { "cache-control": "public, max-age=3600" } },

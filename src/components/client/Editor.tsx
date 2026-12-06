@@ -81,7 +81,7 @@ export function SignalDraft({ signal, matchupLabel }: { signal: Signal; matchupL
   return (
     <div className="fp-stack-sm">
       <p>{signal.summary}</p>
-      <p className="fp-meta">{matchupLabel} · Change {Math.round(signal.relChange * 100)}% · Draft: “{signal.draftQuestion}”</p>
+      <p className="fp-meta">{matchupLabel} | Change {Math.round(signal.relChange * 100)}% | Draft: “{signal.draftQuestion}”</p>
       {done ? <p className="fp-meta" role="status">Draft added to the approval list.</p> : (
         <div>
           <button className="fp-btn fp-btn--sm" disabled={busy} onClick={async () => {

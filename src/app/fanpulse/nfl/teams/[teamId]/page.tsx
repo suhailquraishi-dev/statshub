@@ -82,7 +82,7 @@ export default async function TeamPage({ params }: Params) {
                   {next ? (
                     <>
                       <p className="fp-fixtures__opp"><Crest team={opp(next)} size="sm" /><span><span className="fp-meta">{next.homeTeamId === team.id ? "vs" : "at"}</span> {opp(next).city} {opp(next).name}</span></p>
-                      <p className="fp-meta">{kickoff(next.kickoff)} · Week {next.week}</p>
+                      <p className="fp-meta">{kickoff(next.kickoff)} | Week {next.week}</p>
                       <div><Link className="fp-btn fp-btn--sm fp-btn--primary" href={matchupPath(next.id)}>Compare matchup</Link></div>
                     </>
                   ) : <p className="fp-meta">No upcoming game on the schedule.</p>}
@@ -92,7 +92,7 @@ export default async function TeamPage({ params }: Params) {
                   {last ? (
                     <>
                       <p className="fp-fixtures__opp"><Crest team={opp(last)} size="sm" /><span>{resultText(last)} <span className="fp-meta">{last.homeTeamId === team.id ? "vs" : "at"}</span> {opp(last).name}</span></p>
-                      <p className="fp-meta">Week {last.week} · Final</p>
+                      <p className="fp-meta">Week {last.week} | Final</p>
                       <div><Link className="fp-link-chev fp-link-chev--tap" href={matchupPath(last.id)}>Game page <Chevron /></Link></div>
                     </>
                   ) : <p className="fp-meta">No completed games yet.</p>}
@@ -119,8 +119,8 @@ export default async function TeamPage({ params }: Params) {
                         <li key={d.id}>
                           <Link href={pathFor(d)} className="fp-talk__q">{d.question}</Link>
                           <span className="fp-meta">
-                            {d.kind === "verdict" ? "Fan verdict" : other && g ? `${g.homeTeamId === team.id ? "vs" : "at"} ${other.name} · Week ${g.week}` : "Fan discussion"}
-                            {d.status === "locked" ? " · Closed" : ""}
+                            {d.kind === "verdict" ? "Fan verdict" : other && g ? `${g.homeTeamId === team.id ? "vs" : "at"} ${other.name} | Week ${g.week}` : "Fan discussion"}
+                            {d.status === "locked" ? " | Closed" : ""}
                           </span>
                         </li>
                       );
@@ -182,7 +182,7 @@ export default async function TeamPage({ params }: Params) {
                       <li key={pl.id} className="fp-player-row">
                         {photos && <PlayerAvatar name={pl.name} imageUrl={pl.imageUrl} size="sm" />}
                         <div><strong>{pl.name}</strong> <span className="fp-meta">{pl.position}</span>
-                        <div className="fp-meta">{PLAYER_METRICS.filter((m) => line.values[m.code] !== null).slice(0, 3).map((m) => `${m.short} ${formatValue(m, line.values[m.code])}`).join(" · ")}</div></div>
+                        <div className="fp-meta">{PLAYER_METRICS.filter((m) => line.values[m.code] !== null).slice(0, 3).map((m) => `${m.short} ${formatValue(m, line.values[m.code])}`).join(" | ")}</div></div>
                       </li>
                     ))}
                   </ul>

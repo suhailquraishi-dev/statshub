@@ -182,10 +182,10 @@ function CommentItem({
       {c.status === "visible" && (
         <div className="fp-comment__actions">
           <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost fp-react" aria-pressed={c.myReactions.includes("agree")} onClick={() => react("agree")}>
-            <Icon name="agree" size="sm" />Agree{c.reactions.agree ? ` · ${c.reactions.agree}` : ""}
+            <Icon name="agree" size="sm" />Agree{c.reactions.agree ? ` | ${c.reactions.agree}` : ""}
           </button>
           <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost fp-react" aria-pressed={c.myReactions.includes("good_point")} onClick={() => react("good_point")}>
-            <Icon name="goodPoint" size="sm" />Good point{c.reactions.good_point ? ` · ${c.reactions.good_point}` : ""}
+            <Icon name="goodPoint" size="sm" />Good point{c.reactions.good_point ? ` | ${c.reactions.good_point}` : ""}
           </button>
           {!locked && !c.parentId && (
             <button type="button" className="fp-btn fp-btn--sm fp-btn--ghost" aria-expanded={replying} onClick={() => requireAuth("Sign in to reply.", () => setReplying((r) => !r))}>Reply</button>

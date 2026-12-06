@@ -95,7 +95,7 @@ export function MyTeam({ teams, cta, change }: {
             <div className="fp-myteam">
               <p className="fp-myteam__id">
                 <TeamLogo team={mine.team} size="md" />
-                <span><b>{mine.team.city} {mine.team.name}</b><br /><span className="fp-meta">{mine.record}{mine.division ? ` · ${mine.division}` : ""}</span></span>
+                <span><b>{mine.team.city} {mine.team.name}</b><br /><span className="fp-meta">{mine.record}{mine.division ? ` | ${mine.division}` : ""}</span></span>
               </p>
               {mine.form.length > 0 && (
                 <p className="fp-myteam__form" aria-label={`Last ${mine.form.length} games, newest first: ${mine.form.map((r) => `${r.result} ${r.pf} to ${r.pa} ${r.home ? "against" : "at"} ${abbr[r.opponentId] ?? r.opponentId}`).join(", ")}`}>
@@ -193,7 +193,7 @@ export function YourTeam({ teams, talk }: { teams: TeamSummary[]; talk: Record<s
         <div className="fp-yourteam__body">
           <p className="fp-yourteam__id">
             <TeamLogo team={mine.team} size="md" />
-            <span><b>{mine.team.city} {mine.team.name}</b><span className="fp-meta">{mine.record}{mine.division ? ` · ${mine.division}` : ""}</span></span>
+            <span><b>{mine.team.city} {mine.team.name}</b><span className="fp-meta">{mine.record}{mine.division ? ` | ${mine.division}` : ""}</span></span>
           </p>
           {mine.form.length > 0 && (
             <div className="fp-yourteam__cell">
@@ -347,7 +347,7 @@ export function TeamDirectory({ teams, headingLevel = 3 }: { teams: Team[]; head
                   <li key={t.id}>
                     <Link href={`/fanpulse/nfl/teams/${t.id}`} className="fp-teamdir__team">
                       <TeamLogo team={t} size="sm" />
-                      <span><b>{t.city} {t.name}</b><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""}{t.id === myId ? " · your team" : ""}</span></span>
+                      <span><b>{t.city} {t.name}</b><span className="fp-meta">{t.record.w}-{t.record.l}{t.record.t ? `-${t.record.t}` : ""}{t.id === myId ? " | your team" : ""}</span></span>
                       <Chevron />
                     </Link>
                   </li>

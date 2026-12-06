@@ -289,7 +289,7 @@
 .fp-inner .fp-daily__progress span.is-wrong { background: var(--es-bad); }
 .fp-daily__round { display: flex; flex-wrap: wrap; gap: 0 var(--es-space-2); font-size: var(--fp-text-sm); color: var(--es-ink-2); }
 .fp-daily__round b { color: var(--es-ink); font-weight: 600; }
-.fp-daily__round > * + *::before { content: "·"; margin-right: var(--es-space-2); color: var(--es-ink-3); }
+.fp-daily__round > * + *::before { content: "|"; margin-right: var(--es-space-2); color: var(--es-ink-3); }
 .fp-inner .fp-daily__q { font-family: var(--es-font-ui); font-size: var(--fp-type-section); font-weight: 700; text-transform: none; letter-spacing: -.01em; line-height: 1.25; }
 .fp-inner .fp-daily__q span { color: inherit; }
 @media (max-width: 640px) { .fp-inner .fp-daily__q { font-size: var(--fp-type-section-phone); } }

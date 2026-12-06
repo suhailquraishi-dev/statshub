@@ -125,7 +125,7 @@ export function AuthButton() {
   if (!user) return <button className="fp-btn fp-btn--sm" onClick={openSignIn}><Icon name="signIn" />Sign in</button>;
   return (
     <div className="fp-btn-row">
-      <a className="fp-btn fp-btn--sm fp-btn--ghost" href="/fanpulse/account"><Icon name="profile" />{user.displayName}{user.role === "editor" ? " · Editor" : ""}<span className="sr-only"> (my account)</span></a>
+      <a className="fp-btn fp-btn--sm fp-btn--ghost" href="/fanpulse/account"><Icon name="profile" />{user.displayName}{user.role === "editor" ? " | Editor" : ""}<span className="sr-only"> (my account)</span></a>
       <button className="fp-btn fp-btn--sm fp-btn--ghost" onClick={signOut}>Sign out</button>
     </div>
   );

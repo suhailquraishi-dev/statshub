@@ -34,7 +34,7 @@ export async function TodayCards({ user, title = "Play", verdicts = false }: { u
             <h3 className="fp-act__title">Daily Huddle</h3>
             <p className="fp-meta">
               {stats?.today.played ? `You scored ${stats.today.score} of 5` : "5 questions. No timer."}
-              {stats && stats.currentStreak > 1 ? ` · ${stats.currentStreak}-day streak` : ""}
+              {stats && stats.currentStreak > 1 ? ` | ${stats.currentStreak}-day streak` : ""}
             </p>
           </div>
           <Link href="/fanpulse/daily" className="fp-btn fp-btn--sm">{stats?.today.played ? "View results" : "Play now"}</Link>
@@ -44,7 +44,7 @@ export async function TodayCards({ user, title = "Play", verdicts = false }: { u
             <h3 className="fp-act__title">Sunday Six</h3>
             <p className="fp-meta">
               {openGames.length === 0 ? "Picks closed this week" : user && pickedOpen > 0 ? `${pickedOpen} of ${openGames.length} picked` : "Pick this week's winners."}
-              {week.nextLock ? ` · Next lock ${KICK.format(new Date(week.nextLock))}` : ""}
+              {week.nextLock ? ` | Next lock ${KICK.format(new Date(week.nextLock))}` : ""}
             </p>
           </div>
           <Link href="/fanpulse/picks" className="fp-btn fp-btn--sm">{sixCta}</Link>
@@ -63,7 +63,7 @@ export async function TodayCards({ user, title = "Play", verdicts = false }: { u
             <span className="fp-act__icon"><Crest team={team} size="sm" /></span>
             <div className="fp-act__body">
               <h3 className="fp-act__title">{team.city} {team.name}</h3>
-              <p className="fp-meta">{next ? `Next: ${next.homeTeamId === team.id ? "vs" : "at"} ${opp(next).name} · ${kickoff(next.kickoff)}` : "No game scheduled"}</p>
+              <p className="fp-meta">{next ? `Next: ${next.homeTeamId === team.id ? "vs" : "at"} ${opp(next).name} | ${kickoff(next.kickoff)}` : "No game scheduled"}</p>
             </div>
             <Link href={`/fanpulse/nfl/teams/${team.id}`} className="fp-btn fp-btn--sm">{canGrade ? "Grade last game" : "My team"}</Link>
           </li>

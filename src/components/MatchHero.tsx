@@ -43,7 +43,7 @@ export function MatchHero({ game, home, away, titleId, heading: H = "h1", tape, 
       <div className="fp-mh__names">
         <span className="fp-mh__city">{t.city}</span>
         <Link href={`/fanpulse/nfl/teams/${t.id}`} className="fp-mh__name">{t.name}</Link>
-        <span className="fp-mh__rec">{record(t)}{divisionLine(t) ? ` · ${divisionLine(t)}` : ""}</span>
+        <span className="fp-mh__rec">{record(t)}{divisionLine(t) ? ` | ${divisionLine(t)}` : ""}</span>
       </div>
       {final && <span className="fp-mh__score" aria-hidden="true">{where === "home" ? game.score!.home : game.score!.away}</span>}
     </div>

@@ -155,7 +155,7 @@ export async function submitPlay(userId: string | null, date: string, answers: u
 }
 
 export function shareText(p: Pick<Puzzle, "number" | "rounds">, score: number, streak: number) {
-  return `FanPulse Daily Huddle #${p.number} · ${score} of ${p.rounds.length}${streak > 1 ? ` · ${streak}-day streak` : ""}`;
+  return `FanPulse Daily Huddle #${p.number} | ${score} of ${p.rounds.length}${streak > 1 ? ` | ${streak}-day streak` : ""}`;
 }
 
 /** Editors: see the next puzzles before they open, and swap one if a round reads badly. */

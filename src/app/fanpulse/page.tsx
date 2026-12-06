@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
 const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
 const SHORT_DAY = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" });
 /** "Sun, Dec 7 · 1:00 PM ET": one compact line for a kickoff. */
-const when = (iso: string) => `${SHORT_DAY.format(new Date(iso))} · ${TIME.format(new Date(iso))} ET`;
+const when = (iso: string) => `${SHORT_DAY.format(new Date(iso))} | ${TIME.format(new Date(iso))} ET`;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ hero?: string }> }) {
   const p = await ensureStats();
@@ -73,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
   const leadCmp = lv ? (keyNumbers(lv.quick.last5).length >= 2 ? lv.quick.last5 : lv.quick.season) : null;
   const leadTape: HeroNumber[] = leadCmp ? keyNumbers(leadCmp, 2).map((r) => ({
     code: r.metric.code, label: r.metric.label, awayText: r.awayText, homeText: r.homeText, edge: r.edge,
-    note: r.metric.higherIsBetter ? leadCmp.periodLabel : `${leadCmp.periodLabel} · lower is better`,
+    note: r.metric.higherIsBetter ? leadCmp.periodLabel : `${leadCmp.periodLabel} | lower is better`,
   })) : [];
   // "What fans are talking about": the most active open questions after the featured one.
   const rest = [...open.filter((c) => c !== lead)].sort((a, b) => activity(b) - activity(a) || Number(b.game.status === "scheduled") - Number(a.game.status === "scheduled") || marquee(b) - marquee(a)).slice(0, 4);
@@ -121,7 +121,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
                   <span className="fp-logo-pair fp-spot__logos" aria-hidden="true"><Crest team={lead.away} size="xs" /><Crest team={lead.home} size="xs" /></span>
                   {lead.away.name} at {lead.home.name}
                 </Link>
-                <span className="fp-spot__when">Week {lead.game.week} · {lead.game.status === "final" ? "Final" : lead.game.status === "postponed" ? "Postponed" : when(lead.game.kickoff)}</span>
+                <span className="fp-spot__when">Week {lead.game.week} | {lead.game.status === "final" ? "Final" : lead.game.status === "postponed" ? "Postponed" : when(lead.game.kickoff)}</span>
               </>}
               title={lead.discussion.question}
               players={watch}
@@ -145,14 +145,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               track="featured"
               kicker={<>
                 <span className="fp-spot__label">Featured matchup</span>
-                <span className="fp-spot__when">Week {leadGame.week} · {when(leadGame.kickoff)}</span>
+                <span className="fp-spot__when">Week {leadGame.week} | {when(leadGame.kickoff)}</span>
               </>}
               title={<>
                 <span className="fp-spot__team"><span className="fp-spot__plate"><Crest team={lv.away} size="md" /></span><span><span className="fp-spot__city">{lv.away.city} </span>{lv.away.name}</span></span>
                 <span className="fp-spot__at"> at </span>
                 <span className="fp-spot__team"><span className="fp-spot__plate"><Crest team={lv.home} size="md" /></span><span><span className="fp-spot__city">{lv.home.city} </span>{lv.home.name}</span></span>
               </>}
-              meta={<span>{lv.away.abbr} {record(lv.away)} · {lv.home.abbr} {record(lv.home)}</span>}
+              meta={<span>{lv.away.abbr} {record(lv.away)} | {lv.home.abbr} {record(lv.home)}</span>}
               aside={leadTape.length > 0 ? <HeroNumbers rows={leadTape} away={lv.away} home={lv.home} /> : undefined}
               players={watch}
             >
@@ -161,7 +161,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
               </div>
             </Hero>
           ) : (
-            <Hero variant="question" titleId="lead-title" track="featured" kicker={week ? <span className="fp-spot__label">NFL · Week {week}</span> : undefined} title="Fan discussions">
+            <Hero variant="question" titleId="lead-title" track="featured" kicker={week ? <span className="fp-spot__label">NFL | Week {week}</span> : undefined} title="Fan discussions">
               <div className="fp-btn-row">
                 <Link href="/fanpulse/nfl/discussions" className="fp-btn fp-btn--primary" data-track="featured_discussions">All discussions <Chevron /></Link>
               </div>

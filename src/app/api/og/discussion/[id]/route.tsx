@@ -31,14 +31,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                 <div style={{ display: "flex", width: 90 * s, justifyContent: "flex-end", fontFamily: "Roboto Condensed", fontWeight: 800, fontSize: 34 * s }}>{o.pct}%</div>
               </div>
             ))}
-            <div style={{ display: "flex", fontSize: 22 * s, color: OG.ink3 }}>{poll.total.toLocaleString("en-US")} FanPulse vote{poll.total === 1 ? "" : "s"} · one per account{demo ? " · demo data" : ""}</div>
+            <div style={{ display: "flex", fontSize: 22 * s, color: OG.ink3 }}>{poll.total.toLocaleString("en-US")} FanPulse vote{poll.total === 1 ? "" : "s"} | one per account{demo ? " | demo data" : ""}</div>
           </div>
         ) : (
-          <div style={{ display: "flex", alignSelf: "flex-start", marginTop: 8 * s, padding: `${14 * s}px ${26 * s}px`, background: OG.blue, color: "#fff", borderRadius: 12 * s, fontSize: 30 * s, fontWeight: 700 }}>Vote now · make your case</div>
+          <div style={{ display: "flex", alignSelf: "flex-start", marginTop: 8 * s, padding: `${14 * s}px ${26 * s}px`, background: OG.blue, color: "#fff", borderRadius: 12 * s, fontSize: 30 * s, fontWeight: 700 }}>Vote now | make your case</div>
         )}
         <div style={{ display: "flex", marginTop: "auto", paddingTop: 18 * s, borderTop: `${2 * s}px solid ${OG.line}`, justifyContent: "space-between", fontSize: 22 * s, color: OG.ink3 }}>
           <div style={{ display: "flex" }}>{d.kind === "verdict" ? "Read the facts, then give your verdict" : "Check the numbers, then make your case"}</div>
-          <div style={{ display: "flex" }}>EssentiallySports{demo ? " · demo data" : ""}</div>
+          <div style={{ display: "flex" }}>EssentiallySports{demo ? " | demo data" : ""}</div>
         </div>
       </div>
     ),

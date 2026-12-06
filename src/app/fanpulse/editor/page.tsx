@@ -82,7 +82,7 @@ export default async function EditorPage() {
                     <div className="fp-comment__head">
                       <span className={`fp-badge ${q.severity === "high" ? "fp-badge--bad" : q.severity === "medium" ? "fp-badge--warn" : ""}`}>{q.severity === "high" ? "High" : q.severity === "medium" ? "Medium" : "Low"} priority</span>
                       <span className="fp-comment__author">{q.authorName}</span>
-                      <span className="fp-meta">on “{q.discussionQuestion}” · {TIME.format(new Date(q.comment.createdAt))}</span>
+                      <span className="fp-meta">on “{q.discussionQuestion}” | {TIME.format(new Date(q.comment.createdAt))}</span>
                     </div>
                     <p className="fp-comment__body">{q.comment.body}</p>
                     <p className="fp-meta">
@@ -106,7 +106,7 @@ export default async function EditorPage() {
                 {pending.map((d) => (
                   <li key={d.id} className="fp-stack-sm">
                     <p style={{ fontWeight: 600 }}>{d.question}</p>
-                    <p className="fp-meta">{label(d.gameId)} · {d.source === "signal" ? "From a stat signal" : "Written by an editor"} · Choices: {d.poll.options.map((o) => o.label).join(" / ")}</p>
+                    <p className="fp-meta">{label(d.gameId)} | {d.source === "signal" ? "From a stat signal" : "Written by an editor"} | Choices: {d.poll.options.map((o) => o.label).join(" / ")}</p>
                     {d.context && <p className="fp-meta">{d.context}</p>}
                     {d.kind === "verdict" && (
                       <ul className="fp-meta" style={{ margin: 0, paddingLeft: 20 }}>
@@ -153,7 +153,7 @@ export default async function EditorPage() {
                     <tr key={d.id}>
                       <td><Link href={pathFor(d)}>{d.question}</Link> {d.featured && <span className="fp-badge fp-badge--brand">Featured</span>} {d.status === "locked" && <span className="fp-badge">{d.autoLocked ? "Auto-locked: review" : "Closed"}</span>}</td>
                       <td>{label(d.gameId)}</td>
-                      <td>{d.votes}{d.embedVotes > 0 && <span className="fp-meta"> ({d.embedVotes} via embeds)</span>}{d.newsletterVotes > 0 && <span className="fp-meta"> · {d.newsletterVotes} newsletter</span>}</td>
+                      <td>{d.votes}{d.embedVotes > 0 && <span className="fp-meta"> ({d.embedVotes} via embeds)</span>}{d.newsletterVotes > 0 && <span className="fp-meta"> | {d.newsletterVotes} newsletter</span>}</td>
                       <td>{d.comments}</td>
                       <td><DiscussionActions id={d.id} status={d.status} featured={d.featured} /></td>
                     </tr>
@@ -194,7 +194,7 @@ export default async function EditorPage() {
               <h3 className="fp-card-title">Outbox</h3>
               {outbox.length === 0 ? <p className="fp-meta">Nothing queued yet.</p> : (
                 <ul className="fp-list">
-                  {outbox.map((o) => <li key={o.id}><strong>{o.subject}</strong><div className="fp-meta">To {o.to} · {o.kind === "digest" ? "Weekly email" : "Pick'em reminder"} · {TIME.format(new Date(o.createdAt))} · {o.sentAt ? "Sent" : "Waiting"}</div></li>)}
+                  {outbox.map((o) => <li key={o.id}><strong>{o.subject}</strong><div className="fp-meta">To {o.to} | {o.kind === "digest" ? "Weekly email" : "Pick'em reminder"} | {TIME.format(new Date(o.createdAt))} | {o.sentAt ? "Sent" : "Waiting"}</div></li>)}
                 </ul>
               )}
             </section>

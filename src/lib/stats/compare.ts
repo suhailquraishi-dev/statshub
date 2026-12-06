@@ -149,7 +149,7 @@ export function explain(
 }
 
 export function describeSample(m: MetricDef, period: Period, games: number): string {
-  return `${PERIOD_LABEL[period]} · ${games} game${games === 1 ? "" : "s"} · ${unitWord(m)}`;
+  return `${PERIOD_LABEL[period]} | ${games} game${games === 1 ? "" : "s"} | ${unitWord(m)}`;
 }
 
 /** One finished game: totals for that game from the box score. Rows keep the order of `metrics`. */

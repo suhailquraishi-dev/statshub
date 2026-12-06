@@ -95,7 +95,7 @@ export function HeroPlayers({ players }: { players: WatchPlayer[] }) {
             </span>
             <span className="fp-spot__who-is">
               <b>{player.name}</b>
-              <span>{player.position} · {team.abbr}</span>
+              <span>{player.position} | {team.abbr}</span>
             </span>
             <span className="fp-spot__pstats">
               {stats.map((st) => (

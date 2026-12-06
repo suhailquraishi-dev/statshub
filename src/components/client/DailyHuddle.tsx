@@ -14,7 +14,7 @@ interface Stats { played: number; average: number; currentStreak: number; bestSt
 const LOCAL_KEY = (date: string) => `fp-daily-${date}`;
 
 function share(number: number, score: number, total: number, streak: number) {
-  return `FanPulse Daily Huddle #${number} · ${score} of ${total}${streak > 1 ? ` · ${streak}-day streak` : ""}`;
+  return `FanPulse Daily Huddle #${number} | ${score} of ${total}${streak > 1 ? ` | ${streak}-day streak` : ""}`;
 }
 
 export function DailyHuddle({ date, number, rounds, initialStats, played }: {
@@ -117,8 +117,8 @@ export function DailyHuddle({ date, number, rounds, initialStats, played }: {
           <ol className="fp-daily__review">
             {allReveals.map((r, k) => (
               <li key={k}>
-                <p className="fp-meta">{rounds[k].metricLabel} · {rounds[k].periodLabel}</p>
-                <p><strong>{r.a.label}</strong> {r.a.text} · <strong>{r.b.label}</strong> {r.b.text}</p>
+                <p className="fp-meta">{rounds[k].metricLabel} | {rounds[k].periodLabel}</p>
+                <p><strong>{r.a.label}</strong> {r.a.text} | <strong>{r.b.label}</strong> {r.b.text}</p>
                 <p className={`fp-daily__got${(played ? played.answers : answers)[k] === r.answer ? " is-right" : ""}`}><Icon name={(played ? played.answers : answers)[k] === r.answer ? "correct" : "wrong"} size="sm" />{(played ? played.answers : answers)[k] === r.answer ? "You got it" : "Missed this one"}</p>
               </li>
             ))}

@@ -67,7 +67,7 @@ describe("Daily Huddle puzzle", () => {
     expect(await code(() => submitPlay(u.id, today, ["a"]))).toBe("invalid");
     expect(await code(() => submitPlay(null, today, perfect))).toBe("unauthorized");
     expect(scoreAnswers(p, perfect).score).toBe(5);
-    expect(shareText(p, 4, 6)).toBe(`FanPulse Daily Huddle #${p.number} · 4 of 5 · 6-day streak`);
+    expect(shareText(p, 4, 6)).toBe(`FanPulse Daily Huddle #${p.number} | 4 of 5 | 6-day streak`);
   });
 
   it("streak math handles today, yesterday and gaps", () => {

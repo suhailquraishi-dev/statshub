@@ -20,20 +20,20 @@ export function DiscussionCardView({ card, showMatchup = true }: { card: Card; s
   const engagement = [
     votes > 0 ? `${votes.toLocaleString("en-US")} vote${votes === 1 ? "" : "s"}` : "",
     card.comments > 0 ? `${card.comments.toLocaleString("en-US")} comment${card.comments === 1 ? "" : "s"}` : "",
-  ].filter(Boolean).join(" · ");
+  ].filter(Boolean).join(" | ");
   return (
     <article className="fp-disc-card fp-disc-row">
       <div className="fp-disc-card__main">
         {showMatchup && (
           <p className="fp-disc-card__kicker">
             <span className="fp-logo-pair" aria-hidden="true"><Crest team={card.away} size="xs" /><Crest team={card.home} size="xs" /></span>
-            <span>{card.away.name} at {card.home.name} · {when}</span>
+            <span>{card.away.name} at {card.home.name} | {when}</span>
             {d.status === "locked" && <span className="fp-disc-card__closed"><Icon name="locked" size="xs" />Closed</span>}
           </p>
         )}
         <h3 className="fp-disc-card__q"><Link href={discussionPath(d)} className="fp-disc-card__link">{d.question}</Link></h3>
         <p className="fp-disc-card__meta">
-          <span>{card.away.abbr} {rec(card.away)} · {card.home.abbr} {rec(card.home)}</span>
+          <span>{card.away.abbr} {rec(card.away)} | {card.home.abbr} {rec(card.home)}</span>
           <span className="fp-disc-card__talk"><Icon name="discussion" size="sm" />{engagement || (d.status === "locked" ? "No comments" : "No votes yet")}</span>
         </p>
       </div>

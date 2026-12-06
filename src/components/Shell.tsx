@@ -166,9 +166,9 @@ export function Freshness({ period, explain = true }: { period?: string; explain
   const line = (
     <p className="fp-fresh">
       {period && <span>{period}</span>}
-      {period && <span aria-hidden="true">·</span>}
+      {period && <span aria-hidden="true">|</span>}
       <span>Updated <time dateTime={f.ingestedAt} title={at.toUTCString()}>{ago(f.ingestedAt, now)}</time></span>
-      <span aria-hidden="true">·</span>
+      <span aria-hidden="true">|</span>
       <span className="fp-source">Source: {f.source}</span>
       {stale && <span className="fp-fresh__stale" role="status">Stats may be out of date. We&apos;re checking for an update.</span>}
     </p>

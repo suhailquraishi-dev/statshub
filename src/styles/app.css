@@ -112,7 +112,7 @@ table { border-collapse: collapse; }
 .fp-meta { color: var(--es-ink-3); font-size: var(--fp-text-sm); line-height: 1.4; }
 @media (max-width: 640px) { .fp-meta { font-size: var(--fp-text-md); line-height: 1.375; } }
 .fp-meta-list { display: flex; flex-wrap: wrap; gap: 0 var(--es-space-2); list-style: none; margin: 0; padding: 0; color: var(--es-ink-3); font-size: var(--fp-type-meta); }
-.fp-meta-list li:not(:last-child)::after { content: "·"; margin-left: var(--es-space-2); }
+.fp-meta-list li:not(:last-child)::after { content: "|"; margin-left: var(--es-space-2); }
 .fp-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--es-space-4); flex-wrap: wrap; margin-bottom: var(--es-space-4); }
 
 /* ───── Cards ───── */
@@ -1792,7 +1792,7 @@ h1.fp-card-title--lg { font-size: var(--fp-text-2xl); }
 .fp-disc-card__q { font-size: var(--fp-type-section-phone); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
 .fp-disc-card__ctx { color: var(--es-ink-2); font-size: var(--fp-text-base); line-height: 1.5; max-width: 70ch; }
 .fp-disc-card__meta { display: flex; flex-wrap: wrap; gap: 0 var(--es-space-2); list-style: none; margin: var(--es-space-1) 0 0; padding: 0; color: var(--es-ink-3); font-size: var(--fp-text-sm); line-height: 1.5; font-variant-numeric: tabular-nums; }
-.fp-disc-card__meta li + li::before { content: "·"; margin-right: var(--es-space-2); }
+.fp-disc-card__meta li + li::before { content: "|"; margin-right: var(--es-space-2); }
 .fp-disc-card__meta b { color: var(--es-ink-2); font-weight: 600; }
 .fp-disc-card__go { justify-self: start; white-space: nowrap; }
 @media (min-width: 768px) {

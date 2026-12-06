@@ -25,7 +25,7 @@ export function day(iso: string) {
 /** Short kickoff for scoreboards: "Sun · 1:00 PM EST". */
 export function kickoffShort(iso: string) {
   const d = new Date(iso);
-  return `${WEEKDAY_FMT.format(d)} · ${TIME_FMT.format(d)}`;
+  return `${WEEKDAY_FMT.format(d)} | ${TIME_FMT.format(d)}`;
 }
 
 const BRIEF_FMT = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });

@@ -173,8 +173,8 @@
 
   /* Type scale (18px reading base for the 55+ audience) */
   /* Type scale (density pass, Dec 2026). Every font size in app.css is one of these steps:
-     xs 13 metadata · sm 14 tables, small buttons · md 15 navigation, buttons, names · base 16 body, comments ·
-     lg 18 card headings, stat values · xl 22 section headings · 2xl 30 page headings, featured numbers. */
+     xs 13 metadata | sm 14 tables, small buttons | md 15 navigation, buttons, names | base 16 body, comments |
+     lg 18 card headings, stat values | xl 22 section headings | 2xl 30 page headings, featured numbers. */
   --fp-text-xs: 0.8125rem;
   --fp-text-sm: 0.875rem;
   --fp-text-md: 0.9375rem;

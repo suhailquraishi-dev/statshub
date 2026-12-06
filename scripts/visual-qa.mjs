@@ -150,7 +150,7 @@ try {
   await page.getByRole("button", { name: "Sign in and continue" }).click();
   await page.getByText("Your vote is counted.").waitFor();
   step("vote counted once");
-  await page.getByText("1 vote · one per account").first().waitFor();
+  await page.getByText("1 vote | one per account").first().waitFor();
   step("explore all stats keeps every row");
   await page.getByText("All stats").first().click();
   await page.locator("[role=tabpanel] .fp-compare tbody tr").first().waitFor();
@@ -160,7 +160,7 @@ try {
   await page.locator(".fp-behind__list li").first().waitFor();
   step("use a key stat in my reply");
   await page.getByRole("button", { name: "Use in reply" }).first().click();
-  await page.getByText("Preview · Stat evidence").waitFor();
+  await page.getByText("Preview | Stat evidence").waitFor();
   await page.getByRole("button", { name: "Remove stat" }).click();
   const flowIssues = await audit(page);
   if (flowIssues.length) { problems += flowIssues.length; console.log(`✗ matchup (stats open) 390\n   ${flowIssues.join("\n   ")}`); }
@@ -168,7 +168,7 @@ try {
   await page.getByLabel("Write a comment").fill("The Mariners have scored more lately, and it shows on third down.");
   await page.getByRole("button", { name: "Add a stat" }).click();
   await page.getByRole("button", { name: "Preview stat" }).click();
-  await page.getByText("Preview · Stat evidence").waitFor();
+  await page.getByText("Preview | Stat evidence").waitFor();
   await page.getByRole("button", { name: "Attach to my comment" }).click();
   await page.getByRole("button", { name: "Post comment" }).click();
   await page.locator(".fp-comment").first().waitFor();

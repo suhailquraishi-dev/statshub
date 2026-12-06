@@ -289,7 +289,7 @@ export function LeagueGlobe({ items }: { items: Highlight[] }) {
               <TeamLogo team={it.team} size="xs" />
             </span>
             <span className="fp-globe__body">
-              <span className="fp-globe__kind">{it.team.name}{it.story.ago ? ` · ${it.story.ago}` : ""}</span>
+              <span className="fp-globe__kind">{it.team.name}{it.story.ago ? ` | ${it.story.ago}` : ""}</span>
               <span className="fp-globe__text">{it.text}</span>
               <span className="fp-globe__src">EssentiallySports <Chevron /></span>
             </span>
@@ -305,7 +305,7 @@ export function LeagueGlobe({ items }: { items: Highlight[] }) {
             ? <span className="fp-globe__thumb fp-globe__thumb--face"><PlayerAvatar imageUrl={it.imageUrl} team={it.team as Team} size="md" /><TeamLogo team={it.team} size="xs" /></span>
             : <span className="fp-globe__thumb fp-globe__thumb--logo"><TeamLogo team={it.team} size="md" /></span>}
           <span className="fp-globe__body">
-            <span className="fp-globe__kind">{it.kind} · {it.team.city}</span>
+            <span className="fp-globe__kind">{it.kind} | {it.team.city}</span>
             <span className="fp-globe__text">{it.text}</span>
             <span className="fp-globe__src">{cta(it.href)} <Chevron /></span>
           </span>

@@ -183,7 +183,7 @@ function GamesBehind({ code, teams, abbr }: { code: string; teams: { team: Team;
             <ol className="fp-behind__list">
               {form.map((r) => (
                 <li key={r.gameId}>
-                  <span>{r.home ? "vs" : "at"} {abbr[r.opponentId] ?? r.opponentId.toUpperCase()} <span className="fp-meta">· {r.result} {r.pf}–{r.pa}</span></span>
+                  <span>{r.home ? "vs" : "at"} {abbr[r.opponentId] ?? r.opponentId.toUpperCase()} <span className="fp-meta">| {r.result} {r.pf}–{r.pa}</span></span>
                   <b>{g.of(r) > 0 && code === "point_diff_pg" ? "+" : ""}{g.of(r)} <span className="fp-meta">{g.label}</span></b>
                 </li>
               ))}
@@ -315,7 +315,7 @@ export function PlayerSpotlight({ home, away, homePlayers, awayPlayers }: { home
             <div className="fp-player__head">
               <PlayerAvatar name={b?.player.name} imageUrl={b?.player.imageUrl} team={t} photo={photos} />
               <div>
-                <p className="fp-meta">{t.abbr} · {pos}</p>
+                <p className="fp-meta">{t.abbr} | {pos}</p>
                 <p className="fp-player__name">{b?.player.name ?? "No player listed"}</p>
               </div>
             </div>
@@ -329,7 +329,7 @@ export function PlayerSpotlight({ home, away, homePlayers, awayPlayers }: { home
                 ))}
               </dl>
             )}
-            {b && b.stats[period].gamesPlayed > 0 && <p className="fp-meta">{PERIOD_LABEL[period]} · {b.stats[period].gamesPlayed} games</p>}
+            {b && b.stats[period].gamesPlayed > 0 && <p className="fp-meta">{PERIOD_LABEL[period]} | {b.stats[period].gamesPlayed} games</p>}
             {b && b.stats[period].gamesPlayed === 0 && <p className="fp-meta">{PERIOD_LABEL[period]} numbers aren&apos;t available for this player yet.</p>}
           </div>
         ))}

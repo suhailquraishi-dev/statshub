@@ -22,7 +22,7 @@ import { getProvider } from "@/lib/data/provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: { default: "FanPulse: NFL stats and fan debate", template: "%s · FanPulse" },
+  title: { default: "FanPulse: NFL stats and fan debate", template: "%s | FanPulse" },
   description: "Compare verified NFL matchup stats, vote on data-backed questions and back up your take with evidence.",
   // While the site runs on demo data, nothing is indexed.
   robots: getProvider().isDemo ? { index: false, follow: false } : undefined,

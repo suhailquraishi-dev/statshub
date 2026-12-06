@@ -107,7 +107,7 @@ export default async function MatchupPage({ params }: Params) {
                         <Poll discussionId={featured.discussion.id} question={featured.discussion.question} initial={featured.poll} locked gameId={gameId} teams={[v.away, v.home]} />
                         {featured.discussion.verdict && (
                           <div className="fp-verdict">
-                            <p className="fp-label">Editor&apos;s verdict · {featured.discussion.verdict.by}</p>
+                            <p className="fp-label">Editor&apos;s verdict | {featured.discussion.verdict.by}</p>
                             <p>{featured.discussion.verdict.text}</p>
                           </div>
                         )}
@@ -220,7 +220,7 @@ export default async function MatchupPage({ params }: Params) {
                         const winner = m.score.home === m.score.away ? null : m.score.home > m.score.away ? mh : ma;
                         return (
                           <li key={m.gameId}>
-                            <span className="fp-meta">{day(m.date)}{m.seasonType === "postseason" ? " · Postseason" : ""}</span>
+                            <span className="fp-meta">{day(m.date)}{m.seasonType === "postseason" ? " | Postseason" : ""}</span>
                             <span className="fp-meet__score">
                               <span className={winner === ma ? "is-win" : undefined}>{ma.abbr} {m.score.away}</span>
                               <span className={winner === mh ? "is-win" : undefined}>{mh.abbr} {m.score.home}</span>

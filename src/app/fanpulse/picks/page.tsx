@@ -27,7 +27,7 @@ export default async function PicksPage() {
         <PageView props={{ page: "picks" }} />
         <div className="fp-container fp-stack">
           <div className="fp-hero">
-            <p className="fp-eyebrow">Week {w.week} · Sunday Six</p>
+            <p className="fp-eyebrow">Week {w.week} | Sunday Six</p>
             <h1 className="fp-page-title">Pick this week&apos;s winners</h1>
             <p className="fp-lede">Picks lock at kickoff. No prizes, no betting.</p>
           </div>

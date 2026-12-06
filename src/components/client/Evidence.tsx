@@ -28,12 +28,12 @@ export function EvidenceCard({ snap, state = "current", preview }: { snap: Evide
   return (
     <figure className={`fp-evidence${state === "superseded" ? " fp-evidence--superseded" : ""}`} style={{ margin: 0 }} aria-label={`Evidence: ${snap.metricLabel}`}>
       <div className="fp-evidence__head">
-        <span className="fp-badge fp-badge--brand">{preview ? "Preview · " : ""}Stat evidence</span>
+        <span className="fp-badge fp-badge--brand">{preview ? "Preview | " : ""}Stat evidence</span>
         {state === "superseded" && <span className="fp-badge fp-badge--warn">Corrected since posting</span>}
       </div>
       <figcaption>
         <span className="fp-evidence__metric">{snap.metricLabel}</span>
-        <span className="fp-meta"> · {snap.windowLabel} · {snap.season} {snap.seasonType === "regular" ? "regular season" : "postseason"} · {m.higherIsBetter ? "higher is better" : "lower is better"}</span>
+        <span className="fp-meta"> | {snap.windowLabel} | {snap.season} {snap.seasonType === "regular" ? "regular season" : "postseason"} | {m.higherIsBetter ? "higher is better" : "lower is better"}</span>
       </figcaption>
       <div className="fp-evidence__vals">
         {snap.entities.map((e) => (
@@ -47,8 +47,8 @@ export function EvidenceCard({ snap, state = "current", preview }: { snap: Evide
         ))}
       </div>
       <p className="fp-evidence__foot">
-        <span className="fp-source">Source: {snap.provider}</span> · Data as of {STAMP.format(new Date(snap.ingestedAt))} · Snapshot {snap.snapshotId.slice(0, 12)} · {snap.calcVersion}
-        {state === "superseded" && " · The provider has since corrected these numbers; this card shows them as they were when posted."}
+        <span className="fp-source">Source: {snap.provider}</span> | Data as of {STAMP.format(new Date(snap.ingestedAt))} | Snapshot {snap.snapshotId.slice(0, 12)} | {snap.calcVersion}
+        {state === "superseded" && " | The provider has since corrected these numbers; this card shows them as they were when posted."}
         <br />Evidence supports an argument; it doesn&apos;t prove it right.
         {snap.contextGameId && <> <Link href={`/fanpulse/nfl/matchups/${snap.contextGameId}`}>See full comparison</Link></>}
       </p>
